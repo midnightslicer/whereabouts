@@ -24,6 +24,32 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     assert_select ".pet-card .status-chip", text: /Not fed yet today/
   end
 
+  test "the pets page and the dashboard group pets by type, untyped ones last" do
+    biscuit = @smiths.pets.create!(name: "Biscuit", species: "Dog", created_by: @admin)
+    @smiths.pets.create!(name: "Shelly", created_by: @admin)
+
+    get pets_path
+    assert_select ".pet-group-title", 3
+    assert_select ".pet-group:nth-of-type(1) .pet-group-title", text: /Cats\s*1/
+    assert_select ".pet-group:nth-of-type(2) .pet-group-title", text: /Dogs\s*2/
+    assert_select ".pet-group:nth-of-type(2) ##{dom_id(biscuit, :pet_card)}"
+    assert_select ".pet-group:nth-of-type(3) .pet-group-title", text: /\AOther\s/
+
+    # Within a place on the board: Rex and Biscuit in the yard are just dogs.
+    [ @rex, biscuit ].each { |pet| LocationReport.create!(household: @smiths, subject: pet, location: @yard, reported_by: @admin) }
+    get root_path
+    assert_select "##{dom_id(@yard, :board_place)} .pet-group", 1
+    assert_select "##{dom_id(@yard, :board_place)} .pet-group-title", 0
+    assert_select ".pet-group-title", text: /Cats/
+  end
+
+  test "with one type there are no type headings" do
+    @tom.update!(species: "Dog")
+    get pets_path
+    assert_select ".pet-group", 1
+    assert_select ".pet-group-title", 0
+  end
+
   test "the feed screen groups pets by type, in compact tiles" do
     get new_feeding_path
     assert_response :success

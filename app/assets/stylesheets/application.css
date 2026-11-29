@@ -1437,6 +1437,9 @@ a.nav-brand { color: var(--text); text-decoration: none; }
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1rem;
 }
+.pet-group + .pet-group { margin-top: 1.25rem; }
+.pet-group-title { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.625rem; font-size: 0.875rem; font-weight: 600; color: var(--text-muted); }
+.pet-group > .pet-group-title .count { margin-left: 0; }
 
 .pet-card {
   display: flex;
@@ -2041,7 +2044,8 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
   align-items: start;
 }
 .panel > h2 .count,
-.section-title .count {
+.section-title .count,
+.pet-group-title .count {
   margin-left: auto;
   min-width: 1.5rem;
   padding: 0 0.4375rem;

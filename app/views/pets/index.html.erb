@@ -22,11 +22,7 @@
     <%= link_to new_pet_path, class: "btn btn-primary" do %><%= icon_label(:plus, "Add a pet") %><% end %>
   </div>
 <% else %>
-  <div class="pet-grid">
-    <% @pets.each do |pet| %>
-      <%= render "pets/pet_card", pet: pet, status: @statuses.fetch(pet.id) %>
-    <% end %>
-  </div>
+  <%= render "pets/cards", pets: @pets, statuses: @statuses %>
 <% end %>
 
 <% if @away.any? %>

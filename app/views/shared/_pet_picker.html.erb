@@ -1,14 +1,13 @@
 <%# Pick pets as big photo tiles (checkboxes), grouped by type. Lives inside a form with
     the `picker` controller. Locals: pets, statuses, chosen (ids), meta (:where or :fed:
     what the line under each name shows). %>
-<% groups = pets.group_by { |pet| pet.species.presence || "Other" }
-   groups = groups.sort_by { |kind, _| [kind == "Other" ? 1 : 0, kind.downcase] } %>
+<% groups = pet_groups(pets) %>
 <fieldset class="form-field picker-field">
   <legend>Which pets?</legend>
-  <% groups.each do |kind, group| %>
-    <section class="pick-group" aria-label="<%= kind.pluralize %>">
+  <% groups.each do |heading, group| %>
+    <section class="pick-group" aria-label="<%= heading %>">
       <% if groups.size > 1 %>
-        <h3 class="pick-group-title"><%= kind.pluralize %></h3>
+        <h3 class="pick-group-title"><%= heading %></h3>
       <% end %>
       <div class="pick-grid pick-grid-pets">
         <% group.each do |pet| %>

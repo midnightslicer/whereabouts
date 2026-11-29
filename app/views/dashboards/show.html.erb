@@ -37,11 +37,7 @@
         </div>
       <% end %>
       <% if section.pets.any? %>
-        <div class="pet-grid">
-          <% section.pets.each do |pet| %>
-            <%= render "pets/pet_card", pet: pet, status: @pet_statuses.fetch(pet.id), grouped: section.location.present? %>
-          <% end %>
-        </div>
+        <%= render "pets/cards", pets: section.pets, statuses: @pet_statuses, grouped: section.location.present? %>
       <% end %>
     </section>
   <% end %>

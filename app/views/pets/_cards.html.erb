@@ -1,0 +1,15 @@
+<%# Pet cards grouped by type (PetsHelper#pet_groups), a grid each, named
+    only when there's more than one type. The pets page and each place on
+    the dashboard. Locals: pets, statuses ({ pet_id => PetStatus }),
+    grouped (passed on to the card). %>
+<% groups = pet_groups(pets) %>
+<% groups.each do |heading, group| %>
+  <section class="pet-group" aria-label="<%= heading %>">
+    <% if groups.size > 1 %><h3 class="pet-group-title"><%= heading %> <span class="count"><%= group.size %></span></h3><% end %>
+    <div class="pet-grid">
+      <% group.each do |pet| %>
+        <%= render "pets/pet_card", pet: pet, status: statuses.fetch(pet.id), grouped: local_assigns[:grouped] %>
+      <% end %>
+    </div>
+  </section>
+<% end %>

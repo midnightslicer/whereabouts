@@ -8,6 +8,14 @@ module PetsHelper
     icon(LOCATION_ICONS.fetch(location&.kind, :map_pin))
   end
 
+  # Pets by type, types A–Z with untyped ones last: [[heading, pets], ...]
+  # ("Cats", "Dogs", "Other"), each group keeping the pets' order.
+  def pet_groups(pets)
+    pets.group_by { |pet| pet.species.presence }
+        .sort_by { |kind, _| [ kind ? 0 : 1, kind.to_s.downcase ] }
+        .map { |kind, group| [ kind ? kind.pluralize : "Other", group ] }
+  end
+
   def location_kind_label(kind)
     kind.humanize
   end
