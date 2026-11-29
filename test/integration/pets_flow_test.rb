@@ -148,6 +148,17 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     assert_equal :fed, @tom.status.fed_state
   end
 
+  test "the last feeding's comment shows on the card, and goes with the next meal" do
+    post feedings_path, params: { check_in: { pet_ids: [ @rex.id ], comment: "Only ate half" } }
+    get pets_path
+    assert_select "##{dom_id(@rex, :pet_card)} .report-comment", text: /Only ate half/
+    assert_select "##{dom_id(@tom, :pet_card)} .report-comment", 0
+
+    post feedings_path, params: { check_in: { pet_ids: [ @rex.id ] } }
+    get pets_path
+    assert_select "##{dom_id(@rex, :pet_card)} .report-comment", 0
+  end
+
   test "the dashboard shows pets with where they are and whether they've eaten" do
     LocationReport.create!(household: @smiths, subject: @rex, location: @yard, reported_by: @admin)
     get root_path

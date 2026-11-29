@@ -45,6 +45,9 @@
           <small>last fed <%= time_tag_ago(status.last_feeding.created_at) %></small>
         <% end %>
       </p>
+      <% if (fed_comment = status.last_feeding&.comment) %>
+        <p class="report-comment"><%= icon(:utensils) %><span><%= fed_comment %></span></p>
+      <% end %>
     <% end %>
   </div>
 
