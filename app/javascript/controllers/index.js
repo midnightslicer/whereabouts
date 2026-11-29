@@ -18,6 +18,9 @@ application.register("celebrate", CelebrateController)
 import ClipboardController from "./clipboard_controller"
 application.register("clipboard", ClipboardController)
 
+import KeepDraftController from "./keep_draft_controller"
+application.register("keep-draft", KeepDraftController)
+
 import MenuController from "./menu_controller"
 application.register("menu", MenuController)
 

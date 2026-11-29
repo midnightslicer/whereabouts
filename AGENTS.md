@@ -578,6 +578,11 @@ server; see `Backup` below).
   (a debounced Turbo refresh on `[household, :members]`); pages that show
   them render `shared/_live`, which subscribes and morphs. Person cards still
   get targeted replaces.
+- A morph resets every form field to what the server rendered, even the
+  focused one (Turbo dropped `ignoreActiveValue`: hotwired/turbo#1199).
+  `keep_draft_controller.js`, on `<body>` in `layouts/application`, skips
+  any field with unsaved edits, so new fields need nothing; sending the
+  form settles them, so what the server renders after a save shows.
 - Every request runs on the household's clock: `households.time_zone`
   (Rails zone name, set by an admin on the household page), applied by
   `ApplicationController#use_household_time_zone` with `Time.use_zone`;
