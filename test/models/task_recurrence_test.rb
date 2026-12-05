@@ -7,26 +7,39 @@ class TaskRecurrenceTest < ActiveSupport::TestCase
     @member = users(:member)
   end
 
-  test "completing a recurring task creates a new planned copy with next start" do
-    base = Time.zone.local(2026, 9, 23, 9, 0, 0)
-    task = Task.create!(
-      household: @household, title: "Standup", assigned_to: @member, created_by: @admin,
-      starts_at: base, ends_at: base + 30.minutes, recurrence_interval: "daily"
-    )
+  test "completing a recurring to-do creates a new planned copy" do
+    travel_to Time.zone.local(2026, 9, 23, 9, 0) do
+      task = Task.create!(household: @household, title: "Standup", assigned_to: @member, created_by: @admin, recurrence_interval: "daily")
 
-    task.start!
-    assert task.in_progress?
+      task.start!
+      assert task.in_progress?
 
-    task.complete!
-    assert task.completed?
-    assert_nil task.next_occurrence
+      task.complete!
+      assert task.completed?
+      assert_nil task.next_occurrence
 
-    copy = Task.where(title: "Standup").where.not(id: task.id).sole
-    assert copy.planned?
-    assert_equal "daily", copy.recurrence_interval
-    assert_equal base + 1.day, copy.starts_at
-    assert_equal @member, copy.assigned_to
-    assert_equal @household, copy.household
+      copy = Task.where(title: "Standup").where.not(id: task.id).sole
+      assert copy.planned?
+      assert_equal "daily", copy.recurrence_interval
+      assert_equal Date.new(2026, 9, 24), copy.due_on
+      assert_equal @member, copy.assigned_to
+      assert_equal @household, copy.household
+    end
+  end
+
+  test "an event can't be marked done: it ends by itself, though skipping one rolls it on" do
+    base = Time.zone.local(2026, 9, 27, 17, 0, 0)
+    task = Task.create!(household: @household, title: "Church", assigned_to: @member, created_by: @admin,
+                        starts_at: base, ends_at: base + 1.hour, recurrence_interval: "weekly")
+
+    assert_no_difference -> { Task.count } do
+      assert_not task.complete!
+    end
+    assert task.reload.planned?
+
+    assert task.cancel!
+    copy = Task.where(title: "Church").planned.sole
+    assert_equal base + 7.days, copy.starts_at
   end
 
   test "weekly, biweekly and monthly intervals; skipping rolls on too, and a month end clamps" do

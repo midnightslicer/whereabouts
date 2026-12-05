@@ -70,7 +70,8 @@ server; see `Backup` below).
   moving ended recurring events on (`next_task` points at the copy a
   finished one spawned); `doable_by?`: only whoever it's for (anyone, if
   it's for anyone) starts, finishes, skips or brings it back
-  (`reopen!`/`reopenable?`, to-dos only: a repeating one deletes its
+  (`complete!` is to-dos only: an event just ends, so it can be skipped but
+  never marked done; `reopen!`/`reopenable?`, to-dos only: a repeating one deletes its
   untouched next copy), while whoever added it can edit or delete it
   (`editable_by?`); `place_choice`/`place_other` are the form's "Where"
   menu (a location's name, or `Task::OTHER_PLACE` and a typed place that

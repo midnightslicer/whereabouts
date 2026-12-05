@@ -196,7 +196,7 @@ class Task < ApplicationRecord
 
   # Transitions: planned→in_progress ("Start"), undone→in_progress (restart a
   # cancelled one-off), in_progress→planned ("Pause"), planned or
-  # in_progress→completed (ticking off a to-do needn't start it first),
+  # in_progress→completed (to-dos only; ticking one off needn't start it first),
   # planned or in_progress→undone ("Skip"). Any other transition is ignored
   # (false).
   def start!
@@ -214,8 +214,10 @@ class Task < ApplicationRecord
     true
   end
 
+  # Only to-dos get ticked off: an event is over when it ends (a repeating
+  # one rolls on by itself, #roll_forward!), so there's nothing to mark.
   def complete!
-    return false unless open?
+    return false unless open? && !timed?
 
     update!(status: :completed, finished_at: Time.current, finished_by: Current.user)
     schedule_next_occurrence

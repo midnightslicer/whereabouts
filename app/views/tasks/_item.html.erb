@@ -86,8 +86,6 @@
       <% else %>
         <%= button_to start_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "I'm doing this now", "aria-label": "Start #{task.title}" do %><%= icon(:play) %><% end %>
       <% end %>
-    <% elsif doer && task.open? && task.timed? %>
-      <%= button_to complete_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "Mark done", "aria-label": "Mark #{task.title} done" do %><%= icon(:check) %><% end %>
     <% elsif doer && task.reopenable? %>
       <%# Ticked off by mistake: back on the list. %>
       <%= button_to reopen_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "Not done after all", "aria-label": "Bring back #{task.title}" do %><%= icon(:undo) %><% end %>

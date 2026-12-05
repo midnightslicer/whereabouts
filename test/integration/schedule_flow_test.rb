@@ -55,6 +55,21 @@ class ScheduleFlowTest < ActionDispatch::IntegrationTest
     assert task.reload.completed?
   end
 
+  test "an event has no done button, and posting one changes nothing" do
+    travel_to Time.zone.local(2026, 11, 22, 8, 0) do
+      church = Task.create!(household: @smiths, title: "Church", assigned_to: @member, recurrence_interval: "weekly",
+                            starts_at: Time.zone.local(2026, 11, 22, 17, 0), ends_at: Time.zone.local(2026, 11, 22, 18, 0))
+      get tasks_path
+      assert_select "##{ActionView::RecordIdentifier.dom_id(church)}"
+      assert_select "##{ActionView::RecordIdentifier.dom_id(church)} form[action='#{complete_task_path(church)}']", count: 0
+
+      assert_no_difference -> { Task.count } do
+        post complete_task_path(church)
+      end
+      assert church.reload.planned?
+    end
+  end
+
   test "an event on now shows on the card with its availability, by itself" do
     travel_to Time.zone.local(2026, 11, 22, 14, 0) do
       Task.create!(household: @smiths, title: "Client call", assigned_to: @member, availability: "busy",
