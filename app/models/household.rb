@@ -60,7 +60,11 @@ class Household < ApplicationRecord
   # a few per card. "Now" is an event whose time has come, else a to-do
   # they started, else their work hours (WorkBlock); `at` is the location
   # that puts them at, which outranks their last "I'm at"; `off` is today's
-  # DayOff. Returns { user_id => { current:, next:, at:, off:, location: } }.
+  # DayOff; `away` is set while it's an event (or work) at a typed place
+  # that isn't a location ("Piano · Mrs. Lee's"), so the board shows them
+  # under "Somewhere else" rather than where they last said they were. A
+  # report made since it started outranks `at` and `away`.
+  # Returns { user_id => { current:, next:, at:, away:, off:, location: } }.
   # Pass `members` (with work_shifts and days_off loaded, as #board_members
   # has them) and `places` when the page already has them.
   def member_statuses(now = Time.current, members: users.includes(:work_shifts, :days_off).to_a, places: locations.to_a)
@@ -81,10 +85,13 @@ class Household < ApplicationRecord
       status[:current] = items.find { |task| task.happening_at?(now) } || items.find(&:in_progress?) ||
                          WorkBlock.current(user, now, locations: places)
       status[:at] = status[:current]&.whereabouts(now)
+      status[:away] = true if away?(status[:current], status[:at], now)
       upcoming_work = WorkBlock.on(user, today, locations: places)
       upcoming_work = nil unless upcoming_work&.starts_at&.>(now)
-      status[:next] = [ items.find { |task| task.timed? && task.planned? && task.starts_at > now }, upcoming_work ]
-                      .compact.min_by(&:starts_at)
+      # Later today only: a weekly event is always less than a week off, so
+      # a wider window would pin it to the card all week.
+      status[:next] = [ items.find { |task| task.timed? && task.planned? && task.starts_at > now && task.starts_at <= now.end_of_day },
+                        upcoming_work ].compact.min_by(&:starts_at)
       status[:off] = user.day_off_on(today)
       statuses.delete(user.id) if status.compact.empty?
     end
@@ -94,7 +101,7 @@ class Household < ApplicationRecord
     LocationReport.latest_for(self, "User", ids).each do |user_id, report|
       status = statuses[user_id]
       status[:location] = report
-      status.delete(:at) if status[:at] && report.newer_than?(status[:current])
+      status.except!(:at, :away) if report.newer_than?(status[:current])
     end
     statuses
   end
@@ -152,6 +159,12 @@ class Household < ApplicationRecord
   end
 
   private
+
+  # On an event (or work) at a place that isn't one of the locations, and
+  # not private, so it's fine to say they're out.
+  def away?(current, at, now)
+    current && !at && !current.private? && current.place_name.present? && current.happening_at?(now)
+  end
 
   def broadcast_cards_now(user_ids)
     members = users.includes(:work_shifts, :days_off).with_attached_avatar.to_a

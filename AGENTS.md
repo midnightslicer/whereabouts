@@ -65,7 +65,9 @@ server; see `Backup` below).
   creator (`visible_to?`, `title_for`; a nil viewer, as on person cards and
   the wall, never sees them); an event whose `place` names a household
   location links to it (`location_id`), and while it's on that's where the
-  person shows as being (`whereabouts`, the `:at` in member statuses); status enum `planned`, `in_progress`, `undone`, `completed`;
+  person shows as being (`whereabouts`, the `:at` in member statuses; a typed
+  place that isn't a location sets `:away` instead, which puts them under
+  "Somewhere else"; the card's "Next:" is later today only); status enum `planned`, `in_progress`, `undone`, `completed`;
   `started_at` stamps "doing it now"; recurrence, with `roll_forward!`
   moving ended recurring events on (`next_task` points at the copy a
   finished one spawned); `doable_by?`: only whoever it's for (anyone, if

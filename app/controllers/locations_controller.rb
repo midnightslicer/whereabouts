@@ -17,9 +17,10 @@ class LocationsController < ApplicationController
     @pets.each { |pet| @here[pet_reports[pet.id]&.location_id] << pet if pet_reports[pet.id] }
     # A person is where their current event is, if it's at one of these
     # places ("Client meeting · Little house"); otherwise where they last
-    # said they were.
+    # said they were, unless their event is somewhere that isn't one.
     @members.each do |user|
-      location_id = statuses[user.id][:at]&.id || statuses[user.id][:location]&.location_id
+      status = statuses[user.id]
+      location_id = status[:at]&.id || (status[:location]&.location_id unless status[:away])
       @here[location_id] << user if location_id
     end
   end

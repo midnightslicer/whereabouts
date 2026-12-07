@@ -19,6 +19,7 @@ class HouseholdTest < ActiveSupport::TestCase
   end
 
   test "member_statuses finds each member's current and next task in a fixed number of queries" do
+    travel_to Time.zone.local(2026, 11, 24, 10, 0)
     household = households(:smiths)
     member = users(:member)
     Task.create!(household: household, title: "Later", assigned_to: member, starts_at: 2.hours.from_now)
@@ -71,6 +72,42 @@ class HouseholdTest < ActiveSupport::TestCase
         assert_equal "Lunch", statuses[member.id][:next].title
         assert_nil statuses[admin.id][:next]
       end
+    end
+  end
+
+  test "next is only what's still to come today, so a weekly event isn't on the card all week" do
+    smiths = households(:smiths)
+    member = users(:member)
+    travel_to Time.zone.local(2026, 11, 22, 12, 0) do # Sunday noon, church just over
+      Task.create!(household: smiths, title: "Church", assigned_to: member, recurrence_interval: "weekly",
+                   starts_at: Time.zone.local(2026, 11, 29, 10, 0), ends_at: Time.zone.local(2026, 11, 29, 11, 0))
+      assert_nil smiths.member_statuses[member.id][:next]
+
+      Task.create!(household: smiths, title: "Piano", assigned_to: member, starts_at: Time.zone.local(2026, 11, 22, 16, 0))
+      assert_equal "Piano", smiths.member_statuses[member.id][:next].title
+    end
+  end
+
+  test "an event at a typed place puts them somewhere else until they say otherwise" do
+    smiths = households(:smiths)
+    member = users(:member)
+    house = smiths.locations.create!(name: "House", kind: "house")
+    travel_to Time.zone.local(2026, 11, 24, 16, 0) do
+      LocationReport.create!(household: smiths, subject: member, location: house, reported_by: member, created_at: 1.hour.ago)
+      piano = Task.create!(household: smiths, title: "Piano", assigned_to: member, place: "Mrs. Lee's",
+                           starts_at: 10.minutes.ago, ends_at: 50.minutes.from_now)
+      status = smiths.member_statuses[member.id]
+      assert status[:away]
+      sections = Whereabouts.new(smiths.places, members: smiths.board_members, statuses: smiths.member_statuses,
+                                 pets: [], pet_statuses: {}).sections
+      assert_includes sections.find { |section| section.location.nil? }.people, member
+
+      piano.update!(private: true)
+      assert_nil smiths.member_statuses[member.id][:away]
+
+      piano.update!(private: false)
+      LocationReport.create!(household: smiths, subject: member, location: house, reported_by: member)
+      assert_nil smiths.member_statuses[member.id][:away]
     end
   end
 end

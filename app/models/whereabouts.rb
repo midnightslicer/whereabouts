@@ -3,7 +3,8 @@
 # location order), then everyone whose place is unknown or not one of the
 # locations, always last. A person is where their current
 # event or work hours put them, unless they've said where they are since
-# it started (Household#member_statuses drops :at then); a pet where it
+# it started (Household#member_statuses drops :at then), or it's at a
+# typed place that isn't a location (:away puts them "Somewhere else"); a pet where it
 # was last reported. `sections(first: person)` puts the section that
 # person is in on top (the dashboard: where you are, then the rest),
 # "Somewhere else" included.
@@ -50,6 +51,8 @@ class Whereabouts
 
   def person_location_id(member)
     status = @statuses[member.id]
+    return if status[:away]
+
     status[:at]&.id || status[:location]&.location_id
   end
 

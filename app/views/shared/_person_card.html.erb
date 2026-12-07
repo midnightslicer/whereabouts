@@ -40,7 +40,7 @@
   <% if next_event %>
     <p class="person-next"><%= icon(:clock) %><span>Next: <%= next_line(next_event) %></span></p>
   <% end %>
-  <% if here && !at %>
+  <% if here && !at && !status[:away] %>
     <% unless placed %>
       <p class="person-where">
         <%= location_icon(nil) %>
