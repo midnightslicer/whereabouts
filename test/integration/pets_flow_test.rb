@@ -89,6 +89,54 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     assert_match "Pick at least one pet", response.body
   end
 
+  test "pets can be put off property from the bottom of the board" do
+    get new_pet_location_path
+    assert_select ".move-board > section.move-off [data-move-board-target=zone][data-off-property='1']"
+    assert_select ".move-step [data-move-board-target=status]", text: /Tap the pets/
+
+    post pet_locations_path, params: { check_in: { pet_ids: [ @rex.id ], off_property: "1", location_id: @yard.id, spot: "inside" } },
+                             as: :turbo_stream
+    assert_response :success
+    assert_match "Rex is off property.", response.body
+    report = @rex.status.report
+    assert report.off_property?
+    assert_nil report.spot
+
+    get new_pet_location_path
+    assert_select ".move-off ##{dom_id(@rex, :move)}"
+    assert_select ".move-unplaced ##{dom_id(@rex, :move)}", count: 0
+    get pets_path
+    assert_select "##{dom_id(@rex, :pet_card)}", text: /Off property/
+    get pet_path(@rex)
+    assert_select ".history-item", text: /Off property/
+  end
+
+  test "seen on a pet's card says it's still there, keeping the place but not the old note" do
+    get pets_path
+    assert_select "##{dom_id(@rex, :pet_card)} form[action='#{seen_pet_path(@rex)}']", count: 0 # nowhere to be seen yet
+
+    first = LocationReport.create!(household: @smiths, subject: @rex, location: @house, spot: "outside", penned: true,
+                                   comment: "Gate's shut", reported_by: @admin, created_at: 5.hours.ago)
+    get pets_path
+    assert_select "##{dom_id(@rex, :pet_card)} form[action='#{seen_pet_path(@rex)}'] button", text: /Seen/
+
+    assert_difference -> { LocationReport.count }, 1 do
+      post seen_pet_path(@rex), headers: { "HTTP_REFERER" => root_url }
+    end
+    assert_redirected_to root_url
+    assert_equal "Rex is still at House.", flash[:notice]
+    report = @rex.status.report
+    assert_not_equal first, report
+    assert_equal [ @house, "outside", true, @member ], [ report.location, report.spot, report.penned, report.reported_by ]
+    assert_nil report.comment
+
+    @rex.update!(visitor: true)
+    @rex.leave!
+    assert_no_difference -> { LocationReport.count } do
+      post seen_pet_path(@rex)
+    end
+  end
+
   test "pets that never move can leave the where board, and come back" do
     post pet_locations_visibility_path, params: { shown_ids: [ "", @tom.id ] }
     assert_redirected_to new_pet_location_path

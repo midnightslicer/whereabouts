@@ -11,7 +11,7 @@
           <% if feeding %>
             <strong>Fed</strong>
           <% else %>
-            At <strong><%= entry.location&.name || "somewhere else" %></strong><%= ", #{entry.spot_words}" if entry.spot_words %>
+            <% if entry.off_property? %><strong><%= PetsHelper::OFF_PROPERTY %></strong><% else %>At <strong><%= entry.location.name %></strong><%= ", #{entry.spot_words}" if entry.spot_words %><% end %>
           <% end %>
           <small><%= time_tag_ago(entry.created_at) %><%= " · #{who.display_name}" if who %></small>
         </span>

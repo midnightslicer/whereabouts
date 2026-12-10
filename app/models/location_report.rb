@@ -13,8 +13,9 @@ class LocationReport < ApplicationRecord
   belongs_to :reported_by, class_name: "User", optional: true
 
   validates :subject_type, inclusion: { in: SUBJECT_TYPES }
-  # "Off property": a report with no location at all. Only people say it
-  # about themselves (the "I'm at" chips); pets always have a place.
+  # "Off property": a report with no location at all. People say it about
+  # themselves (the "I'm at" chips); anyone can say it of a pet (the Where
+  # board's Off property row).
   attr_accessor :off_property
 
   validates :location, presence: true, on: :create, unless: :off_property
@@ -50,6 +51,14 @@ class LocationReport < ApplicationRecord
 
   def off_property?
     location.nil?
+  end
+
+  # "Still there": a new report repeating this one (place, spot, penned up),
+  # so how fresh it looks is true again. The note stays with the report it
+  # was left on.
+  def confirm!(by)
+    self.class.create!(household: household, subject: subject, location: location, off_property: off_property?,
+                       spot: spot, penned: penned, reported_by: by)
   end
 
   # Whether this report says where they are rather than `current` (the

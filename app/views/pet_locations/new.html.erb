@@ -1,7 +1,7 @@
 <% content_for :title, "Report where" %>
 <%= render "shared/live" %>
 <h1>Where are they?</h1>
-<p class="page-intro">Drag a pet to where it is, or tap pets and then tap the place. It saves straight away.</p>
+<p class="page-intro">Tap the pets you're moving, then tap where they are now. It saves straight away.<span class="move-drag-hint"> You can also drag a pet with the mouse.</span></p>
 
 <% if @pets.empty? && @hidden.empty? %>
   <p class="empty-hint"><%= icon(:paw) %><span>No pets yet. <%= link_to "Add a pet", new_pet_path %> first.</span></p>
@@ -10,7 +10,9 @@
   <%# The board: every place is a drop zone (a house has three: inside,
       outside, penned up), holding the pets there now. move_board_controller.js
       moves a pet the moment it's dropped and posts the move; the page then
-      morphs to what was saved (shared/_live). %>
+      morphs to what was saved (shared/_live). Off property is a row at
+      the bottom. Dragging is mouse only: on a touch screen it fought with
+      scrolling, so there it's tap the pets, then tap the place. %>
   <div class="move-board" data-controller="move-board"
        data-move-board-url-value="<%= pet_locations_path %>">
     <% if @board.unplaced.any? %>
@@ -40,13 +42,29 @@
       </section>
     <% end %>
 
+    <%# Off the property (a walk, the vet): a report with no place. %>
+    <section class="move-place move-off" aria-label="<%= PetsHelper::OFF_PROPERTY %>">
+      <h2 class="move-place-name"><span class="place-photo"><%= icon(:external) %></span><span><%= PetsHelper::OFF_PROPERTY %></span></h2>
+      <div class="move-zone move-zone-plain" role="button" tabindex="0" aria-label="<%= PetsHelper::OFF_PROPERTY %>"
+           data-move-board-target="zone" data-action="click->move-board#tapZone keydown.enter->move-board#tapZone keydown.space->move-board#tapZone"
+           data-off-property="1" data-label="<%= PetsHelper::OFF_PROPERTY %>">
+        <%= render partial: "pet_locations/board_pet", collection: @board.off_property, as: :pet, locals: { selected: @selected } %>
+      </div>
+    </section>
+
+    <%# What to do next, at the bottom of the screen while you scroll:
+        "Tap the pets…", then "Rex picked: tap where…" with Cancel. %>
+    <div class="move-step" data-move-board-target="step">
+      <span class="move-step-text" data-move-board-target="status" role="status" aria-live="polite">Tap the pets you're moving.</span>
+      <button type="button" class="btn btn-small btn-quiet move-step-cancel" data-action="move-board#clear"><%= icon_label(:x, "Cancel") %></button>
+    </div>
+
     <div class="move-note">
       <%= label_tag "move_comment", "Note with the next move (optional)", class: "visually-hidden" %>
       <%= text_field_tag "move_comment", nil, maxlength: LocationReport::COMMENT_MAX, autocomplete: "off",
                          placeholder: "Note with the next move (optional), e.g. Gate's shut",
                          data: { move_board_target: "comment" } %>
     </div>
-    <p class="move-status" data-move-board-target="status" role="status" aria-live="polite"></p>
     <%# Moves save as they're made, so Done just leaves: back to wherever
         you came from (move_board#done), or the Pets page if there's nowhere. %>
     <div class="form-actions">

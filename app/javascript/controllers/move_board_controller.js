@@ -1,24 +1,35 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
-// The pets "Where" board: drag a pet chip onto a place (a house has three
-// zones: inside, outside, penned up), or tap chips to pick them and then
-// tap the place. Pointer events, so a finger drags as well as a mouse.
+// The pets "Where" board: tap chips to pick them and then tap the place (a
+// house has three zones: inside, outside, penned up; Off property is a row
+// at the bottom), or, with a mouse, drag a chip onto it. Touch doesn't
+// drag: on a phone it fought with scrolling, so there it's tap, then tap.
+// The step bar (`step`/`status`) always says what the next tap does.
 // The chip moves at once and the move posts in the background
 // (PetLocationsController#create, a turbo stream back with the flash); the
 // household's live refresh then morphs the board to what was saved.
 export default class extends Controller {
-  static targets = ["zone", "comment", "status"]
+  static targets = ["zone", "comment", "status", "step"]
   static values = { url: String }
 
+  connect() {
+    // A live refresh morphs the board back to what the server rendered.
+    this.onMorph = () => this.update()
+    document.addEventListener("turbo:morph", this.onMorph)
+    this.update()
+  }
+
   disconnect() {
+    document.removeEventListener("turbo:morph", this.onMorph)
     this.endDrag()
   }
 
   // ---- Dragging ----
 
   press(event) {
-    if (event.button !== 0) return
+    // Mouse only: a finger on a chip should scroll the page or pick it.
+    if (event.button !== 0 || event.pointerType !== "mouse") return
     this.drag = { pet: event.currentTarget, x: event.clientX, y: event.clientY, id: event.pointerId, started: false }
     this.onMove = (e) => this.dragMove(e)
     this.onUp = (e) => this.dragEnd(e)
@@ -105,8 +116,16 @@ export default class extends Controller {
     const picked = !pet.classList.contains("is-selected")
     pet.classList.toggle("is-selected", picked)
     pet.setAttribute("aria-pressed", picked)
-    const count = this.selectedPets().length
-    this.say(count ? `${count} picked. Tap where ${count === 1 ? "it is" : "they are"}.` : "")
+    this.update()
+  }
+
+  // Cancel: put down whatever's picked.
+  clear() {
+    this.selectedPets().forEach((pet) => {
+      pet.classList.remove("is-selected")
+      pet.setAttribute("aria-pressed", "false")
+    })
+    this.update()
   }
 
   tapZone(event) {
@@ -115,7 +134,7 @@ export default class extends Controller {
       event.preventDefault()
     }
     const pets = this.selectedPets()
-    if (pets.length === 0) return this.say("Tap a pet first, or drag it here.")
+    if (pets.length === 0) return this.nudge()
     this.moveTo(event.currentTarget, pets)
   }
 
@@ -131,7 +150,8 @@ export default class extends Controller {
       pet.setAttribute("aria-pressed", "false")
     })
     const moving = pets.filter((pet) => pet.parentElement !== zone)
-    if (moving.length === 0) return this.say("")
+    this.update()
+    if (moving.length === 0) return
     moving.forEach((pet) => {
       zone.append(pet)
       pet.classList.remove("is-moved")
@@ -139,16 +159,19 @@ export default class extends Controller {
       pet.classList.add("is-moved")
     })
     // No "Saving…" line: the toast that comes back says it's done.
-    this.say("")
     this.save(zone, moving)
   }
 
   async save(zone, pets) {
     const body = new FormData()
     pets.forEach((pet) => body.append("check_in[pet_ids][]", pet.dataset.petId))
-    body.append("check_in[location_id]", zone.dataset.locationId)
-    if (zone.dataset.spot) body.append("check_in[spot]", zone.dataset.spot)
-    body.append("check_in[penned]", zone.dataset.penned || "0")
+    if (zone.dataset.offProperty) {
+      body.append("check_in[off_property]", "1")
+    } else {
+      body.append("check_in[location_id]", zone.dataset.locationId)
+      if (zone.dataset.spot) body.append("check_in[spot]", zone.dataset.spot)
+      body.append("check_in[penned]", zone.dataset.penned || "0")
+    }
     const comment = this.hasCommentTarget ? this.commentTarget.value.trim() : ""
     if (comment) body.append("check_in[comment]", comment)
 
@@ -166,7 +189,6 @@ export default class extends Controller {
       if (html) Turbo.renderStreamMessage(html)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       if (this.hasCommentTarget) this.commentTarget.value = ""
-      this.say("")
     } catch (error) {
       console.warn("Couldn't save the move", error)
       this.say("Couldn't save that. Check the connection and try again.")
@@ -187,7 +209,32 @@ export default class extends Controller {
     }
   }
 
-    say(text) {
+  // ---- The step bar ----
+
+  // "Tap the pets you're moving." until something's picked, then
+  // "Rex picked: now tap where he is." with Cancel.
+  update() {
+    const names = this.selectedPets().map((pet) => pet.querySelector(".move-pet-name")?.textContent.trim()).filter(Boolean)
+    if (this.hasStepTarget) this.stepTarget.classList.toggle("is-active", names.length > 0)
+    if (names.length === 0) return this.say("Tap the pets you're moving.")
+    const who = names.length <= 3 ? this.sentence(names) : `${names.length} pets`
+    this.say(`${who} picked: now tap where ${names.length === 1 ? "it is" : "they are"}.`)
+  }
+
+  // A place tapped with nothing picked: point at the step bar.
+  nudge() {
+    this.say("Tap a pet first, then the place.")
+    if (!this.hasStepTarget) return
+    this.stepTarget.classList.remove("is-nudged")
+    void this.stepTarget.offsetWidth // restart the shake
+    this.stepTarget.classList.add("is-nudged")
+  }
+
+  sentence(names) {
+    return names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+  }
+
+  say(text) {
     if (this.hasStatusTarget) this.statusTarget.textContent = text
   }
 }

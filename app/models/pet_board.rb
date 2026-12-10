@@ -1,6 +1,7 @@
 # The "Where" page as a board: each place's pets, a house split into three
 # zones (inside, outside, penned up). A house report with no spot goes in
-# a plain zone of its own, so nobody's guessed into one.
+# a plain zone of its own, so nobody's guessed into one. Pets reported off
+# property have a row of their own at the bottom.
 class PetBoard
   Zone = Struct.new(:key, :label, :icon, :spot, :penned, :pets, keyword_init: true)
 
@@ -10,13 +11,14 @@ class PetBoard
     { key: "penned", label: "Penned up", icon: :fence, spot: "outside", penned: true }
   ].freeze
 
-  attr_reader :places, :unplaced
+  attr_reader :places, :unplaced, :off_property
 
   # pets: the ones on the page; statuses: Pet.statuses for them; locations:
   # the household's places, in display order.
   def initialize(pets, statuses, locations)
     reports = pets.to_h { |pet| [ pet, statuses.fetch(pet.id).report ] }
-    @unplaced = pets.select { |pet| reports[pet]&.location_id.nil? }
+    @unplaced = pets.select { |pet| reports[pet].nil? }
+    @off_property = pets.select { |pet| reports[pet]&.off_property? }
     @places = locations.map { |location| [ location, zones_for(location, reports) ] }
   end
 

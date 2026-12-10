@@ -143,9 +143,12 @@ server; see `Backup` below).
   recovery codes. `concerns/account_signup.rb`: passkey-or-password
   sign-up shared by setup and invitations.
 - Pets & people: `PetsController`, `PetLocationsController` (GET/POST
-  `/pets/where`: the drag-and-drop board, whose moves post as turbo stream
-  requests answered with just the flash; `visibility` picks which pets it
-  shows), `FeedingsController` (`/pets/feed`; a card's one-tap Fed
+  `/pets/where`: the board (tap pets, then a place; a mouse can also drag),
+  whose moves post as turbo stream requests answered with just the flash;
+  `off_property` puts pets off property; `visibility` picks which pets it
+  shows), `PetsController#seen` (a card's Seen button:
+  `LocationReport#confirm!` repeats the latest report, minus its note, so
+  "Seen …" is fresh), `FeedingsController` (`/pets/feed`; a card's one-tap Fed
   button posts `quick=1` and stays on the page), `LocationsController`,
   `PeopleController` (`show` redirects to the person's day on the
   Schedule, which is their profile; `locate` sets *your own* location only,
@@ -230,9 +233,12 @@ server; see `Backup` below).
     compact row tiles); the Where board `move-board` > `move-place`
     (`is-house`) > `move-place-name` + `move-zones` > `move-zone`
     (`move-zone-label`, `is-over`) > `move-pet` (`is-selected`,
-    `is-dragging`), `move-ghost`, `move-note`, `move-status`, `move-done` (Done: back where you came from, else Pets), `move-manage`,
-    driven by the `move-board` controller (pointer-event drag, or tap pets
-    then a zone); `move-zones` wrap (auto-fit columns) so the board fits a
+    `is-dragging`), `move-off` (the Off property row, last), `move-step`
+    (`is-active`, `is-nudged`; > `move-step-text` + `move-step-cancel`: the
+    sticky "what to tap next" bar), `move-drag-hint` (fine pointers only),
+    `move-ghost`, `move-note`, `move-done` (Done: back where you came from, else Pets), `move-manage`,
+    driven by the `move-board` controller (tap pets then a zone; dragging
+    is mouse only, since on touch it fought with scrolling); `move-zones` wrap (auto-fit columns) so the board fits a
     phone: under 480px a house keeps its three zones side by side, its
     "Here" zone (`move-zone-plain`) takes a row, and pet names wrap;
     `kind-options` > `kind-option`;
@@ -242,8 +248,9 @@ server; see `Backup` below).
     and house choices on the pet and profile forms are `shared/_location_picker`
     tiles (`blank_label` adds a "Not set" tile). The "I'm at" bar's note is
     `where-note`; a to-do someone else must tick off has a `sched-check
-    is-locked`. A person's "Off property" is
-    a `LocationReport` with no location (people only). Partials: `shared/_photo_picker`,
+    is-locked`. "Off property" is a `LocationReport` with no location
+    (people from the "I'm at" chips, pets from the Where board). A pet
+    card's Seen button is `pet-seen`. Partials: `shared/_photo_picker`,
     `shared/_pet_picker`, `shared/_location_picker`, `shared/_history`,
     `pets/_pet_card`, `shared/_live`.
   - account & auth: `account-section`, `admin-tabs`, `copy-field`,
@@ -607,7 +614,7 @@ server; see `Backup` below).
 ## Testing
 
 ```sh
-bin/rails test              # the whole suite (374 runs), with the Ruby in .ruby-version
+bin/rails test              # the whole suite (383 runs), with the Ruby in .ruby-version
 bin/ci                      # rubocop, bundler-audit, npm audit, brakeman, tests, seeds
 docker compose up --build   # smoke: setup page on localhost:3000, code in the logs
 ```

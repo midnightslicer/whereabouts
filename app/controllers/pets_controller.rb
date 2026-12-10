@@ -3,7 +3,7 @@ class PetsController < ApplicationController
 
   HISTORY_LIMIT = 15
 
-  before_action :set_pet, only: [ :show, :edit, :update, :destroy, :away, :back ]
+  before_action :set_pet, only: [ :show, :edit, :update, :destroy, :away, :back, :seen ]
   before_action -> { require_creator_or_admin(@pet) }, only: :destroy
 
   # GET /pets: every pet's card, with what to do next right on it.
@@ -64,6 +64,21 @@ class PetsController < ApplicationController
 
     @pet.leave!
     redirect_to pets_path, notice: "#{@pet.name} is marked away. Find them under Away when they're back.", status: :see_other
+  end
+
+  # POST /pets/:id/seen: the card's "Seen" button. Still where it was last
+  # reported, so a pet that hasn't moved in hours doesn't look forgotten.
+  # Stays on the page it was tapped on, like the card's Fed button.
+  def seen
+    report = @pet.status.report
+    if report.nil? || @pet.away?
+      return redirect_back_or_to pet_path(@pet), alert: "Nobody's said where #{@pet.name} is yet.",
+                                                 status: :see_other, allow_other_host: false
+    end
+
+    report.confirm!(current_user)
+    where = report.off_property? ? "off property" : "at #{report.location.name}"
+    redirect_back_or_to pets_path, notice: "#{@pet.name} is still #{where}.", status: :see_other, allow_other_host: false
   end
 
   # POST /pets/:id/back

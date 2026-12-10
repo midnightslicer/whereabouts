@@ -65,6 +65,7 @@ Rails.application.routes.draw do
     member do
       post :away
       post :back
+      post :seen
     end
     # Follow / unfollow: notifications when it's moved or fed.
     resource :subscription, only: [ :create, :destroy ], controller: "pet_subscriptions"

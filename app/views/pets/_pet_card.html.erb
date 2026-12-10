@@ -1,5 +1,5 @@
-<%# A pet's card: who, where, fed today, and the two things people do with
-    it, one tap away. The rest of the card opens the pet (card-link). Used
+<%# A pet's card: who, where, fed today, and the things people do with
+    it, one tap away (Seen: still where it was, so the time is fresh). The rest of the card opens the pet (card-link). Used
     on the pets page and the dashboard. Locals: pet,
     status (a PetStatus from Pet.statuses), grouped (the dashboard, whose
     section already names the place: the card shows inside / outside /
@@ -56,6 +56,10 @@
       <%= button_to feedings_path, params: { "check_in[pet_ids][]" => pet.id, quick: 1 }, method: :post,
                     class: "btn #{status.fed_state == :fed ? 'btn-quiet' : 'btn-primary btn-success'}",
                     data: { controller: "celebrate", action: "click->celebrate#burst" } do %><%= icon_label(:utensils, "Fed") %><% end %>
+    <% end %>
+    <% if report %>
+      <%= button_to seen_pet_path(pet), method: :post, class: "btn btn-quiet pet-seen",
+                    title: "#{pet.name} is still #{report.off_property? ? 'off property' : "at #{report.location.name}"}" do %><%= icon_label(:eye, "Seen") %><% end %>
     <% end %>
     <%= link_to new_pet_location_path(pet_ids: [pet.id]), class: "btn" do %><%= icon_label(:map_pin, "Where") %><% end if pet.on_where_page? %>
   </div>

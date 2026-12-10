@@ -1,6 +1,7 @@
 # The "pick some pets, then say what happened" form behind both batch flows:
 #
-#   kind "location": the chosen pets are now at a location ("Report where")
+#   kind "location": the chosen pets are now at a location ("Report where"),
+#                    or off property (`off_property`: no location at all)
 #   kind "feeding":  the chosen pets were just fed ("Feed")
 #
 # One form object instead of logic in two controllers, so both flows validate
@@ -10,13 +11,13 @@ class PetCheckIn
 
   KINDS = %w[location feeding].freeze
 
-  attr_accessor :household, :actor, :kind, :location_id, :new_location_name, :comment, :spot, :penned
+  attr_accessor :household, :actor, :kind, :location_id, :new_location_name, :comment, :spot, :penned, :off_property
   attr_reader :pet_ids
 
   validates :kind, inclusion: { in: KINDS }
   validates :comment, length: { maximum: LocationReport::COMMENT_MAX }
   validate :some_pets_chosen
-  validate :location_chosen, if: :location?
+  validate :location_chosen, if: -> { location? && !off_property? }
 
   def pet_ids=(ids)
     @pet_ids = Array(ids).compact_blank.map(&:to_i).uniq
@@ -30,6 +31,11 @@ class PetCheckIn
     kind == "location"
   end
 
+  # Off the property (a walk, the vet, the groomer): a report with no place.
+  def off_property?
+    location? && ActiveModel::Type::Boolean.new.cast(off_property) == true
+  end
+
   def penned?
     ActiveModel::Type::Boolean.new.cast(penned) || false
   end
@@ -40,6 +46,7 @@ class PetCheckIn
 
   def location
     return @location if defined?(@location)
+    return @location = nil if off_property?
 
     @location = Location.chosen(household, location_id, new_name: new_location_name, created_by: actor)
   end
@@ -48,10 +55,11 @@ class PetCheckIn
     return false unless valid?
 
     ActiveRecord::Base.transaction do
-      location.save! if location? && location.new_record?
+      location.save! if location&.new_record?
       pets.each do |pet|
         if location?
-          LocationReport.create!(household: household, subject: pet, location: location, spot: spot, penned: penned?, reported_by: actor, comment: comment)
+          LocationReport.create!(household: household, subject: pet, location: location, off_property: off_property?,
+                                 spot: spot, penned: penned?, reported_by: actor, comment: comment)
         else
           Feeding.create!(household: household, pet: pet, fed_by: actor, comment: comment)
         end
@@ -61,11 +69,11 @@ class PetCheckIn
     true
   end
 
-  # "Rex and Bella are in the Yard." / "Fed Rex."
+  # "Rex and Bella are at the Yard." / "Rex is off property." / "Fed Rex."
   def summary
     names = pets.map(&:name).to_sentence
     if location?
-      "#{names} #{pets.one? ? 'is' : 'are'} at #{location.name}#{" (#{spot_words})" if spot_words}."
+      "#{names} #{pets.one? ? 'is' : 'are'} #{where_words}."
     else
       "Fed #{names}."
     end
@@ -82,7 +90,7 @@ class PetCheckIn
       names = followed.map(&:name).to_sentence
       body =
         if location?
-          "#{actor&.display_name || 'Someone'}: #{names} #{followed.one? ? 'is' : 'are'} at #{location.name}#{" (#{spot_words})" if spot_words}"
+          "#{actor&.display_name || 'Someone'}: #{names} #{followed.one? ? 'is' : 'are'} #{where_words}"
         else
           "#{actor&.display_name || 'Someone'} fed #{names}"
         end
@@ -96,10 +104,17 @@ class PetCheckIn
     Rails.logger.warn("Pet notifications failed: #{error.class}: #{error.message}")
   end
 
+  # "at the Yard (outside)" / "off property".
+  def where_words
+    return "off property" if off_property?
+
+    "at #{location.name}#{" (#{spot_words})" if spot_words}"
+  end
+
   # What the saved reports will say, after LocationReport drops what
   # doesn't apply here (inside/outside away from houses, penned anywhere but outside at a house).
   def spot_words
-    return unless location?
+    return unless location? && location
 
     LocationReport.new(location: location, spot: spot, penned: penned?).tap(&:valid?).spot_words
   end
