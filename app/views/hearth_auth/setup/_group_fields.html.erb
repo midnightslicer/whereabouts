@@ -1,0 +1,6 @@
+<%# The household the first account starts (SetupController#after_first_account). %>
+<div class="form-field">
+  <%= label_tag :household_name, "Household name" %>
+  <%= text_field_tag :household_name, params[:household_name], placeholder: "e.g. The Smiths", required: true, maxlength: 80, autofocus: true %>
+  <small>Shown at the top of the board. You can rename it later.</small>
+</div>

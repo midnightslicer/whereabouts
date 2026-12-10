@@ -4,7 +4,13 @@ class ApplicationController < ActionController::Base
   # tablet should still be able to show the board.
   allow_browser versions: :modern, unless: :kiosk?
 
-  before_action :require_setup
+  # Until the first account exists, every page leads to /setup.
+  include HearthAuth::SetupGate
+
+  # The only filter here that calls current_user: Hearth Auth skips it on a
+  # password sign-in, so two-step verification can't be bypassed
+  # (config.skip_before_password_sign_in). The ones after it read
+  # Current.user instead.
   before_action :set_current_context
   before_action :switch_household_from_link
   around_action :use_household_time_zone
@@ -17,14 +23,6 @@ class ApplicationController < ActionController::Base
 
   def kiosk?
     false
-  end
-
-  # First-run gate: until the first account exists, every page leads to the
-  # setup wizard.
-  def require_setup
-    redirect_to setup_path unless User.exists?
-  rescue ActiveRecord::NoDatabaseError, ActiveRecord::ConnectionNotEstablished, ActiveRecord::StatementInvalid
-    redirect_to setup_path
   end
 
   def set_current_context
@@ -108,44 +106,7 @@ class ApplicationController < ActionController::Base
     head :forbidden unless current_user&.admin?
   end
 
-  # Passkey ceremonies: the relying party is whatever origin the person is
-  # actually on, which is also what their browser will bind the passkey to.
-  def relying_party
-    WebAuthn::RelyingParty.new(id: request.host, origin: request.base_url, name: app_name)
-  end
-
-  # Ceremony state lives in the session for a few minutes: the challenge the
-  # browser must sign, plus anything else the ceremony needs.
-  CEREMONY_TTL = 5.minutes
-
-  def start_ceremony(key, **data)
-    challenge = WebAuthn::RelyingParty.challenge
-    session[key] = data.transform_keys(&:to_s).merge("challenge" => challenge, "at" => Time.current.to_i)
-    challenge
-  end
-
-  def finish_ceremony(key)
-    state = session.delete(key)
-    raise WebAuthn::Error, "passkey request expired; please try again" unless state.is_a?(Hash) &&
-      Time.at(state["at"].to_i) > CEREMONY_TTL.ago
-    state
-  end
-
-  # The credential arrives either as a JSON body field or, from a regular
-  # form post, as a JSON string in a hidden field.
-  def credential_param(key = :credential)
-    value = params[key]
-    credential =
-      if value.is_a?(String) then JSON.parse(value)
-      elsif value.respond_to?(:to_unsafe_h) then value.to_unsafe_h
-      end
-    raise WebAuthn::Error, "missing passkey response" unless credential.is_a?(Hash)
-
-    credential
-  rescue JSON::ParserError
-    raise WebAuthn::Error, "malformed passkey response"
-  end
-
+  # JSON errors for the push subscription endpoints (PushSubscriptionsController).
   def render_json_error(message, status: :unprocessable_content)
     render json: { error: message }, status: status
   end

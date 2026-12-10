@@ -1,0 +1,5 @@
+<%# What the invitation page says first. Locals: invitation, group. %>
+<p class="page-intro">
+  <%= invitation.invited_by&.display_name || "Your admin" %> invited you to <%= app_name %>, where everyone can see
+  what the others are up to. Create your account below; it takes a few seconds.
+</p>

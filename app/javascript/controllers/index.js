@@ -54,14 +54,9 @@ application.register("work-week", WorkWeekController)
 import PickerController from "./picker_controller"
 application.register("picker", PickerController)
 
-import PasskeyLoginController from "./passkey_login_controller"
-application.register("passkey-login", PasskeyLoginController)
-
-import PasskeyRegisterController from "./passkey_register_controller"
-application.register("passkey-register", PasskeyRegisterController)
-
-import PasskeySignupController from "./passkey_signup_controller"
-application.register("passkey-signup", PasskeySignupController)
+// passkey-login, passkey-register and passkey-signup, from the hearth_auth gem.
+import { registerHearthAuth } from "hearth_auth"
+registerHearthAuth(application)
 
 import WallDriftController from "./wall_drift_controller"
 application.register("wall-drift", WallDriftController)

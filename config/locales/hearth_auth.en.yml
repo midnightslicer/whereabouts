@@ -1,0 +1,11 @@
+# Hearth Auth's words, where Whereabouts says it differently (the gem's own
+# are in its config/locales/en.yml).
+en:
+  hearth_auth:
+    sessions:
+      no_account: "New here? Accounts are by invitation; ask whoever runs this board for a link."
+    passwords:
+      forgot_no_email: "This board can't send email yet, so ask your admin for a password reset link (Admin, People)."
+    setup:
+      heading: "Welcome! Let's set up your board"
+      intro: "This takes about a minute. You'll be the admin, and you can invite everyone else next."

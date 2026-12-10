@@ -1,0 +1,9 @@
+<%# Hearth Auth's setup and invitation forms: the person's name. On the
+    invitation form it's the first field, so it takes the focus (on setup,
+    the household name above it does). Locals: form. %>
+<% setup = controller_name == "setup" %>
+<div class="form-field">
+  <%= form.label :display_name, "Your name" %>
+  <%= form.text_field :display_name, placeholder: setup ? "e.g. Alex" : "e.g. Sam", required: true, maxlength: 60,
+                                     autofocus: !setup, autocomplete: "name" %>
+</div>
