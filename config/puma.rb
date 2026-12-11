@@ -28,8 +28,10 @@
 threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
-# Specifies the `port` that Puma will listen on to receive requests; default is 3000.
-port ENV.fetch("PORT", 3000)
+# Specifies the `port` that Puma will listen on to receive requests. 3100 is
+# this app's development port (the other Hearth apps take 3000 and 3001); in
+# production Thruster sets PORT for Puma.
+port ENV.fetch("PORT", 3100)
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart

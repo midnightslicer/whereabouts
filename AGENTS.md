@@ -33,7 +33,7 @@ env) in production. Live updates are Turbo Streams over Action Cable
 
 ```sh
 bin/rails db:prepare        # create/migrate the database
-bin/rails server            # app on http://localhost:3000
+bin/rails server            # app on http://localhost:3100 (this app's dev port; always use it)
 bin/dev                     # or: npm run build for JS + rails server
 ```
 

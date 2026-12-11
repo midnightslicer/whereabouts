@@ -172,7 +172,8 @@ Ruby is pinned in `.ruby-version`; Node (`.node-version`) builds the JS.
 bin/setup        # installs gems and npm packages, prepares the database, starts the server
 ```
 
-Open http://localhost:3000. In development the setup page doesn't ask for a
+Open http://localhost:3100 (Whereabouts' development port, set in `bin/dev`
+and `config/puma.rb`; `PORT` overrides it). In development the setup page doesn't ask for a
 code. Mail opens in the browser via letter_opener, and email counts as set
 up, so "Email me a sign-in link" works without SMTP settings.
 
@@ -185,9 +186,9 @@ Whereabouts' own parts of its pages are in `app/views/hearth_auth/` and
 `bin/dev` listens on every interface. To reach it from a phone or another
 machine, list the names you'll use in `DEV_HOSTS` (comma separated; a leading
 dot allows every subdomain), for example on a tailnet:
-`DEV_HOSTS=mymachine,.ts.net bin/dev`, then open http://mymachine:3000.
+`DEV_HOSTS=mymachine,.ts.net bin/dev`, then open http://mymachine:3100.
 Passkeys, push and installing the app
-need https: `tailscale serve --bg 3000` puts the dev server at
+need https: `tailscale serve --bg 3100` puts the dev server at
 https://<machine>.<tailnet>.ts.net (tailnet only; `tailscale serve --https=443 off`
 stops it). Passkeys belong to the address they were made on, so add one
 there; ones made on localhost don't carry over.

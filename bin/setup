@@ -29,7 +29,7 @@ FileUtils.chdir APP_ROOT do
   system! "bin/rails db:reset" if ARGV.include?("--reset")
 
   puts "\n== Next =="
-  puts "Open http://localhost:3000; the first visit walks you through creating your household."
+  puts "Open http://localhost:3100; the first visit walks you through creating your household."
 
   puts "\n== Removing old logs and tempfiles =="
   system! "bin/rails log:clear tmp:clear"
