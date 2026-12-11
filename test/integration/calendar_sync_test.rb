@@ -34,7 +34,7 @@ class CalendarSyncFlowTest < ActionDispatch::IntegrationTest
       follow_redirect!
       assert_select ".flash-notice", text: /Synced Family: 20 events on your schedule/
       assert_select "h2", text: /Family/
-      assert_select "td", text: /Church/
+      assert_select ".sched-title", text: /Church/
       assert_select ".task-meta", text: /calendar\.example\.com/
       assert_no_match(/private-abc123/, response.body)
 
@@ -137,7 +137,7 @@ class CalendarSyncFlowTest < ActionDispatch::IntegrationTest
       patch calendar_series_path(club), params: { calendar_series: { availability: "", where: "", hidden: "1" } }
       assert_equal 0, club.upcoming_tasks.count
       get calendar_feeds_path
-      assert_select "td", text: /Not shown here/
+      assert_select ".sched-meta", text: /Not shown here/
 
       patch calendar_series_path(club), params: { calendar_series: { availability: "", where: "", hidden: "0" } }
       assert_equal 2, club.upcoming_tasks.count
@@ -154,7 +154,7 @@ class CalendarSyncFlowTest < ActionDispatch::IntegrationTest
 
       sign_in @admin
       get calendar_feeds_path
-      assert_select "td", text: /Church/, count: 0
+      assert_select ".sched-title", text: /Church/, count: 0
       post sync_calendar_feed_path(feed)
       assert_response :not_found
       delete calendar_feed_path(feed)

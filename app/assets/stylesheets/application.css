@@ -610,6 +610,10 @@ details.form-field[open] > summary { margin-bottom: 1rem; }
 
 fieldset.form-field + .form-field,
 details.form-field + .form-field { margin-top: 1.125rem; }
+/* Opening a card (after only the form's hidden inputs), nothing above
+   needs keeping apart from it. */
+.form-card > fieldset.form-field:first-child,
+.form-card > input[type="hidden"] + fieldset.form-field { margin-top: 0; }
 
 fieldset.form-field > legend {
   margin: 0;

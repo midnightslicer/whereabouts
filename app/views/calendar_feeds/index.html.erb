@@ -51,31 +51,29 @@
                           .sort_by { |series| [ series.hidden? ? 1 : 0, series.repeats? ? 0 : 1, @next_dates[series.id] || Time.current ] } %>
     <% if shown.any? %>
       <h3 class="section-title">Coming up</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Event</th><th>Next</th><th>Shows you as</th><th>Where</th><th></th></tr></thead>
-          <tbody>
-            <% shown.each do |series| %>
-              <tr>
-                <td>
-                  <%= series.title %>
-                  <% if series.repeats? %><br><small class="task-recurrence"><%= icon(:repeat) %>Repeats<%= " · #{pluralize(@date_counts[series.id], 'date')} coming up" if @date_counts[series.id] %></small><% end %>
-                </td>
+      <%# A list like the schedule's, not a table: it fits a phone. %>
+      <ul class="sched-list panel">
+        <% shown.each do |series| %>
+          <li class="sched-item sched-event<%= ' is-past' if series.hidden? %>">
+            <span class="sched-time"><% if (start = @next_dates[series.id]) %><%= day_name(start.to_date) %> <%= clock(start) %><% end %></span>
+            <div class="sched-body">
+              <span class="sched-title"><%= series.title %></span>
+              <span class="sched-meta">
                 <% if series.hidden? %>
-                  <td colspan="3"><small><%= icon(:eye_off) %>Not shown here</small></td>
+                  <span><%= icon(:eye_off) %>Not shown here</span>
                 <% else %>
-                  <td><% if (start = @next_dates[series.id]) %><%= day_name(start.to_date) %>, <%= clock(start) %><% end %></td>
-                  <td><%= availability_chip(series.availability || (series.calendar_free? ? "free" : feed.availability)) %></td>
-                  <td><%= series.place_label(@locations) %></td>
+                  <%= availability_chip(series.availability || (series.calendar_free? ? "free" : feed.availability)) %>
+                  <% if (spot = series.place_label(@locations)) %><span><%= icon(:map_pin) %><%= spot %></span><% end %>
                 <% end %>
-                <td class="table-actions">
-                  <%= link_to edit_calendar_series_path(series), class: "btn btn-quiet btn-small", "aria-label": "Change #{series.title}" do %><%= icon_label(:pencil, "Change") %><% end %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
+                <% if series.repeats? %><span class="task-recurrence"><%= icon(:repeat) %>Repeats<%= " · #{pluralize(@date_counts[series.id], 'date')}" if @date_counts[series.id] %></span><% end %>
+              </span>
+            </div>
+            <div class="sched-actions">
+              <%= link_to edit_calendar_series_path(series), class: "btn btn-quiet btn-icon", title: "Change", "aria-label": "Change #{series.title}" do %><%= icon(:pencil) %><% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
     <% else %>
       <p class="empty-hint"><%= icon(:calendar) %><span>Nothing in the next <%= (CalendarFeed::HORIZON / 1.week).to_i %> weeks.</span></p>
     <% end %>
