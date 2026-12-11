@@ -6,7 +6,20 @@
   changes:
     - "Calendar sync: add your Google, Proton, Apple or Outlook calendar and its events show on your day, so you only keep one calendar. Find it under \"Calendar sync\" on your day."
     - "Pick how its events show you (free to call, text only or do not disturb). Change one date of a repeating event, like church every Sunday, and every date follows."
-    - "An event with a place shows you there while it's on, at one of your places if it names one."
+    - "An event with a place shows you there while it's on, at one of your places if it names one. Or pick \"Other…\" and type where it really is."
+    - "An event at a place that isn't one of yours shows you under \"Somewhere else\" while it's on."
+    - "\"Next:\" on someone's card is only for later today, so a weekly event doesn't sit there all week."
+    - "\"Coming up\" on your day shows the next 3 days, with a count of what's after that."
+    - "Events can't be ticked off any more, only skipped: they're over when they end."
+    - "Pets can be put off property from the bottom of the Where page."
+    - "On a phone, the Where page is tap the pets, then tap the place: no more dragging that fought with scrolling. A bar at the bottom says what to tap next."
+    - "A note typed after moving a pet is saved on that move and shows on its card."
+    - "Seen on a pet's card says it's still where it was, so the time is fresh."
+    - "Pet cards show the note from the last feeding."
+    - "Pets are grouped by type, like dogs, cats and horses, on the Pets page and the home page."
+    - "Done or Back from the Where page shows the page you were on as it is now, not as you left it."
+    - "Whatever you're typing no longer clears itself when the page updates."
+    - "Sign in with a link sent to your email, when the household has email set up."
 - version: "1.1"
   date: 2026-11-28
   changes:
