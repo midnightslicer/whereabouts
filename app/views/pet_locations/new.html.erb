@@ -14,7 +14,7 @@
       the bottom. Dragging is mouse only: on a touch screen it fought with
       scrolling, so there it's tap the pets, then tap the place. %>
   <div class="move-board" data-controller="move-board"
-       data-move-board-url-value="<%= pet_locations_path %>">
+       data-move-board-url-value="<%= pet_locations_path %>" data-move-board-note-url-value="<%= pet_location_note_path %>">
     <% if @board.unplaced.any? %>
       <section class="move-place move-unplaced" aria-label="Not reported yet">
         <h2 class="move-place-name"><span class="place-photo"><%= icon(:help_circle) %></span>Not reported yet</h2>
@@ -59,11 +59,14 @@
       <button type="button" class="btn btn-small btn-quiet move-step-cancel" data-action="move-board#clear"><%= icon_label(:x, "Cancel") %></button>
     </div>
 
+    <%# A note goes with the next move if it's typed first, or, typed after
+        a move, onto that move (Enter or Save note: move_board#saveNote). %>
     <div class="move-note">
-      <%= label_tag "move_comment", "Note with the next move (optional)", class: "visually-hidden" %>
-      <%= text_field_tag "move_comment", nil, maxlength: LocationReport::COMMENT_MAX, autocomplete: "off",
+      <%= label_tag "move_comment", "Note (optional)", class: "visually-hidden" %>
+      <%= text_field_tag "move_comment", nil, maxlength: LocationReport::COMMENT_MAX, autocomplete: "off", enterkeyhint: "done",
                          placeholder: "Note with the next move (optional), e.g. Gate's shut",
-                         data: { move_board_target: "comment" } %>
+                         data: { move_board_target: "comment", action: "keydown.enter->move-board#saveNote" } %>
+      <button type="button" class="btn btn-small" hidden data-move-board-target="noteButton" data-action="move-board#saveNote"><%= icon_label(:message, "Save note") %></button>
     </div>
     <%# Moves save as they're made, so Done just leaves: back to wherever
         you came from (move_board#done), or the Pets page if there's nowhere. %>

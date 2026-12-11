@@ -29,6 +29,32 @@ class PetLocationsController < ApplicationController
     end
   end
 
+  # How long after a move its note can still be added to that move rather
+  # than to a fresh report of the same place.
+  NOTE_WINDOW = 10.minutes
+
+  # POST /pets/where/note: a note typed after the move it's about ("At the
+  # vet"). Your own report from the last few minutes takes it; otherwise
+  # the pet's latest place is reported again with it, as a person's note
+  # is (PeopleController#locate). A turbo stream back: just the flash.
+  def note
+    pets = current_household.pets.here.where(id: Array(params[:pet_ids])).by_name.to_a
+    latest = LocationReport.latest_for(current_household, "Pet", pets.map(&:id))
+    noted = pets.select do |pet|
+      report = latest[pet.id] or next false
+      if report.reported_by_id == current_user.id && report.created_at > NOTE_WINDOW.ago
+        report.update(comment: params[:comment])
+      else
+        report.confirm!(current_user, comment: params[:comment])
+      end
+    end
+    message = noted.any? ? { notice: "Note saved for #{noted.map(&:name).to_sentence}." } : { alert: "Move a pet first, then add a note." }
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: turbo_stream.update("flash", helpers.flash_message(*message.to_a.first.reverse)) }
+      format.html { redirect_to new_pet_location_path, **message, status: :see_other }
+    end
+  end
+
   # POST /pets/where/visibility: which pets the board shows (pets that never
   # move can leave it). Anyone in the household can change it, like the
   # rest of a pet's details.

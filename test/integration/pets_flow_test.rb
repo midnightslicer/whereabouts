@@ -89,6 +89,39 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     assert_match "Pick at least one pet", response.body
   end
 
+  test "a note typed after a move goes onto that move, and shows on the cards" do
+    get new_pet_location_path
+    assert_select "[data-move-board-note-url-value=?]", pet_location_note_path
+    assert_select ".move-note [data-move-board-target=noteButton][hidden]", text: /Save note/
+
+    post pet_locations_path, params: { check_in: { pet_ids: [ @rex.id ], off_property: "1" } }, as: :turbo_stream
+    assert_no_difference -> { LocationReport.count } do
+      post pet_location_note_path, params: { pet_ids: [ @rex.id ], comment: "At the vet" }, as: :turbo_stream
+    end
+    assert_match "Note saved for Rex.", response.body
+    report = @rex.status.report
+    assert report.off_property?
+    assert_equal "At the vet", report.comment
+
+    get root_path
+    assert_select "##{dom_id(@rex, :pet_card)} .report-comment", text: /At the vet/
+    get pets_path
+    assert_select "##{dom_id(@rex, :pet_card)} .report-comment", text: /At the vet/
+  end
+
+  test "a note on someone else's (or an older) move reports the place again, with the note" do
+    LocationReport.create!(household: @smiths, subject: @tom, location: @yard, reported_by: @admin)
+    assert_difference -> { LocationReport.count }, 1 do
+      post pet_location_note_path, params: { pet_ids: [ @tom.id ], comment: "Asleep in the sun" }, as: :turbo_stream
+    end
+    report = @tom.status.report
+    assert_equal [ @yard, @member, "Asleep in the sun" ], [ report.location, report.reported_by, report.comment ]
+    assert_nil LocationReport.where(subject: @tom).order(:id).first.comment, "the admin's report keeps no note"
+
+    post pet_location_note_path, params: { pet_ids: [ @rex.id ], comment: "Hi" }, as: :turbo_stream
+    assert_match "Move a pet first", response.body, "Rex has never been placed"
+  end
+
   test "pets can be put off property from the bottom of the board" do
     get new_pet_location_path
     assert_select ".move-board > section.move-off [data-move-board-target=zone][data-off-property='1']"

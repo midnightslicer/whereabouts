@@ -1,4 +1,8 @@
 <%# Pages that show people, pets or places: morph in place when anyone in the
     household changes something (Household#broadcast_refresh). %>
 <% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<%# Never from Turbo's cache: going back (Done on the Where page, the
+    browser's Back) would show the page as it was when you left, since a
+    page you've left gets no live refreshes. %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
 <%= turbo_stream_from current_household, :members %>

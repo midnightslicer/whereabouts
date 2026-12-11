@@ -1,5 +1,7 @@
 <% content_for :title, @household.name unless @household.name == app_name %>
 <% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<%# Never from Turbo's cache: back from the Where page shows it as it is now. %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
 <%= turbo_stream_from @household, :members %>
 
 <%# No visible title: the nav's brand and household switcher say where you are. %>

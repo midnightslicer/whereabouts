@@ -10,11 +10,12 @@ import { Turbo } from "@hotwired/turbo-rails"
 // (PetLocationsController#create, a turbo stream back with the flash); the
 // household's live refresh then morphs the board to what was saved.
 export default class extends Controller {
-  static targets = ["zone", "comment", "status", "step"]
-  static values = { url: String }
+  static targets = ["zone", "comment", "status", "step", "noteButton"]
+  static values = { url: String, noteUrl: String }
 
   connect() {
     // A live refresh morphs the board back to what the server rendered.
+    this.notePlaceholder = this.hasCommentTarget ? this.commentTarget.placeholder : ""
     this.onMorph = () => this.update()
     document.addEventListener("turbo:morph", this.onMorph)
     this.update()
@@ -189,11 +190,46 @@ export default class extends Controller {
       if (html) Turbo.renderStreamMessage(html)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       if (this.hasCommentTarget) this.commentTarget.value = ""
+      // A note typed next is about this move (saveNote).
+      this.lastMove = { ids: pets.map((pet) => pet.dataset.petId), names: pets.map((pet) => this.nameOf(pet)) }
+      this.update()
     } catch (error) {
       console.warn("Couldn't save the move", error)
       this.say("Couldn't save that. Check the connection and try again.")
       // Put the board back to what's actually saved.
       Turbo.visit(window.location.href, { action: "replace" })
+    }
+  }
+
+  // ---- Notes ----
+
+  // Enter in the note box, or Save note. With pets picked the note waits
+  // for the place to be tapped (it goes with that move); otherwise it's
+  // added to the move just made.
+  async saveNote(event) {
+    event.preventDefault()
+    if (this.selectedPets().length > 0) return this.say("The note goes with this move: now tap where they are.")
+    if (!this.lastMove) return this.nudge()
+    const body = new FormData()
+    this.lastMove.ids.forEach((id) => body.append("pet_ids[]", id))
+    body.append("comment", this.commentTarget.value.trim())
+    try {
+      const response = await fetch(this.noteUrlValue, {
+        method: "POST",
+        body,
+        credentials: "same-origin",
+        headers: {
+          Accept: "text/vnd.turbo-stream.html",
+          "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || ""
+        }
+      })
+      const html = await response.text()
+      if (html) Turbo.renderStreamMessage(html)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      this.commentTarget.value = ""
+    } catch (error) {
+      console.warn("Couldn't save the note", error)
+      this.say("Couldn't save the note. Check the connection and try again.")
     }
   }
 
@@ -214,11 +250,27 @@ export default class extends Controller {
   // "Tap the pets you're moving." until something's picked, then
   // "Rex picked: now tap where he is." with Cancel.
   update() {
-    const names = this.selectedPets().map((pet) => pet.querySelector(".move-pet-name")?.textContent.trim()).filter(Boolean)
+    const names = this.selectedPets().map((pet) => this.nameOf(pet)).filter(Boolean)
     if (this.hasStepTarget) this.stepTarget.classList.toggle("is-active", names.length > 0)
+    this.updateNote(names)
     if (names.length === 0) return this.say("Tap the pets you're moving.")
     const who = names.length <= 3 ? this.sentence(names) : `${names.length} pets`
     this.say(`${who} picked: now tap where ${names.length === 1 ? "it is" : "they are"}.`)
+  }
+
+  // The note box says where a note will go: with the move being made,
+  // onto the one just made (with a Save note button), or the next one.
+  updateNote(picked) {
+    if (!this.hasCommentTarget) return
+    const after = picked.length === 0 && this.lastMove
+    this.commentTarget.placeholder = picked.length > 0 ? "Note to go with this move (optional)"
+      : after ? `Add a note to ${this.sentence(this.lastMove.names)}'s move, e.g. At the vet`
+      : this.notePlaceholder
+    if (this.hasNoteButtonTarget) this.noteButtonTarget.hidden = !after
+  }
+
+  nameOf(pet) {
+    return pet.querySelector(".move-pet-name")?.textContent.trim()
   }
 
   // A place tapped with nothing picked: point at the step bar.

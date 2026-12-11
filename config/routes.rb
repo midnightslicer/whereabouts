@@ -41,6 +41,7 @@ Rails.application.routes.draw do
   get  "pets/where", to: "pet_locations#new",    as: :new_pet_location
   post "pets/where", to: "pet_locations#create", as: :pet_locations
   post "pets/where/visibility", to: "pet_locations#visibility", as: :pet_locations_visibility
+  post "pets/where/note", to: "pet_locations#note", as: :pet_location_note
   get  "pets/feed",  to: "feedings#new",         as: :new_feeding
   post "pets/feed",  to: "feedings#create",      as: :feedings
   resources :feedings, only: :destroy

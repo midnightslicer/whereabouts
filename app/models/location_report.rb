@@ -56,9 +56,9 @@ class LocationReport < ApplicationRecord
   # "Still there": a new report repeating this one (place, spot, penned up),
   # so how fresh it looks is true again. The note stays with the report it
   # was left on.
-  def confirm!(by)
+  def confirm!(by, comment: nil)
     self.class.create!(household: household, subject: subject, location: location, off_property: off_property?,
-                       spot: spot, penned: penned, reported_by: by)
+                       spot: spot, penned: penned, reported_by: by, comment: comment)
   end
 
   # Whether this report says where they are rather than `current` (the

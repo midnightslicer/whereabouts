@@ -8,10 +8,17 @@ class ScheduleFlowTest < ActionDispatch::IntegrationTest
     sign_in @member
   end
 
-  test "the schedule has no cached preview, so the permanent quick add isn't doubled by the morph" do
+  test "the schedule isn't cached, so the permanent quick add isn't doubled by the morph" do
     get tasks_path
-    assert_select "meta[name=turbo-cache-control][content=no-preview]"
+    assert_select "meta[name=turbo-cache-control][content=no-cache]", 1
     assert_select "form.quick-add", 1
+  end
+
+  test "live pages aren't cached, so going back (Done on the Where page) shows them as they are now" do
+    [ root_path, pets_path, new_pet_location_path, locations_path ].each do |path|
+      get path
+      assert_select "meta[name=turbo-cache-control][content=no-cache]", 1, path
+    end
   end
 
   test "quick add puts a to-do on your own list" do

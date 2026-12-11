@@ -1826,7 +1826,9 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
   color: var(--accent-fg);
   background: var(--accent);
 }
-.move-note input { width: 100%; }
+.move-note { display: flex; gap: 0.5rem; align-items: center; }
+.move-note input { width: 100%; flex: 1; }
+.move-note .btn { flex: none; }
 /* Off property: last, set apart from the places on the property. */
 .move-off { margin-top: 0.375rem; border-style: dashed; }
 /* The step bar: what the next tap does, held at the bottom of the screen
@@ -2029,6 +2031,8 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
 .form-row-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .form-hint { margin: -0.5rem 0 1rem; }
 .form-hint small { display: block; }
+/* "…more after that" under a list: clear of the panel, not tucked under it. */
+.sched-list + .form-hint { margin: 0.5rem 0 1rem; }
 
 /* Now banner */
 .now-banner {
