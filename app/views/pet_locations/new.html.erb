@@ -65,7 +65,7 @@
       <%= label_tag "move_comment", "Note (optional)", class: "visually-hidden" %>
       <%= text_field_tag "move_comment", nil, maxlength: LocationReport::COMMENT_MAX, autocomplete: "off", enterkeyhint: "done",
                          placeholder: "Note with the next move (optional), e.g. Gate's shut",
-                         data: { move_board_target: "comment", action: "keydown.enter->move-board#saveNote" } %>
+                         data: { move_board_target: "comment", action: "keydown.enter->move-board#saveNote change->move-board#saveNote" } %>
       <button type="button" class="btn btn-small" hidden data-move-board-target="noteButton" data-action="move-board#saveNote"><%= icon_label(:message, "Save note") %></button>
     </div>
     <%# Moves save as they're made, so Done just leaves: back to wherever

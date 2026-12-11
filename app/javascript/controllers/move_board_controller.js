@@ -159,6 +159,14 @@ export default class extends Controller {
       void pet.offsetWidth // restart the landing animation
       pet.classList.add("is-moved")
     })
+    // Opened from a pet's card (?pet_ids[]=…), the page comes up with that
+    // pet picked. Once it's moved, drop that from the address: the live
+    // refresh re-renders this address, and would pick it again.
+    const url = new URL(window.location.href)
+    if (url.searchParams.has("pet_ids[]")) {
+      url.searchParams.delete("pet_ids[]")
+      history.replaceState(history.state, "", url)
+    }
     // No "Saving…" line: the toast that comes back says it's done.
     this.save(zone, moving)
   }
@@ -203,13 +211,21 @@ export default class extends Controller {
 
   // ---- Notes ----
 
-  // Enter in the note box, or Save note. With pets picked the note waits
-  // for the place to be tapped (it goes with that move); otherwise it's
-  // added to the move just made.
-  async saveNote(event) {
-    event.preventDefault()
-    if (this.selectedPets().length > 0) return this.say("The note goes with this move: now tap where they are.")
-    if (!this.lastMove) return this.nudge()
+  // Enter in the note box, Save note, or just leaving the box (clicking
+  // Done, say). With pets picked the note waits for the place to be
+  // tapped (it goes with that move); otherwise it's added to the move
+  // just made.
+  saveNote(event) {
+    const leaving = event?.type === "change"
+    if (!leaving) event?.preventDefault()
+    const typed = this.hasCommentTarget && this.commentTarget.value.trim() !== ""
+    if (this.selectedPets().length > 0) return leaving || this.say("The note goes with this move: now tap where they are.")
+    if (!this.lastMove || (leaving && !typed)) return leaving || this.nudge()
+    this.pendingNote = this.postNote().finally(() => { this.pendingNote = null })
+    return this.pendingNote
+  }
+
+  async postNote() {
     const body = new FormData()
     this.lastMove.ids.forEach((id) => body.append("pet_ids[]", id))
     body.append("comment", this.commentTarget.value.trim())
@@ -238,11 +254,15 @@ export default class extends Controller {
   // Done goes back where you came from. Turbo numbers its history entries,
   // so above 0 there's a page of ours to go back to; otherwise (opened from
   // a link or a fresh tab) the link's own href, the Pets page.
-  done(event) {
-    if ((history.state?.turbo?.restorationIndex || 0) > 0) {
-      event.preventDefault()
-      history.back()
-    }
+  // A note still in the box is saved first (the box's change event may
+  // already be posting it), so leaving doesn't lose it.
+  async done(event) {
+    event.preventDefault()
+    const href = event.currentTarget.href
+    if (this.pendingNote) await this.pendingNote
+    else if (this.lastMove && this.hasCommentTarget && this.commentTarget.value.trim()) await this.saveNote()
+    if ((history.state?.turbo?.restorationIndex || 0) > 0) history.back()
+    else Turbo.visit(href)
   }
 
   // ---- The step bar ----
