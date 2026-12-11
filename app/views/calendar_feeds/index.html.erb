@@ -1,0 +1,123 @@
+<% content_for :title, "Your calendars" %>
+<div class="page-header">
+  <h1>Your calendars</h1>
+  <%= link_to tasks_path, class: "btn" do %><%= icon_label(:calendar, "Your day") %><% end %>
+</div>
+<p class="page-intro">Sync the calendar you already keep, and its events show on your day here: everyone sees when you're busy and,
+  if an event has a place, where you are. It checks for changes every 15 minutes.</p>
+
+<% @feeds.each do |feed| %>
+  <section class="account-section" id="<%= dom_id(feed) %>">
+    <div class="page-header">
+      <h2 class="section-title"><%= icon(:calendar) %><%= feed.label %></h2>
+      <div class="header-actions">
+        <%= button_to sync_calendar_feed_path(feed), method: :post, class: "btn btn-small" do %><%= icon_label(:repeat, "Sync now") %><% end %>
+        <%= button_to calendar_feed_path(feed), method: :delete, class: "btn btn-small btn-quiet btn-icon btn-icon-danger", title: "Remove", "aria-label": "Remove #{feed.label}",
+                      form: { data: { turbo_confirm: "Stop syncing #{feed.label}? Its events come off your schedule (past ones stay)." } } do %><%= icon(:trash) %><% end %>
+      </div>
+    </div>
+    <p class="task-meta">
+      <% if feed.host %><span><%= icon(:external) %><%= feed.host %></span><% end %>
+      <% if feed.last_synced_at %><span><%= icon(:clock) %>Synced <%= time_tag_ago(feed.last_synced_at) %></span><% end %>
+    </p>
+    <% if feed.last_error %>
+      <p class="flash-alert"><%= icon(:alert_circle) %><span><%= feed.last_error %></span></p>
+    <% end %>
+    <% if feed.warning %>
+      <p class="form-hint"><small><%= icon(:alert_circle) %><%= feed.warning %></small></p>
+    <% end %>
+
+    <%= form_with model: feed, url: calendar_feed_path(feed), method: :patch, class: "form-card" do |f| %>
+      <fieldset class="form-field">
+        <legend>During its events, show me as</legend>
+        <%= render "calendar_feeds/availability", name: "calendar_feed[availability]", selected: feed.availability %>
+        <small>Events your calendar shows as free are Free to call. Change any event below, or from its pencil on your day.</small>
+      </fieldset>
+      <div class="form-field">
+        <label class="inline-check"><%= f.check_box :private %> Show only "Busy" to everyone else</label>
+      </div>
+      <% if feed.url.blank? %>
+        <div class="form-field">
+          <%= f.label :url, "Calendar address", for: "calendar_feed_url_#{feed.id}" %>
+          <%= f.text_field :url, value: "", id: "calendar_feed_url_#{feed.id}", required: true, autocomplete: "off", inputmode: "url", placeholder: "https://… or webcal://…" %>
+        </div>
+      <% end %>
+      <div class="form-actions">
+        <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:save, "Save") %><% end %>
+      </div>
+    <% end %>
+
+    <% shown = feed.series.select { |series| @next_dates[series.id] || series.hidden? }
+                          .sort_by { |series| [ series.hidden? ? 1 : 0, series.repeats? ? 0 : 1, @next_dates[series.id] || Time.current ] } %>
+    <% if shown.any? %>
+      <h3 class="section-title">Coming up</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event</th><th>Next</th><th>Shows you as</th><th>Where</th><th></th></tr></thead>
+          <tbody>
+            <% shown.each do |series| %>
+              <tr>
+                <td>
+                  <%= series.title %>
+                  <% if series.repeats? %><br><small class="task-recurrence"><%= icon(:repeat) %>Repeats<%= " · #{pluralize(@date_counts[series.id], 'date')} coming up" if @date_counts[series.id] %></small><% end %>
+                </td>
+                <% if series.hidden? %>
+                  <td colspan="3"><small><%= icon(:eye_off) %>Not shown here</small></td>
+                <% else %>
+                  <td><% if (start = @next_dates[series.id]) %><%= day_name(start.to_date) %>, <%= clock(start) %><% end %></td>
+                  <td><%= availability_chip(series.availability || (series.calendar_free? ? "free" : feed.availability)) %></td>
+                  <td><%= series.place_label(@locations) %></td>
+                <% end %>
+                <td class="table-actions">
+                  <%= link_to edit_calendar_series_path(series), class: "btn btn-quiet btn-small", "aria-label": "Change #{series.title}" do %><%= icon_label(:pencil, "Change") %><% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="empty-hint"><%= icon(:calendar) %><span>Nothing in the next <%= (CalendarFeed::HORIZON / 1.week).to_i %> weeks.</span></p>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @feeds.size < CalendarFeed::MAX_PER_PERSON %>
+  <section class="account-section" id="add-calendar">
+    <h2 class="section-title"><%= icon(:plus) %><%= @feeds.any? ? "Add another calendar" : "Add your calendar" %></h2>
+    <%= render "shared/form_errors", object: @feed if @feed.errors.any? %>
+    <%= form_with model: @feed, url: calendar_feeds_path, method: :post, class: "form-card" do |f| %>
+      <div class="form-field">
+        <%= f.label :url, "Your calendar's secret address" %>
+        <%= f.text_field :url, value: "", required: true, autocomplete: "off", inputmode: "url", placeholder: "https://… or webcal://…" %>
+        <small>It's a private link to your whole calendar: it's kept encrypted and never shown here again.</small>
+        <details class="help-details">
+          <summary>Where do I find it?</summary>
+          <ul>
+            <li><strong>Google Calendar</strong> (on a computer): Settings, pick the calendar, then "Secret address in iCal format".</li>
+            <li><strong>Proton Calendar</strong>: Settings, Calendars, the calendar's menu, "Share", then "Create link" with full view.</li>
+            <li><strong>Apple iCloud</strong>: in Calendar, share the calendar as a "Public Calendar" and copy its link.</li>
+            <li><strong>Outlook</strong>: Settings, Calendar, Shared calendars, "Publish a calendar", then the ICS link.</li>
+          </ul>
+        </details>
+      </div>
+      <fieldset class="form-field">
+        <legend>During its events, show me as</legend>
+        <%= render "calendar_feeds/availability", name: "calendar_feed[availability]", selected: @feed.availability || "text" %>
+        <small>You can change any event afterwards: change one date of a repeating event and every date follows.</small>
+      </fieldset>
+      <div class="form-field">
+        <label class="inline-check"><%= f.check_box :private %> Show only "Busy" to everyone else</label>
+      </div>
+      <div class="form-field">
+        <%= f.label :name, "Name (optional)" %>
+        <%= f.text_field :name, maxlength: 60, placeholder: "e.g. Work", autocomplete: "off" %>
+      </div>
+      <p class="form-hint"><small>All-day events (birthdays, holidays) aren't copied. Events with a place show you there, and you're at one of
+        your places if the event names it.</small></p>
+      <div class="form-actions">
+        <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:plus, "Add calendar") %><% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

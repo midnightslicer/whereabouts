@@ -1,6 +1,12 @@
 # What's new, newest first: what people read in the "What's new" popup and
 # from the version number on the account page (AppVersion). Plain words,
 # one change per line, the way the family would say it. date is optional.
+- version: "1.2"
+  date: 2026-12-11
+  changes:
+    - "Calendar sync: add your Google, Proton, Apple or Outlook calendar and its events show on your day, so you only keep one calendar. Find it under \"Calendar sync\" on your day."
+    - "Pick how its events show you (free to call, text only or do not disturb). Change one date of a repeating event, like church every Sunday, and every date follows."
+    - "An event with a place shows you there while it's on, at one of your places if it names one."
 - version: "1.1"
   date: 2026-11-28
   changes:

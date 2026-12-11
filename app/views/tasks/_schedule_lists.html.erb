@@ -22,7 +22,7 @@
     </section>
   </div>
 
-  <% if s.later.any? || s.days_off.any? %>
+  <% if s.later.any? || s.days_off.any? || s.later_count.positive? %>
     <h2 class="section-title"><%= icon(:calendar) %>Coming up</h2>
     <ul class="sched-list panel">
       <% s.days_off.each do |off| %>
@@ -33,6 +33,9 @@
       <% end %>
       <%= render partial: "tasks/item", collection: s.later, as: :task, locals: { show_day: true, schedule_person: person } %>
     </ul>
+    <% if s.later_count.positive? %>
+      <p class="form-hint"><small>Showing the next <%= PersonSchedule::COMING_UP_DAYS %> days; <%= pluralize(s.later_count, "more thing") %> after that.</small></p>
+    <% end %>
   <% end %>
 
   <% if s.following.any? %>

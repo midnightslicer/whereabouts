@@ -23,7 +23,8 @@ class ReminderJob < ApplicationJob
 
   def remind_events(now)
     horizon = now + User::REMINDER_LEADS.max.minutes
-    Task.open.timed.where(starts_at: (now + 1.second)..horizon)
+    # Not synced calendar events: the calendar app they came from reminds.
+    Task.open.timed.where(calendar_series_id: nil).where(starts_at: (now + 1.second)..horizon)
         .includes(:household, :location, assignments: :user).find_each do |task|
       task.assignments.select(&:accepted?).each do |assignment|
         remind(task, assignment.user, now)

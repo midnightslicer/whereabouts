@@ -70,7 +70,8 @@ server; see `Backup` below).
   location links to it (`location_id`), and while it's on that's where the
   person shows as being (`whereabouts`, the `:at` in member statuses; a typed
   place that isn't a location sets `:away` instead, which puts them under
-  "Somewhere else"; the card's "Next:" is later today only); status enum `planned`, `in_progress`, `undone`, `completed`;
+  "Somewhere else"; the card's "Next:" is later today only, on the
+  household's clock even when a job renders the card); status enum `planned`, `in_progress`, `undone`, `completed`;
   `started_at` stamps "doing it now"; recurrence, with `roll_forward!`
   moving ended recurring events on (`next_task` points at the copy a
   finished one spawned); `doable_by?`: only whoever it's for (anyone, if
@@ -89,7 +90,7 @@ server; see `Backup` below).
   someone's private event reads "Busy"), `TaskAssigner`
   (places people on save, notifies them, and writes the flash that says
   what happened), `PersonSchedule` (one person's now / to-dos / today /
-  later / done / waiting for their OK / following up; `PersonSchedule.for_family`
+  later (the next `COMING_UP_DAYS`, 3; `later_count` is the rest) / done / waiting for their OK / following up; `PersonSchedule.for_family`
   loads every member's day in one query for the family view), `Setting` (encrypted key/value, cached per request in `Current`),
   `AppSettings` (app name/URL and SMTP, Setting then ENV),
   `Backup` (the whole app as a zip: `manifest.json`, `database.sqlite3`
@@ -104,7 +105,9 @@ server; see `Backup` below).
   encrypted columns stay encrypted to the old server's SECRET_KEY_BASE and
   are never written to the zip in the clear, so on new keys two-step is
   turned off, unreadable settings (SMTP password) are deleted, and push
-  subscriptions always go, since `storage/.vapid_key` isn't in the zip.
+  subscriptions always go, since `storage/.vapid_key` isn't in the zip;
+  synced calendars keep their events but lose their address, which their
+  owner pastes again.
   A new encrypted column needs handling in `clear_unreadable_secrets`.
   `bin/rails backup:create[path]` / `backup:restore[path]` in
   `lib/tasks/backup.rake`),
@@ -115,7 +118,25 @@ server; see `Backup` below).
   with `data-changelog-open`, like the version at the foot of the account
   page, opens it again). New accounts start on the current version. A
   release: bump `CURRENT` and add its entry at the top of the changelog),
-  `GettingStarted` (the dashboard checklist), and the pets feature:
+  `GettingStarted` (the dashboard checklist), calendar sync (people keep one
+  calendar: theirs, copied onto their schedule): `CalendarFeed` (someone's
+  secret `.ics` address in one household, `encrypts :url`, shown back only
+  as its host; `availability` for its events, `private`; `last_error`,
+  `warning`), `CalendarSync` (fetches and parses it with `lib/ical`, then
+  makes each timed date from the start of today to `CalendarFeed::HORIZON`
+  an event for its owner, found again by series and `tasks.calendar_key`,
+  the date first planned for (0 for a one-off, so moving it moves the
+  copy), so statuses survive; dates the calendar dropped come off, earlier
+  days stay as history; all-day and cancelled dates aren't copied; no
+  notifications or event reminders, since the calendar app reminds) and
+  `CalendarSeries` (every date sharing a UID, which is how a calendar
+  repeats: `availability`, `location` (or a typed `place`, the page's
+  "Other…") and `hidden` chosen once apply to
+  every date, `refresh_tasks!` applying them without a fetch from the
+  `calendar_*` columns it remembers; `place_from` turns a LOCATION into a
+  place, never a link or phone number, and `location_named_in` finds a
+  household location in it, the whole or a comma-separated part; an event
+  the calendar shows as free is Free to call), and the pets feature:
   `Location` (a place: house/yard/pasture/pool/other, with a photo),
   `Pet` (species, birthday, `meals_per_day`, `feeding_notes`, `home` =
   where it sleeps; `away_since` for pets that come and go: `Pet.here` is
@@ -142,7 +163,21 @@ server; see `Backup` below).
   in `app/views/hearth_auth/` (the household field and restore card on
   setup, the invitation intro, the name and color fields). Fix sign-in bugs
   in the gem, not here.
-- `lib/`: `web_push/` (see Push) and rake tasks.
+- `lib/`: `web_push/` (see Push), `ical/` and rake tasks. `Ical` is
+  RFC 5545 on the standard library: `Parser` (unfolding, quoted
+  parameters, escapes; VEVENTs only, alarms skipped), `Event` (times read
+  by TZID name: IANA, Rails or the common Windows names, else the feed's
+  X-WR-TIMEZONE, else the household's; not from VTIMEZONE rules),
+  `Occurrences` (repeat rules by the `rrule` gem, EXDATE, RDATE, moved
+  and cancelled dates by RECURRENCE-ID; more often than daily, or a rule
+  rrule can't read, shows its first date only and is counted in
+  `unrepeatable`) and `Fetch` (http(s) and webcal only, no userinfo; the
+  host resolved once, refused unless every address is public, the
+  connection pinned to it; 3 redirects, 10s timeouts, 5 MB;
+  `CALENDAR_ALLOW_PRIVATE_HOSTS=true` lets a home server reach a calendar
+  on its own network; errors name the host, never the address). Tests
+  replace the network with `Ical::Fetch.transport`; `test/fixtures/files/calendar.ics` is
+  a made-up calendar with the shapes real feeds send.
 - `app/controllers/application_controller.rb`: the first-run gate
   (`HearthAuth::SetupGate`), `Current.user` / `Current.household` (from
   `session[:current_household_id]`), and `render_json_error` /
@@ -169,7 +204,13 @@ server; see `Backup` below).
   Schedule, which is their profile; `locate` sets *your own* location only,
   from the "I'm at" chips and the note box under them (`note`: a report at
   the place you're shown at, with the note): it never reads a person from params),
-  `PetSubscriptionsController`. They
+  `PetSubscriptionsController`, `CalendarFeedsController` (`/calendars`:
+  your calendars in this household, add (synced at once and kept only if
+  that works), default status, Sync now, remove; another person's is a
+  404) and `CalendarSeriesController` (one event's choices for every date;
+  a calendar copy's pencil on the schedule goes there with
+  `from=schedule`, and `TasksController#edit`/`update` send calendar copies
+  there too, or away for anyone but their owner, admins included). They
   include `concerns/household_scoped.rb` (sign-in, household, creator-or-admin
   deletes, whitelisted `return_to`). Anyone in the household can add and edit
   pets and locations; deleting is for whoever added it or an admin.
@@ -392,7 +433,7 @@ server; see `Backup` below).
   confirms, POST unsubscribes, also the RFC 8058 `List-Unsubscribe-Post`
   target, so CSRF is off for it).
 - Reminders on the clock: `ReminderJob` (production, every minute, next to
-  `ScheduleTickJob`) sends event reminders to accepted assignees at their
+  `ScheduleTickJob`) sends event reminders (not for calendar copies) to accepted assignees at their
   `reminder_lead_minutes`, and the morning to-do digest at their
   `digest_hour` on the household's clock (only if they want push or email
   for it, and only if something is due). Each is claimed first in
@@ -445,6 +486,15 @@ server; see `Backup` below).
 
 ## Conventions
 
+- **Keep packages to a minimum: write it yourself.** Before adding a gem or
+  npm package, see whether Rails, the Ruby standard library or a few dozen
+  lines of our own can do the job (`lib/web_push` is RFC 8291/8292/8030 on
+  OpenSSL + Net::HTTP; there's no image library). Add a package only for
+  something genuinely hard to get right, justify it (what it does that we
+  can't reasonably write, its dependencies, maintenance and open issues),
+  and get the go-ahead first. Today's exception: `rrule` (calendar repeat
+  rules; depends only on activesupport); the `.ics` parsing around it is
+  ours (`lib/ical`).
 - Items belong to people through `task_assignments`, never a column on
   `tasks`. Only accepted assignments put an item on someone's day, card
   and availability. `Task.for_person(user)` / `for_anyone` are the scopes;
@@ -557,8 +607,13 @@ server; see `Backup` below).
 - Rate limits are per IP (the two-step code per pending sign-in) and live
   in Solid Cache in production; there's no per-account lockout, by design.
 - `admin` is app-wide: one family per server.
-- Logs filter push keys and endpoints (`p256dh`, `auth`, `endpoint`) along
-  with the usual secrets (`config/initializers/filter_parameter_logging.rb`).
+- Logs filter push keys and endpoints (`p256dh`, `auth`, `endpoint`) and
+  calendar addresses (`url`) along with the usual secrets
+  (`config/initializers/filter_parameter_logging.rb`).
+- The one place the server fetches an address a person typed is calendar
+  sync (`Ical::Fetch`): public addresses only, pinned after the check.
+  `CalendarSyncJob` (production, every 15 minutes) re-syncs every feed
+  whose owner is still in its household.
 - Production (`config/environments/production.rb`): `FORCE_SSL` defaults
   to true (secure cookies, HSTS, `assume_ssl` behind kamal-proxy);
   `FORCE_SSL=false`, as `compose.yml` defaults to for plain LAN http, means
@@ -636,13 +691,13 @@ server; see `Backup` below).
 ## Testing
 
 ```sh
-bin/rails test              # the whole suite (366 runs), with the Ruby in .ruby-version
+bin/rails test              # the whole suite (400 runs), with the Ruby in .ruby-version
 bin/ci                      # rubocop, bundler-audit, npm audit, brakeman, tests, seeds
 docker compose up --build   # smoke: setup page on localhost:3000, code in the logs
 ```
 
 Tests live in `test/models`, `test/integration`, `test/channels` (stream
-authorisation), `test/jobs`, `test/mailers` and `test/lib` (web push). Helpers in
+authorisation), `test/jobs`, `test/mailers` and `test/lib` (web push, ical). Helpers in
 `test_helper.rb`: `push_keys` (a browser's `p256dh`/`auth`, every test);
 `FakePushService` (push HTTP, through `PushSubscription.transport`); and
 for integration tests `card(user)` (the selector for someone's person

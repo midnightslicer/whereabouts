@@ -144,7 +144,8 @@ class Backup
 
     # Encrypted values from a server with another SECRET_KEY_BASE can't be
     # read here: turn off two-step for whoever's secret that is, and drop
-    # unreadable settings. Push subscriptions go regardless, since this
+    # unreadable settings and synced calendars' addresses (their owners
+    # paste them again). Push subscriptions go regardless, since this
     # server signs pushes with its own key. Returns [two-step resets,
     # whether the SMTP password went].
     def clear_unreadable_secrets
@@ -161,6 +162,11 @@ class Backup
       end
       lost = Setting.all.select { |setting| unreadable.(setting, :value) }
       Setting.where(id: lost.map(&:id)).delete_all
+      # A synced calendar keeps its events and choices; its owner pastes
+      # its address again (CalendarSync says so until then).
+      CalendarFeed.where.not(url: nil).select { |feed| unreadable.(feed, :url) }.each do |feed|
+        feed.update_columns(url: nil, last_error: "This calendar's address was lost when the app was restored on a new server. Paste it again.")
+      end
       Current.settings = nil
       [ reset.size, lost.any? { |setting| setting.key == "smtp_password" } ]
     end

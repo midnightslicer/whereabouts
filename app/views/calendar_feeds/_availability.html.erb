@@ -1,0 +1,17 @@
+<%# The three statuses as chips (like the work schedule's). Locals: name
+    (the radio's field name), selected, and blank_label: a first choice
+    with an empty value ("Same as the calendar"), if given. %>
+<div class="kind-options avail-options" role="radiogroup">
+  <% if local_assigns[:blank_label] %>
+    <label class="kind-option">
+      <input type="radio" name="<%= name %>" value="" <%= "checked" if selected.blank? %>>
+      <%= icon(:calendar) %><span><%= blank_label %></span>
+    </label>
+  <% end %>
+  <% ScheduleHelper::AVAILABILITY.each do |value, (label, icon_name, css)| %>
+    <label class="kind-option <%= css %>" title="<%= ScheduleHelper::AVAILABILITY_HINTS[value] %>">
+      <input type="radio" name="<%= name %>" value="<%= value %>" <%= "checked" if selected == value %>>
+      <%= icon(icon_name) %><span><%= label %></span>
+    </label>
+  <% end %>
+</div>

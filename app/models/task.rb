@@ -24,6 +24,10 @@ class Task < ApplicationRecord
   # A recurring item's next planned copy, made when this one was finished
   # or skipped (#reopen! takes it away again).
   belongs_to :next_task, class_name: "Task", optional: true
+  # A date of an event on someone's synced calendar (CalendarSync), and
+  # which date (`calendar_key`). The sync keeps its title, time and place;
+  # how it shows is chosen for the whole series (CalendarSeries).
+  belongs_to :calendar_series, optional: true
 
   enum :status, { planned: 0, in_progress: 1, undone: 2, completed: 3 }
   enum :availability, { free: "free", text: "text", busy: "busy" }, prefix: :availability
@@ -94,6 +98,10 @@ class Task < ApplicationRecord
   end
 
   def work? = false
+
+  def calendar?
+    calendar_series_id.present?
+  end
 
   # Private items show their details only to whoever they're for and
   # whoever added them; everyone else sees "Busy". A nil viewer (the public

@@ -46,6 +46,8 @@ class User < ApplicationRecord
   has_many :pet_subscriptions, dependent: :delete_all
   has_many :work_shifts, -> { order(:weekday) }, dependent: :delete_all
   has_many :days_off, -> { order(:starts_on) }, class_name: "DayOff", dependent: :delete_all
+  # Calendars synced onto their schedule (one household each).
+  has_many :calendar_feeds, dependent: :destroy
   has_many :pets_added, class_name: "Pet", foreign_key: :created_by_id, dependent: :nullify
   has_many :locations_added, class_name: "Location", foreign_key: :created_by_id, dependent: :nullify
 

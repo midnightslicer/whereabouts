@@ -85,12 +85,14 @@ class BackupTest < ActionDispatch::IntegrationTest
     @admin.update!(otp_secret: "JBSWY3DPEHPK3PXP")
     Setting.set("smtp_password", "hunter2")
     @member.push_subscriptions.create!(endpoint: "https://fcm.googleapis.com/fcm/send/backup-test", **push_keys)
+    CalendarFeed.create!(household: households(:smiths), user: @member, url: "https://calendar.example.com/secret.ics", name: "Work")
     Backup.write(zip_path)
 
     wipe!
     Backup.restore(zip_path)
     assert_equal "JBSWY3DPEHPK3PXP", @admin.reload.otp_secret, "same SECRET_KEY_BASE: still readable"
     assert_equal "hunter2", Setting.get("smtp_password")
+    assert_equal "https://calendar.example.com/secret.ics", CalendarFeed.sole.url
     assert_equal 0, PushSubscription.count, "this server signs pushes with its own key"
 
     wipe!
@@ -101,6 +103,10 @@ class BackupTest < ActionDispatch::IntegrationTest
     assert_nil @admin.reload.otp_secret
     assert_not @admin.two_factor_enabled?
     assert_nil Setting.get("smtp_password")
+    feed = CalendarFeed.sole
+    assert_equal "Work", feed.name, "the calendar stays, with its events and choices"
+    assert_nil feed.url
+    assert_match(/Paste it again/, feed.last_error)
     assert_equal households(:smiths).name, Household.first.name
   end
 

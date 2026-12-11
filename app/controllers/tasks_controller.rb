@@ -7,6 +7,7 @@ class TasksController < ApplicationController
 
   before_action :set_task, only: [ :show, :edit, :update, :destroy, :start, :pause, :complete, :cancel, :reopen, :accept, :decline ]
   before_action :require_editor, only: [ :edit, :update, :destroy ]
+  before_action :send_calendar_events_to_their_series, only: [ :edit, :update ]
   before_action :require_doer, only: [ :start, :pause, :complete, :cancel, :reopen ]
 
   # GET /tasks
@@ -165,6 +166,20 @@ class TasksController < ApplicationController
   # Whoever added it, whoever it's for, or an admin.
   def require_editor
     head :forbidden unless @task.editable_by?(current_user)
+  end
+
+  # A synced calendar's event keeps the calendar's title and time (the next
+  # sync would undo an edit here); how it shows is chosen for every date of
+  # it, by its owner, on its series page.
+  def send_calendar_events_to_their_series
+    return unless @task.calendar?
+
+    if @task.created_by_id == current_user.id
+      redirect_to edit_calendar_series_path(@task.calendar_series_id, from: "schedule"), status: :see_other
+    else
+      redirect_back_or_to schedule_path_for(@task), alert: "That's from #{@task.created_by&.display_name || 'someone'}'s calendar: only they can change it.",
+                                                    status: :see_other, allow_other_host: false
+    end
   end
 
   # Only whoever it's for starts, finishes, skips or brings it back

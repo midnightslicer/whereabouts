@@ -55,6 +55,12 @@ Rails.application.routes.draw do
     resource :subscription, only: [ :create, :destroy ], controller: "pet_subscriptions"
   end
   resources :locations, except: :show
+  # Your calendars, synced onto your schedule (CalendarFeed), and choices
+  # for every date of one of their events (CalendarSeries).
+  resources :calendar_feeds, path: "calendars", only: [ :index, :create, :update, :destroy ] do
+    post :sync, on: :member
+  end
+  resources :calendar_series, only: [ :edit, :update ]
   # Your regular work hours (optional) and days off.
   resource :work_schedule, only: [ :edit, :update ]
   post   "days_off",     to: "days_off#create",  as: :days_off

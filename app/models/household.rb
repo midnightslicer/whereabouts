@@ -1,6 +1,8 @@
 class Household < ApplicationRecord
   has_many :household_memberships, dependent: :destroy
   has_many :users, through: :household_memberships
+  # Synced calendars go before tasks and locations: their series point at both.
+  has_many :calendar_feeds, dependent: :destroy
   has_many :tasks, dependent: :destroy
   has_many :invitations, dependent: :destroy
   # Reports and feedings go first: they point at pets and locations.
@@ -68,6 +70,9 @@ class Household < ApplicationRecord
   # Pass `members` (with work_shifts and days_off loaded, as #board_members
   # has them) and `places` when the page already has them.
   def member_statuses(now = Time.current, members: users.includes(:work_shifts, :days_off).to_a, places: locations.to_a)
+    # On the household's clock, whoever asks: a card re-rendered by a job
+    # (on UTC) would otherwise call tomorrow morning "later today".
+    now = now.in_time_zone(zone) if zone
     statuses = Hash.new { |hash, key| hash[key] = {} }
     ids = members.map(&:id)
     # One row per (item, person who accepted it): shared items count for

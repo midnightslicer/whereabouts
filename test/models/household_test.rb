@@ -110,4 +110,21 @@ class HouseholdTest < ActiveSupport::TestCase
       assert_nil smiths.member_statuses[member.id][:away]
     end
   end
+
+  test "a card's Next is later today on the household's clock, even when a job renders it on UTC" do
+    smiths = households(:smiths)
+    smiths.update!(time_zone: "Central Time (US & Canada)")
+    member = users(:member)
+    central = ActiveSupport::TimeZone["Central Time (US & Canada)"]
+    Task.create!(household: smiths, title: "Tomorrow's shift", assigned_to: member,
+                 starts_at: central.local(2026, 12, 12, 7), ends_at: central.local(2026, 12, 12, 15))
+    Task.create!(household: smiths, title: "Late supper", assigned_to: member,
+                 starts_at: central.local(2026, 12, 11, 21), ends_at: central.local(2026, 12, 11, 22))
+
+    evening = central.local(2026, 12, 11, 19, 30) # 01:30 tomorrow in UTC
+    Time.use_zone("UTC") do
+      assert_equal "Late supper", smiths.member_statuses(evening)[member.id][:next].title
+      assert_nil smiths.member_statuses(central.local(2026, 12, 11, 22, 30))[member.id][:next], "tomorrow's shift isn't later today"
+    end
+  end
 end

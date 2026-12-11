@@ -12,6 +12,14 @@
 
 <%= render "shared/wall_link", household: current_household, name_household: current_user.households.many? if current_household %>
 
+<% if current_household %>
+  <section class="account-section" id="calendar-sync">
+    <h2>Calendar sync</h2>
+    <p class="page-intro">Keep one calendar: your Google, Proton, Apple or Outlook events show on your day here.</p>
+    <%= link_to calendar_feeds_path, class: "btn" do %><%= icon_label(:calendar, "Your calendars") %><% end %>
+  </section>
+<% end %>
+
 <section class="account-section" id="notification-settings">
   <h2>Notifications</h2>
   <p class="page-intro">Choose which devices buzz when something needs you, and what you hear about.</p>

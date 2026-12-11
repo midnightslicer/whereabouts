@@ -30,6 +30,7 @@
         <%= button_to days_off_path, params: { today: 1 }, method: :post, class: "btn btn-small" do %><%= icon_label(:sun, "I'm off today") %><% end %>
       <% end %>
       <%= link_to edit_work_schedule_path, class: "btn btn-small btn-quiet" do %><%= icon_label(:briefcase, person.works? ? "Work & days off" : "Add work hours") %><% end %>
+      <%= link_to calendar_feeds_path, class: "btn btn-small btn-quiet" do %><%= icon_label(:calendar, "Calendar sync") %><% end %>
       <%= link_to account_root_path, class: "btn btn-quiet btn-icon", title: "Edit your profile", "aria-label": "Edit your profile" do %><%= icon(:pencil) %><% end %>
     </div>
   <% elsif current_user.admin? %>

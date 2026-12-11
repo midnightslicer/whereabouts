@@ -14,8 +14,11 @@
 #            looking at their own day)
 class PersonSchedule
   UPCOMING_DAYS = 14
+  # "Coming up" on someone's day: the next few days, not the whole fortnight
+  # (a synced calendar would make it a wall). The rest is `later_count`.
+  COMING_UP_DAYS = 3
 
-  attr_reader :person, :now, :todos, :today, :later, :done, :at, :work, :off, :days_off, :waiting, :following
+  attr_reader :person, :now, :todos, :today, :later, :later_count, :done, :at, :work, :off, :days_off, :waiting, :following
 
   # Everyone's schedules for the family view at once: one query for all
   # their items rather than a few per person. `members` should have their
@@ -74,8 +77,10 @@ class PersonSchedule
     @at = @now&.whereabouts(now)
     @todos = open.reject(&:timed?).reject { |task| task.later?(today) }
                  .sort_by { |task| [ task.in_progress? ? 0 : 1, task.due_on || Date.new(9999), task.created_at ] }
-    @later = open.select { |task| task.timed? ? task.starts_at.to_date > today : task.later?(today) }
-                 .sort_by { |task| task.timed? ? task.starts_at : task.due_on.in_time_zone }
+    later = open.select { |task| task.timed? ? task.starts_at.to_date > today : task.later?(today) }
+    @later, beyond = later.partition { |task| (task.timed? ? task.starts_at.to_date : task.due_on) <= today + COMING_UP_DAYS }
+    @later = @later.sort_by { |task| task.timed? ? task.starts_at : task.due_on.in_time_zone }
+    @later_count = beyond.size
   end
 
   private

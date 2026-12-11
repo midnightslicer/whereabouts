@@ -34,4 +34,18 @@ class PersonScheduleTest < ActiveSupport::TestCase
       assert_not_includes family.fetch(@member).todos.map(&:title), "Secret", "others' private to-dos stay hidden"
     end
   end
+
+  test "coming up is the next three days; the rest is counted" do
+    travel_to Time.zone.local(2026, 11, 24, 10, 0) do
+      Task.create!(household: @smiths, title: "Tomorrow", assigned_to: @member, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour)
+      Task.create!(household: @smiths, title: "In three days", assigned_to: @member, starts_at: 3.days.from_now.change(hour: 22))
+      Task.create!(household: @smiths, title: "Held to-do", assigned_to: @member, due_on: Date.current + 2)
+      Task.create!(household: @smiths, title: "In four days", assigned_to: @member, starts_at: 4.days.from_now.change(hour: 8))
+      Task.create!(household: @smiths, title: "Held longer", assigned_to: @member, due_on: Date.current + 9)
+
+      schedule = PersonSchedule.new(@smiths, @member)
+      assert_equal [ "Tomorrow", "Held to-do", "In three days" ], schedule.later.map(&:title)
+      assert_equal 2, schedule.later_count
+    end
+  end
 end

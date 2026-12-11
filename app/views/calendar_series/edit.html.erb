@@ -1,0 +1,59 @@
+<% feed = @series.calendar_feed
+   calendar_spot = CalendarSeries.location_named_in(@series.calendar_place, @locations)&.name || @series.calendar_place %>
+<% content_for :title, @series.title %>
+<div class="page-header">
+  <h1><%= @series.title %></h1>
+</div>
+<p class="task-meta">
+  <span><%= icon(:calendar) %>From <%= feed.label %></span>
+  <% if @series.repeats? %>
+    <span class="task-recurrence"><%= icon(:repeat) %>Repeats<%= " · #{pluralize(@dates.size, 'date')} in the next #{(CalendarFeed::HORIZON / 1.week).to_i} weeks" if @dates.any? %></span>
+  <% end %>
+</p>
+
+<% if @dates.any? %>
+  <ul class="sched-list">
+    <% @dates.first(5).each do |task| %>
+      <%= render "tasks/item", task: task, show_day: true, schedule_person: current_user %>
+    <% end %>
+  </ul>
+  <% if @dates.size > 5 %><p class="form-hint"><small>and <%= pluralize(@dates.size - 5, "more date") %>.</small></p><% end %>
+<% end %>
+
+<%= render "shared/form_errors", object: @series if @series.errors.any? %>
+<%= form_with model: @series, url: calendar_series_path(@series), method: :patch, class: "form-card" do |f| %>
+  <%= hidden_field_tag :from, params[:from], id: nil if params[:from] == "schedule" %>
+  <p class="form-hint"><small><%= @series.repeats? ? "This changes every date of it, now and as it keeps repeating." : "This changes it here; the calendar keeps its time and title." %></small></p>
+
+  <fieldset class="form-field">
+    <legend>During it, show me as</legend>
+    <%= render "calendar_feeds/availability", name: "calendar_series[availability]", selected: @series.availability,
+               blank_label: "Calendar's choice (#{ScheduleHelper::AVAILABILITY.fetch(@series.calendar_free? ? 'free' : feed.availability).first})" %>
+  </fieldset>
+
+  <%# One menu: the calendar's place, one of yours, or Other… with a place
+      typed (the box shows when Other… is picked: place-field, CSS only). %>
+  <% where = @series.location_id&.to_s || (@series.place ? Task::OTHER_PLACE : "") %>
+  <div class="form-field place-field">
+    <%= label_tag "calendar_series_where", "Where it puts me" %>
+    <%= select_tag "calendar_series[where]",
+                   options_for_select([ [ calendar_spot ? "Where the calendar says: #{calendar_spot.truncate(50)}" : "Nowhere in particular (the calendar has no place)", "" ],
+                                        *@locations.map { |location| [ location.name, location.id.to_s ] },
+                                        [ "Other…", Task::OTHER_PLACE ] ], where),
+                   id: "calendar_series_where" %>
+    <div class="place-other">
+      <%= f.label :place_other, "Where, then?", class: "visually-hidden" %>
+      <%= f.text_field :place_other, value: @series.place, maxlength: 60, placeholder: "e.g. Grandma's house, the gym", autocomplete: "off" %>
+    </div>
+    <small>Pick one of your places and you show as there during it; anywhere else shows you under "Somewhere else".</small>
+  </div>
+
+  <div class="form-field">
+    <label class="inline-check"><%= f.check_box :hidden %> Don't show it here at all</label>
+  </div>
+
+  <div class="form-actions">
+    <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:save, @series.repeats? ? "Save for every date" : "Save") %><% end %>
+    <%= link_to "Back", params[:from] == "schedule" ? tasks_path : calendar_feeds_path, class: "btn btn-quiet" %>
+  </div>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_144341) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_185115) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_144341) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "calendar_feeds", force: :cascade do |t|
+    t.integer "household_id", null: false
+    t.integer "user_id", null: false
+    t.string "name"
+    t.text "url"
+    t.string "availability", default: "text", null: false
+    t.boolean "private", default: false, null: false
+    t.datetime "last_synced_at"
+    t.string "last_error"
+    t.string "warning"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_calendar_feeds_on_household_id"
+    t.index ["user_id"], name: "index_calendar_feeds_on_user_id"
+  end
+
+  create_table "calendar_series", force: :cascade do |t|
+    t.integer "calendar_feed_id", null: false
+    t.string "uid", null: false
+    t.string "title"
+    t.string "calendar_place"
+    t.boolean "calendar_free", default: false, null: false
+    t.boolean "calendar_private", default: false, null: false
+    t.boolean "repeats", default: false, null: false
+    t.string "availability"
+    t.integer "location_id"
+    t.boolean "hidden", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "place"
+    t.index ["calendar_feed_id", "uid"], name: "index_calendar_series_on_calendar_feed_id_and_uid", unique: true
+    t.index ["calendar_feed_id"], name: "index_calendar_series_on_calendar_feed_id"
+    t.index ["location_id"], name: "index_calendar_series_on_location_id"
   end
 
   create_table "days_off", force: :cascade do |t|
@@ -295,6 +330,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_144341) do
     t.datetime "finished_at"
     t.integer "finished_by_id"
     t.integer "next_task_id"
+    t.integer "calendar_series_id"
+    t.integer "calendar_key"
+    t.index ["calendar_series_id", "calendar_key"], name: "index_tasks_on_calendar_series_id_and_calendar_key", unique: true
     t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
     t.index ["finished_by_id"], name: "index_tasks_on_finished_by_id"
     t.index ["household_id", "finished_at"], name: "index_tasks_on_household_id_and_finished_at"
@@ -363,6 +401,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_144341) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "calendar_feeds", "households"
+  add_foreign_key "calendar_feeds", "users"
+  add_foreign_key "calendar_series", "calendar_feeds", on_delete: :cascade
+  add_foreign_key "calendar_series", "locations"
   add_foreign_key "days_off", "users"
   add_foreign_key "feedings", "households"
   add_foreign_key "feedings", "pets"
@@ -397,6 +439,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_144341) do
   add_foreign_key "status_updates", "users", on_delete: :cascade
   add_foreign_key "task_assignments", "tasks"
   add_foreign_key "task_assignments", "users"
+  add_foreign_key "tasks", "calendar_series", on_delete: :nullify
   add_foreign_key "tasks", "households"
   add_foreign_key "tasks", "locations"
   add_foreign_key "tasks", "tasks", column: "next_task_id", on_delete: :nullify

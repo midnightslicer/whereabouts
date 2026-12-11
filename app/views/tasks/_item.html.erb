@@ -1,7 +1,9 @@
 <%# One row on a schedule. To-dos have a tick-off circle; events show their
     time. Locals: task, show_day (events not today show their day),
     schedule_person (whose day this is, so "with" lists the others). %>
-<% editable = !task.work? && task.editable_by?(current_user)
+<%# A synced calendar's event (task.calendar?) is changed for all its dates
+    on its series page, by whoever's calendar it is. %>
+<% editable = !task.work? && (task.calendar? ? task.created_by_id == current_user.id : task.editable_by?(current_user))
    past = task.past? %>
 <% if task.work? %>
   <%# Work hours, from the person's work schedule. %>
@@ -58,6 +60,7 @@
       <% if task.place_name %><span><%= task.location ? location_icon(task.location) : icon(:map_pin) %><%= task.place_name %></span><% end %>
       <% if task.due_on && !task.timed? %><span><%= icon(:calendar) %><%= day_name(task.due_on) %></span><% end %>
       <% unless task.recurs_no_recurrence? %><span class="task-recurrence"><%= icon(:repeat) %><%= task.recurrence_interval.humanize.downcase %></span><% end %>
+      <% if task.calendar? %><span><%= icon(:calendar) %>Calendar</span><% end %>
       <% if task.created_by && task.created_by != current_user && !task.assignment_for(task.created_by) %><span><%= icon(:user) %>from <%= task.created_by.display_name %></span><% end %>
       <% if others.any? %>
         <span class="who-list" title="<%= others.map { |a| "#{a.user.display_name}#{' (waiting)' if a.pending?}" }.join(', ') %>">
@@ -93,7 +96,12 @@
       <%= button_to start_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "Do it after all", "aria-label": "Restart #{task.title}" do %><%= icon(:undo) %><% end %>
     <% end %>
     <% if editable %>
-      <%= link_to edit_task_path(task), class: "btn btn-quiet btn-icon", title: "Edit", "aria-label": "Edit #{task.title}" do %><%= icon(:pencil) %><% end %>
+      <% if task.calendar? %>
+        <%= link_to edit_calendar_series_path(task.calendar_series_id, from: "schedule"), class: "btn btn-quiet btn-icon", title: "Change (every date of it)",
+                    "aria-label": "Change #{task.title}" do %><%= icon(:pencil) %><% end %>
+      <% else %>
+        <%= link_to edit_task_path(task), class: "btn btn-quiet btn-icon", title: "Edit", "aria-label": "Edit #{task.title}" do %><%= icon(:pencil) %><% end %>
+      <% end %>
     <% end %>
     <% if task.open? && mine && task.created_by_id != current_user.id %>
       <%# Someone else put it on your list: you can say no (it stays on theirs). %>
