@@ -9,8 +9,11 @@ Each household also gets a wall page (`/h/<household name>`, for a member
 who stays signed in) for a wall-mounted tablet or a browser kiosk somewhere
 in the house. It installs as an app of its own that opens full screen.
 
-Sign-in supports passkeys (Face ID, fingerprint, device PIN), passwords, and
-optional two-step verification with an authenticator app.
+Sign-in supports passkeys (Face ID, fingerprint, device PIN), passwords,
+emailed sign-in links (once email is set up), and optional two-step
+verification with an authenticator app. It comes from
+[Hearth Auth](https://github.com/midnightslicer/hearth-auth), the sign-in
+gem the Hearth apps share.
 
 Built with Rails 8.1 and SQLite. Styling is plain CSS. Ships as one Docker
 container; deploy it with Docker Compose or Kamal.
@@ -170,7 +173,14 @@ bin/setup        # installs gems and npm packages, prepares the database, starts
 ```
 
 Open http://localhost:3000. In development the setup page doesn't ask for a
-code. Mail opens in the browser via letter_opener.
+code. Mail opens in the browser via letter_opener, and email counts as set
+up, so "Email me a sign-in link" works without SMTP settings.
+
+Sign-in, setup and invitations are the `hearth_auth` gem, pinned to a tag in
+the `Gemfile`. To update it, change the tag and run `bundle update
+hearth_auth`; its README and changelog say what else a release needs.
+Whereabouts' own parts of its pages are in `app/views/hearth_auth/` and
+`config/locales/hearth_auth.en.yml`.
 
 `bin/dev` listens on every interface. To reach it from a phone or another
 machine, list the names you'll use in `DEV_HOSTS` (comma separated; a leading
@@ -242,6 +252,9 @@ complete backup, secrets included.
 
 - **Forgot a password:** use "Forgot your password?" on the sign-in page. If
   email isn't set up, an admin can make a reset link under Admin > People.
+- **No password or passkey to hand:** if email is set up, "Email me a
+  sign-in link" on the sign-in page sends one (it still asks for the
+  two-step code, if that's on).
 - **Lost the phone with the passkey or authenticator app:** use a recovery
   code, or ask an admin to use "Reset sign-in" under Admin > People, which
   removes passkeys and two-step verification and signs you out everywhere

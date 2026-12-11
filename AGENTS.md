@@ -5,7 +5,7 @@ Guide for AI assistants and humans working in this repo.
 ## What this is
 
 **Whereabouts**: a multi-household family status board on Rails 8.1 + SQLite.
-Each person has their own Devise account; accounts join **only via email
+Each person has their own account (Devise, through the `hearth_auth` gem); accounts join **only via email
 invitation** (no open signup). Members manage household-scoped tasks (including
 recurring ones), and everyone sees a live auto-updating dashboard of who's busy.
 A wall view (`GET /h/:slug`, sign-in required: a member of that
@@ -18,8 +18,10 @@ across in every band so they line up); read-only, and
 `wall_fit_controller.js` picks `--tiles` and the scale (up to 1.5×) that
 fill the screen, since it can't scroll. It keeps its layout unless
 another is clearly bigger, and animates live changes (FLIP by element id:
-`dom_id(location, :wall_place)`, person cards, `dom_id(pet, :wall_pet)`). Sign-in: passwords, passkeys
-(WebAuthn), and optional TOTP two-step verification. Deploy: Docker + Kamal.
+`dom_id(location, :wall_place)`, person cards, `dom_id(pet, :wall_pet)`). Sign-in comes from the
+[Hearth Auth](https://github.com/midnightslicer/hearth-auth) gem: passwords,
+passkeys (WebAuthn), emailed sign-in links, and optional TOTP two-step
+verification. Deploy: Docker + Kamal.
 
 Stack: Rails 8.1, propshaft (raw CSS, no CSS framework), esbuild via
 jsbundling (`npm run build`), SQLite at `storage/production.sqlite3`,
@@ -35,18 +37,19 @@ bin/rails server            # app on http://localhost:3000
 bin/dev                     # or: npm run build for JS + rails server
 ```
 
-First visit redirects to `/setup`: one page that names the household and
-creates the first admin (the only account creation path besides invitations).
-Outside development it first asks for a setup code printed in the server log
-at boot (`bin/rails setup:code` prints it again), so whoever finds a fresh
-server can't claim it. SMTP is optional and lives in Admin > Settings.
+First visit redirects to `/setup` (Hearth Auth's `SetupGate`): one page that
+names the household and creates the first admin (the only account creation
+path besides invitations). Outside development it first asks for a setup code
+printed in the server log at boot (`bin/rails setup:code` prints it again), so
+whoever finds a fresh server can't claim it. SMTP is optional and lives in Admin > Settings.
 The setup page can instead restore a backup zip (Admin > Backup on another
 server; see `Backup` below).
 
 ## Where things live
 
-- `app/models/`: `User` (Devise + `color`, `admin`, TOTP fields,
-  `webauthn_id`, `session_token`: see Security model), `Passkey` (WebAuthn public keys), `Household`
+- `app/models/`: `User` (`HearthAuth::Authenticatable`: Devise, passkeys,
+  two-step, sign-in links, `session_token`; see Security model; plus
+  `color`, `admin` and `change_email`, which is Whereabouts' own), `Household`
   (`slug`, from its name and editable by an admin, is its wall URL; `member_statuses` loads every
   card's tasks in one query; `broadcast_member_cards`, batched per request by
   `Household.batching_cards`; `board_members` and `places` load the people,
@@ -57,8 +60,8 @@ server; see `Backup` below).
   view; the dashboard instead groups by `Whereabouts`, with
   `sections(first: current_user)` putting the viewer's section, even
   "Somewhere else", on top),
-  `Invitation` (SHA-256 token digest, expiry, optional email, atomic
-  `accept!`), `Task` (a schedule item: a *to-do* with no time, optionally
+  `Invitation` (`HearthAuth::Invitable`, `invitation_group :household`:
+  SHA-256 token digest, expiry, optional email, atomic `accept!`), `Task` (a schedule item: a *to-do* with no time, optionally
   `due_on` a day, or an *event* with `starts_at`/`ends_at` and a `place`;
   `availability` free/text/busy says how reachable the person is while it's
   on; `private` items show only "Busy" to anyone but their assignee and
@@ -88,7 +91,7 @@ server; see `Backup` below).
   what happened), `PersonSchedule` (one person's now / to-dos / today /
   later / done / waiting for their OK / following up; `PersonSchedule.for_family`
   loads every member's day in one query for the family view), `Setting` (encrypted key/value, cached per request in `Current`),
-  `AppSettings` (app name/URL, SMTP and setup code, Setting then ENV),
+  `AppSettings` (app name/URL and SMTP, Setting then ENV),
   `Backup` (the whole app as a zip: `manifest.json`, `database.sqlite3`
   copied with SQLite's online backup API, and `files/<blob key>` for every
   Active Storage file; `Backup.write(path)` / `Backup.restore(path)`.
@@ -126,22 +129,34 @@ server; see `Backup` below).
   both batch flows ("Report where" and "Feed": pick pets, maybe a place,
   comment) which also notifies followers. `concerns/small_photo.rb`
   (`small_photo :avatar`) is the one way to give a model a photo.
-- `lib/`: dependency-free security code with its own tests in `test/lib`:
-  `Totp` (RFC 6238), `QrCode` (inline SVG for the 2FA setup page), and
-  `WebAuthn::RelyingParty`/`Cbor`/`CoseKey` (passkey ceremonies on OpenSSL).
-  There are no auth gems beyond Devise; keep it that way unless the lockfile
-  can be regenerated.
-- `app/controllers/application_controller.rb`: first-run gate, `Current.user`
-  / `Current.household` (from `session[:current_household_id]`), and the
-  passkey ceremony helpers (`relying_party`, `start_ceremony`,
-  `finish_ceremony`, `credential_param`).
-- `app/controllers/users/`: Devise sessions (password, then
-  `two_factor#show` if TOTP is on), passkey sign-in, rate-limited resets.
-  `app/controllers/account/`: every member's profile, email
+- Sign-in is the `hearth_auth` gem (pinned to a tag in the `Gemfile`; its
+  README says how to update it): `hearth_auth_routes` in `config/routes.rb`
+  draws sign-in (`/users/sign_in` offers passkey, emailed link or password),
+  the password and two-step pages, password reset, `/setup`,
+  `/invitations/:token` and the account's password, passkey, two-step and
+  recovery code actions. `HearthAuth::Totp`, `HearthAuth::WebAuthn`, the QR
+  code, `Passkey` and the passkey Stimulus controllers (`registerHearthAuth`
+  in `controllers/index.js`) live in the gem; don't copy them back. Settings
+  are in `config/initializers/hearth_auth.rb`, Whereabouts' wording in
+  `config/locales/hearth_auth.en.yml`, and its own parts of the gem's pages
+  in `app/views/hearth_auth/` (the household field and restore card on
+  setup, the invitation intro, the name and color fields). Fix sign-in bugs
+  in the gem, not here.
+- `lib/`: `web_push/` (see Push) and rake tasks.
+- `app/controllers/application_controller.rb`: the first-run gate
+  (`HearthAuth::SetupGate`), `Current.user` / `Current.household` (from
+  `session[:current_household_id]`), and `render_json_error` /
+  `rate_limited_json` for the push endpoints.
+- `SetupController < HearthAuth::SetupController` (`after_first_account`
+  makes the household and saves the app name and URL; `restore`) and
+  `InvitationsController < HearthAuth::InvitationsController` (`join_group`
+  adds the membership, `after_join` opens that household; people can be in
+  several households, so someone signed in joins with one tap).
+  `app/controllers/account/`: every member's profile and email
   (`EmailsController`, `User#change_email`: current password first if
-  there is one; the old address is told), password, passkeys, 2FA and
-  recovery codes. `concerns/account_signup.rb`: passkey-or-password
-  sign-up shared by setup and invitations.
+  there is one; the old address is told); the page renders the gem's
+  passkeys, password and two-step partials, and `load_account_page` is what
+  a failed password change re-renders.
 - Pets & people: `PetsController`, `PetLocationsController` (GET/POST
   `/pets/where`: the board (tap pets, then a place; a mouse can also drag),
   whose moves post as turbo stream requests answered with just the flash;
@@ -254,10 +269,9 @@ server; see `Backup` below).
     `shared/_pet_picker`, `shared/_location_picker`, `shared/_history`,
     `pets/_pet_card`, `shared/_live`.
   - account & auth: `account-section`, `admin-tabs`, `copy-field`,
-    `inline-form`, `inline-check`, `code-input`, `help-details`,
-    `passkey-signin`, `passkey-choice`, `passkey-hint`, `passkey-add`,
-    `setup-steps`, `qr-frame` > `qr-code` (`qr-light`/`qr-dark`, coloured by
-    the `--qr-*` tokens), `secret-key`, `recovery-codes`; backups:
+    `inline-form`, `inline-check`, `help-details`, the `--qr-*` tokens (the
+    sign-in, passkey and two-step classes are styled by the gem's
+    `hearth_auth.css`, loaded in its own tag after `:app`); backups:
     `restore-card` (the setup page's restore `details`), `backup-notes`,
     `restore-over` (Admin > Backup's restore-over-everything section, a
     `danger-zone` with a `flash-alert` warning); what's new:
@@ -456,7 +470,7 @@ server; see `Backup` below).
   browser gets `public/404.html` (also Rails's page for unknown routes) and fetch/Turbo
   Stream requests an empty 404.
 - **Invitations are the only join path.** Devise `:registerable` is off (no
-  `/users/sign_up`); accounts come from `InvitationsController#join`, the
+  `/users/sign_up`); accounts come from an invitation link, the
   setup wizard (first admin only), or a restored backup (onto a server
   with no accounts, or by an admin over everything from Admin > Backup).
 - **Admins can manage other members' details** (profile, house, work
@@ -470,10 +484,16 @@ server; see `Backup` below).
   dot as clip-paths in the tokens); toggles that should read as chips put
   the input inside a label with `opacity: 0` (`who-chip`,
   `follow-up-check`, `kind-option`, `pick-tile`).
-- **Two-factor must not be bypassable.** `Users::SessionsController#create`
-  skips `set_current_context`: Devise enables params authentication for that
-  action, so an early `current_user` call would sign the person in before
-  the TOTP check. Don't add `current_user` lookups to filters that run there.
+- **Two-factor must not be bypassable.** Hearth Auth's sessions controller
+  skips the filters in `config.skip_before_password_sign_in` (here
+  `set_current_context`) on a password sign-in: Devise enables params
+  authentication for that action, so an early `current_user` call would sign
+  the person in before the TOTP check. A new `ApplicationController` filter
+  that calls `current_user` goes in that list; the others read `Current.user`.
+- **Public forms never email an address without an account** (emailed
+  sign-in links, password reset); only invitations, sent by signed-in
+  members, go to new addresses. `test/integration/email_sign_in_test.rb`
+  checks it.
 - **Links in emails** come from `AppSettings.url_options` (APP_URL or the URL
   saved at setup), never from the request's Host header.
 - **Never interpolate user text into HTML strings**; build markup with
@@ -518,9 +538,10 @@ server; see `Backup` below).
 
 - Open without sign-in, on purpose: `/up`; `/manifest.webmanifest`,
   `/service-worker.js`, `/h/:slug/manifest.webmanifest`; `/setup` (first
-  run only, behind the setup code outside development); Devise sign-in/out
-  and password reset (rate limited; no sign-up route); `/users/two_factor`
-  (only with a pending password step); passkey sign-in;
+  run only, behind the setup code outside development); sign-in/out,
+  emailed sign-in links and password reset (rate limited; no sign-up
+  route); `/users/two_factor` (only with a pending password or link step);
+  passkey sign-in;
   `/invitations/:token`; `/notifications/unsubscribe/:token`; `POST
   /push_subscriptions/renew` (authorised by the old endpoint). Everything
   else, `/h/:slug`, Action Cable and Active Storage included, needs sign-in.
@@ -528,8 +549,9 @@ server; see `Backup` below).
   password salt, so `sign_out_everywhere!` (rotates it, clears the
   remember-me columns) ends every session and remembered device. Admin
   "Reset sign-in" (`reset_sign_in_security!`) calls it; a password change
-  or reset forgets remembered devices (`after_update`), and
-  `Account::PasswordsController` re-remembers the current one. No idle
+  or reset forgets remembered devices (`after_update`), and the gem's
+  account password controller re-remembers the current one. Changing email
+  also cancels unused sign-in links. No idle
   timeout, by design (the wall tablet stays signed in; remember-me lasts
   30 days).
 - Rate limits are per IP (the two-step code per pending sign-in) and live
@@ -614,19 +636,20 @@ server; see `Backup` below).
 ## Testing
 
 ```sh
-bin/rails test              # the whole suite (383 runs), with the Ruby in .ruby-version
+bin/rails test              # the whole suite (366 runs), with the Ruby in .ruby-version
 bin/ci                      # rubocop, bundler-audit, npm audit, brakeman, tests, seeds
 docker compose up --build   # smoke: setup page on localhost:3000, code in the logs
 ```
 
 Tests live in `test/models`, `test/integration`, `test/channels` (stream
-authorisation), `test/jobs`, `test/mailers` and `test/lib`. Helpers in
+authorisation), `test/jobs`, `test/mailers` and `test/lib` (web push). Helpers in
 `test_helper.rb`: `push_keys` (a browser's `p256dh`/`auth`, every test);
 `FakePushService` (push HTTP, through `PushSubscription.transport`); and
 for integration tests `card(user)` (the selector for someone's person
-card) and `dom_id`. `test/support/fake_authenticator.rb` is a software
-passkey that signs real WebAuthn responses; `register_passkey` /
-`sign_in_with_passkey` drive the endpoints with it.
+card) and `dom_id`. `HearthAuth::Test::IntegrationHelpers` adds
+`new_authenticator` (the gem's `FakeAuthenticator`, a software passkey that
+signs real WebAuthn responses), `register_passkey` and
+`sign_in_with_passkey`. The setup code in tests is `HearthAuth::SetupCode.code`.
 `test/integration/backup_test.rb` runs without transactions (a restore
 replaces the whole database): it wipes the tables to stand in for a fresh
 server and resets the fixture cache in teardown so the next test reloads
