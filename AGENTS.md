@@ -49,7 +49,7 @@ server; see `Backup` below).
 
 - `app/models/`: `User` (`HearthAuth::Authenticatable`: Devise, passkeys,
   two-step, sign-in links, `session_token`; see Security model; plus
-  `color`, `admin` and `change_email`, which is Whereabouts' own), `Household`
+  `color` and `admin`, which are Whereabouts' own), `Household`
   (`slug`, from its name and editable by an admin, is its wall URL; `member_statuses` loads every
   card's tasks in one query; `broadcast_member_cards`, batched per request by
   `Household.batching_cards`; `board_members` and `places` load the people,
@@ -187,11 +187,12 @@ server; see `Backup` below).
   `InvitationsController < HearthAuth::InvitationsController` (`join_group`
   adds the membership, `after_join` opens that household; people can be in
   several households, so someone signed in joins with one tap).
-  `app/controllers/account/`: every member's profile and email
-  (`EmailsController`, `User#change_email`: current password first if
-  there is one; the old address is told); the page renders the gem's
-  passkeys, password and two-step partials, and `load_account_page` is what
-  a failed password change re-renders.
+  `app/controllers/account/`: every member's profile; the page renders the
+  gem's `hearth_auth/account/security` (email, passkeys, password, two-step:
+  changing email is the gem's, a link to confirm it while email works), and
+  `load_account_page` is what a failed email or password change re-renders.
+  Devise's emails are the gem's `HearthAuth::DeviseMailer`, an
+  `ApplicationMailer` (our From and layout).
 - Pets & people: `PetsController`, `PetLocationsController` (GET/POST
   `/pets/where`: the board (tap pets, then a place; a mouse can also drag),
   whose moves post as turbo stream requests answered with just the flash;

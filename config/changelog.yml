@@ -21,6 +21,10 @@
     - "Whatever you're typing no longer clears itself when the page updates."
     - "Pages use more of a big screen, and everything on a page lines up to the same width."
     - "Sign in with a link sent to your email, when the household has email set up."
+    - "Joining with an invitation, you can choose to sign in with emailed links only: no password to remember."
+    - "Changing your email sends a link to the new address to confirm it, when the household has email set up."
+    - "The passkey button says how it unlocks on your device, like Face ID on an iPhone or Windows Hello on Windows."
+    - "Password reset and \"your email changed\" emails come from the household's own address."
 - version: "1.1"
   date: 2026-11-28
   changes:
