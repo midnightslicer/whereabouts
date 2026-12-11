@@ -125,7 +125,7 @@ class TasksController < ApplicationController
 
   # POST /tasks/:id/cancel: skipped (+ next repeat)
   def cancel
-    transition(@task.cancel!, "Skipped #{@task.title}.")
+    transition(@task.cancel!, skipped_notice)
   end
 
   # POST /tasks/:id/reopen: ticked off (or skipped) by mistake: back on the list.
@@ -134,8 +134,16 @@ class TasksController < ApplicationController
   end
 
   def destroy
+    schedule = schedule_path_for(@task) # before its assignments go
     @task.destroy
-    redirect_back_or_to schedule_path_for(@task), notice: "Deleted #{@task.title}.", status: :see_other, allow_other_host: false
+    # Back where you were, unless that was this item's own page, gone now.
+    from = URI.parse(request.referer.to_s).path.to_s rescue ""
+    own_page = [ task_path(@task), edit_task_path(@task) ].include?(from)
+    if own_page
+      redirect_to schedule, notice: "Deleted #{@task.title}.", status: :see_other
+    else
+      redirect_back_or_to schedule, notice: "Deleted #{@task.title}.", status: :see_other, allow_other_host: false
+    end
   end
 
   private
@@ -211,6 +219,16 @@ class TasksController < ApplicationController
 
   # A button pressed on a stale page (it already moved on) says so instead
   # of claiming success.
+  # A repeating item's X only skips this time: say when it's back, and how
+  # to stop it for good.
+  def skipped_notice
+    copy = @task.next_task or return "Skipped #{@task.title}."
+
+    day = helpers.day_name((copy.starts_at || copy.due_on&.in_time_zone)&.to_date || Date.current)
+    "Skipped #{@task.title} this time; it's back #{day.downcase.in?(%w[today tomorrow]) ? day.downcase : day}. " \
+      "To stop it repeating, delete it from Edit."
+  end
+
   def transition(changed, notice)
     message = changed ? { notice: notice } : { alert: "#{@task.reload.title} is already #{helpers.task_status_label(@task).downcase}." }
     redirect_back_or_to schedule_path_for(@task), **message, status: :see_other, allow_other_host: false

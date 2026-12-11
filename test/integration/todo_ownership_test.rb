@@ -46,6 +46,27 @@ class TodoOwnershipTest < ActionDispatch::IntegrationTest
     assert_not Task.exists?(task.id)
   end
 
+  test "your own repeating to-do can be deleted from its edit page, and stops repeating" do
+    task = Task.create!(household: @smiths, title: "Feed the fish", assigned_to: @member, created_by: @member, recurrence_interval: "daily")
+    sign_in @member
+    get edit_task_path(task)
+    assert_select ".danger-zone form[action='#{task_path(task)}'] input[name=_method][value=delete]"
+    assert_select ".danger-zone button", text: /Delete, and stop repeating/
+
+    post cancel_task_path(task)
+    follow_redirect!
+    assert_select ".flash-notice", text: /Skipped Feed the fish this time; it's back tomorrow\. To stop it repeating, delete it from Edit\./
+    task = task.reload.next_task
+
+    delete task_path(task), headers: { "Referer" => edit_task_url(task) }
+    # Not back to its edit page, which is gone: to the day it was on.
+    assert_redirected_to tasks_url
+    # No next copy is made: nothing of it is left to do; the skipped one stays as history.
+    assert_not Task.exists?(task.id)
+    assert_not Task.open.where(title: "Feed the fish").exists?
+    assert Task.undone.where(title: "Feed the fish").exists?
+  end
+
   test "a to-do for anyone is anyone's to do" do
     task = Task.create!(household: @smiths, title: "Water the plants", created_by: @admin)
     sign_in @member
