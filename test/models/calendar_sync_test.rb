@@ -155,4 +155,39 @@ class CalendarSyncTest < ActiveSupport::TestCase
     travel_to(@now) { CalendarSyncJob.perform_now(@now) }
     assert_equal 20, @feed.upcoming_tasks(@now).count
   end
+
+  test "while an event at a place that isn't a location is on, its owner is off property with the place as the note" do
+    sync
+    church = series("church@test").tasks.order(:starts_at).first
+    tick = ->(at) { travel_to(at) { ScheduleTickJob.perform_now(at) } }
+    reports = -> { LocationReport.where(subject: @member) }
+
+    tick.(church.starts_at + 5.minutes)
+    assert_empty reports.(), "First Church is one of the household's places: they're there, not off property"
+
+    @church.archive!
+    refresh(@feed)
+    church.reload
+    tick.(church.starts_at - 1.minute)
+    assert_empty reports.(), "not before it starts"
+
+    tick.(church.starts_at + 1.minute)
+    report = reports.().sole
+    assert report.off_property?
+    assert_equal "First Church, 123 Main St, Tulsa, OK", report.comment
+    assert_equal @member, report.reported_by
+    tick.(church.starts_at + 2.minutes)
+    assert_equal 1, reports.().count, "once"
+
+    later = series("church@test").tasks.order(:starts_at).second
+    LocationReport.create!(household: @smiths, subject: @member, reported_by: @member, location: @big,
+                           created_at: later.starts_at + 1.minute)
+    tick.(later.starts_at + 2.minutes)
+    assert_equal @big, reports.().order(:id).last.location, "saying where they are since it started wins"
+
+    third = series("church@test").tasks.order(:starts_at).third
+    third.update!(private: true)
+    tick.(third.starts_at + 1.minute)
+    assert_equal @big, reports.().order(:id).last.location, "a private event says nothing"
+  end
 end

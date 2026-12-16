@@ -45,6 +45,31 @@ class LocationReport < ApplicationRecord
     where(id: newest).preload(preload).index_by(&:subject_id)
   end
 
+  # While a synced calendar event at a place that isn't one of the
+  # household's locations is on, whoever it's for is off property, with the
+  # place as the note: reported once (ScheduleTickJob, every minute), as if
+  # they'd tapped it themselves, and not if they've said where they are
+  # since it started. It stays after the event, like any report, until they
+  # say otherwise. Private events say nothing.
+  def self.report_calendar_outings!(now = Time.current)
+    events = Task.open.timed.where.not(calendar_series_id: nil)
+                 .where(location_id: nil, private: false).where.not(place: [ nil, "" ])
+                 .where(starts_at: ..now)
+                 .where("tasks.ends_at > :now OR (tasks.ends_at IS NULL AND tasks.starts_at > :earliest)",
+                        now: now, earliest: now - Task::DEFAULT_LENGTH)
+                 .includes(:household, assignments: :user).order(:starts_at)
+    events.each do |event|
+      people = event.people
+      latest = latest_for(event.household, "User", people.map(&:id))
+      people.each do |person|
+        next if latest[person.id]&.newer_than?(event)
+
+        latest[person.id] = create(household: event.household, subject: person, reported_by: person, off_property: true,
+                                   comment: event.place.truncate(COMMENT_MAX, separator: " ", omission: "…"))
+      end
+    end
+  end
+
   def self.recent
     order(id: :desc).includes(:location, :reported_by)
   end

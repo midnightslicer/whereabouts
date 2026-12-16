@@ -128,7 +128,11 @@ server; see `Backup` below).
   the date first planned for (0 for a one-off, so moving it moves the
   copy), so statuses survive; dates the calendar dropped come off, earlier
   days stay as history; all-day and cancelled dates aren't copied; no
-  notifications or event reminders, since the calendar app reminds) and
+  notifications or event reminders, since the calendar app reminds;
+  while one at a typed place, not a location, is on, `ScheduleTickJob` reports
+  its owner off property with the place as the note,
+  `LocationReport.report_calendar_outings!`, unless they've said where they
+  are since it started, and private ones never) and
   `CalendarSeries` (every date sharing a UID, which is how a calendar
   repeats: `availability`, `location` (or a typed `place`, the page's
   "Other…") and `hidden` chosen once apply to
