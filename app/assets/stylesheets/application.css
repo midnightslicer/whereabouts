@@ -1470,6 +1470,8 @@ a.nav-brand { color: var(--text); text-decoration: none; }
   font-size: 0.875rem;
   color: var(--text-muted);
 }
+/* A pasted link has nowhere to break: let it, rather than widen the card. */
+.report-comment > span { min-width: 0; overflow-wrap: anywhere; }
 .report-comment .icon { margin-top: 0.15em; width: 0.9375rem; height: 0.9375rem; }
 .person-card .report-comment { margin-top: 0.375rem; }
 
@@ -2085,6 +2087,11 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
 }
 
 .sched-list { list-style: none; margin: 0; padding: 0; display: grid; }
+/* minmax(0, 1fr), not the default auto column: a grid item won't shrink below
+   its min-content, so one unwrapping line (an away visitor's "Away since ...
+   visits so far") would widen the column past a phone's screen. */
+.sched-list,
+.pet-facts { grid-template-columns: minmax(0, 1fr); }
 ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 .sched-item {
   display: flex;
