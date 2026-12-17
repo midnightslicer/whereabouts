@@ -9,6 +9,8 @@ const COLORS = ["--status-completed", "--status-planned", "--status-in_progress"
 export default class extends Controller {
   burst() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    // A form the browser won't send (nothing picked yet) has nothing to celebrate.
+    if (this.element.form?.matches(":invalid")) return
 
     const rect = this.element.getBoundingClientRect()
     const x = rect.left + rect.width / 2

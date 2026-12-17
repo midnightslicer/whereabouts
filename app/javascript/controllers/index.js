@@ -3,6 +3,10 @@
 
 import { application } from "./application"
 
+// Not a controller: aria-invalid follows :user-invalid on every form
+// (delegated from document).
+import "../lib/validity"
+
 import AutoRefreshController from "./auto_refresh_controller"
 application.register("auto-refresh", AutoRefreshController)
 

@@ -653,7 +653,17 @@ select {
   border-radius: var(--radius);
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
-textarea { min-height: 0; resize: vertical; line-height: 1.5; }
+/* A textarea grows with what's typed (3 to 14 lines, then it scrolls).
+   Where field-sizing isn't supported its rows attribute sets the height,
+   as before. */
+textarea {
+  min-height: 0;
+  resize: vertical;
+  line-height: 1.5;
+  field-sizing: content;
+  min-block-size: 3lh;
+  max-block-size: 14lh;
+}
 
 input::placeholder, textarea::placeholder { color: var(--placeholder); }
 
@@ -664,6 +674,17 @@ input:focus, textarea:focus, select:focus {
 }
 
 input[readonly] { background: var(--surface-sunken); color: var(--text-muted); }
+
+/* Invalid, but only once the person has been there: :user-invalid waits
+   for a change and a blur, or a submit, rather than flagging an empty
+   required field on load. Never while it's focused, so a box being typed
+   in (or the quick add, cleared after sending) doesn't flash red.
+   aria-invalid="true" is the server's verdict (field_error_proc) and
+   validity.js's copy of :user-invalid for screen readers. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):is(:user-invalid, [aria-invalid="true"]):not(:focus) {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
 
 /* Checkboxes and radios drawn from the theme tokens, so they match in
    light and dark instead of the browser's own grey boxes. The tick and dot
@@ -732,10 +753,9 @@ input[type="radio"]:disabled { opacity: 0.5; cursor: not-allowed; }
   font-weight: 500;
 }
 
+/* field_error_proc marks the field itself (aria-invalid) instead of
+   wrapping it; this keeps any wrapper that still turns up out of layout. */
 .field_with_errors { display: contents; }
-.field_with_errors input,
-.field_with_errors select,
-.field_with_errors textarea { border-color: var(--danger); }
 
 /* ---------- Buttons ---------- */
 .form-actions {
@@ -1977,6 +1997,16 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
 .avail-options .kind-option.avail-free:has(input:checked) { color: var(--status-completed);   background: var(--status-completed-bg);   border-color: var(--status-completed); }
 .avail-options .kind-option.avail-text:has(input:checked) { color: var(--status-in_progress); background: var(--status-in_progress-bg); border-color: var(--status-in_progress); }
 .avail-options .kind-option.avail-busy:has(input:checked) { color: var(--danger);             background: var(--danger-bg);             border-color: var(--danger); }
+/* The checked choice's longer wording, on one line under the chips (the
+   titles only show on hover). Each radio's aria-describedby points at its
+   own span, so a screen reader hears it whether or not it's showing. */
+.avail-hints { display: block; flex-basis: 100%; margin-top: 0.375rem; }
+.avail-hint { display: none; }
+.avail-host:has(.avail-free input:checked) .avail-hint-free,
+.avail-host:has(.avail-text input:checked) .avail-hint-text,
+.avail-host:has(.avail-busy input:checked) .avail-hint-busy,
+.avail-host:has(.private-chip input:checked) .avail-hint-private { display: inline; }
+.status-row > .avail-hints { margin-top: 0; padding-left: 0.25rem; }
 
 /* Whose schedule */
 .people-switch {
@@ -2555,6 +2585,13 @@ form[aria-busy="true"] .btn {
   .work-day-name { grid-column: 1 / -1; }
   .work-day-to { display: none; }
   .work-day-place { grid-column: 1 / -1; }
+}
+
+/* iOS also zooms into small fields on an iPad, which is wider than a phone:
+   on any touch screen, no field is under 1rem (or its inherited size, if
+   that's bigger). */
+@media (pointer: coarse) {
+  html :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) { font-size: max(1rem, 1em); }
 }
 
 /* ---------- Reduced motion ---------- */
