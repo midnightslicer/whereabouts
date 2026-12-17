@@ -251,7 +251,7 @@ server; see `Backup` below).
   - messages: `flash-stack` (the always-present `#flash` container that
     flashes render into, inside `overlay-stack` with the toasts, so flashes
     float over the page instead of pushing it down), `flash-notice toast`,
-    `flash-alert toast` (the `toast` controller dismisses them: 4s, alerts 10s)
+    `flash-alert toast` (the `toast` controller dismisses notices after 4s; alerts stay until closed, `delay 0`; no countdown while a modal dialog is open)
   - forms: `form-card`, `form-field` (also on a `fieldset`), `form-actions`,
     `btn` + `btn-primary`/`btn-danger`/`btn-quiet`/`btn-small`, `devise-links`
   - tables: `table-wrap` (scroll container) + bare `table`, `table-actions`
@@ -539,6 +539,82 @@ server; see `Backup` below).
   dot as clip-paths in the tokens); toggles that should read as chips put
   the input inside a label with `opacity: 0` (`who-chip`,
   `follow-up-check`, `kind-option`, `pick-tile`).
+- **Modern web platform, per Modern Web Guidance** (the `modern-web-guidance`
+  plugin: search it before front-end work; 1.3 was a sweep). What it set up:
+  - Page shell (`layouts/application`): `<html lang>`, `.skip-link` to
+    `main#content` (`tabindex=-1`), `nav.nav[aria-label=Main]`, `#announcer`
+    (the only live region, permanent: announce with `lib/announce.js`,
+    never `role=status`/`alert` or `aria-live` on flashes or toasts),
+    `layouts/_confirm` (`dialog#confirm.confirm-dialog`), and
+    `.overlay-stack[role=region]`. After an *advance* visit `application.js`
+    focuses the new page's `main h1` (not on replace/restore, so morphs
+    never move focus); a page that wants a field focused uses `autofocus`.
+  - `data-turbo-confirm` opens `#confirm` (`Turbo.config.forms.confirm`):
+    write the message as a question; the button takes the submitter's
+    text, else its `title`, else `aria-label`.
+  - Dialogs: `closedby="any"` for light dismiss (one pointerdown/up
+    fallback in `application.js` for Safari), an `h1` title,
+    `overscroll-behavior: contain`, never a body scroll lock. The changelog
+    opens with `commandfor="changelog" command="show-modal"` (click
+    fallback in its controller). The crop dialog keeps close-request only.
+  - Morphs keep `<details open>` and the focused element's `tabindex` as the
+    person left them (`turbo:before-morph-attribute` in `application.js`),
+    so the server can't open or close a `<details>` by morph; menus close
+    themselves on `turbo:before-cache`.
+  - Forms: invalid fields get `aria-invalid="true"` from
+    `config/initializers/field_error_proc.rb` (no `field_with_errors`
+    wrapper); CSS styles `:user-invalid` and `[aria-invalid=true]` together,
+    never while focused; `lib/validity.js` keeps `aria-invalid` in step.
+    Don't disable a submit to mean "pick something" (`picker` uses
+    `setCustomValidity`). `autosubmit` sends pointer picks at once and
+    keyboard changes on Enter or blur. Hints are linked by
+    `aria-describedby` (`form.field_id(:attr, :hint)`; partials rendered
+    more than once take an `id:` local). The availability chips show the
+    checked one's hint under them (`avail-host` > `avail-hints` >
+    `avail-hint-*`, by `:has()`); `calendar_feeds/_availability` is shared
+    by calendars, calendar series and work hours. Identifier fields get
+    `autocapitalize=none autocorrect=off spellcheck=false`; fields about
+    someone else get `autocomplete=off`. Textareas use `field-sizing:
+    content` (3–14 lines). `(pointer: coarse)` fields are at least 1rem.
+    "Enter saves" is a `<form>` submit, never `keydown.enter` (IME-safe).
+  - Layout: no root font-size (the app layout has
+    `<meta name="text-scale">`; the wall doesn't). User or synced text
+    containers get `overflow-wrap: anywhere` (the `:where(...)` list near
+    `.sched-list`; add new ones). `.sched-list` (`sched`) and `.work-days`
+    (`work-days`) are named size containers: lay their rows out with
+    `@container`, not viewport queries. "Always show actions" is
+    `@media (hover: none)`. Focus never uses `outline: none` (use
+    `2px solid transparent`); card rings are drawn on the card via
+    `:has(.card-link:focus-visible)`. `prefers-contrast: more` and
+    `forced-colors` are token blocks on `:root:root` (to beat
+    `#theme-tokens`); forced colors map `--accent` to `Highlight` and ring
+    selected chips. Sticky bottom bars add `env(safe-area-inset-bottom)`.
+  - Motion: reduced motion is handled rule by rule (the Reduced motion
+    block redefines entrance keyframes as fades and decorative ones as
+    empty); never bring back a global duration override. Infinite "live"
+    pulses animate only `scale`/`opacity` on a pseudo-element
+    (`.person-card.is-busy .person-avatar::after` `ring-pulse`,
+    `.status-chip.status-in_progress::after` `live-ring`) and run only
+    under `no-preference`; decorative loops are finite. Restart a class
+    animation with `lib/restart_animation.js`, never an `offsetWidth`
+    reflow. Don't turn on Turbo's `view-transition` meta (every morph
+    would cross-fade).
+  - Where board: `move-zone` is a `role="group"` with one stretched
+    `move-zone-target` button under the chips (no buttons inside
+    `role=button`); chips glide with a same-document view transition
+    (`move_board#glide`, `html.is-moving-pets` unnames the root), the
+    `is-moved` pop the fallback; saves time out after 15s
+    (`AbortSignal.timeout`).
+  - `photo_tag(attachment, size:, eager:, fetchpriority:)` writes
+    width/height (`ApplicationHelper::PHOTO_SIZES`); the first photo at
+    the top of a page loads eagerly, one `fetchpriority=high` per page.
+  - `clipboard` has a `status` target (a visually hidden `role=status`
+    beside the button) and falls back to `execCommand("copy")` on plain
+    http, synchronously in the click.
+  - Headers: Permissions-Policy and COOP `same-origin` via
+    `config.action_dispatch.default_headers` (not
+    `config.permissions_policy`, which sends Feature-Policy); CSP
+    `base-uri 'none'`; the `tz`/`scheme` cookies are `secure` over https.
 - **Two-factor must not be bypassable.** Hearth Auth's sessions controller
   skips the filters in `config.skip_before_password_sign_in` (here
   `set_current_context`) on a password sign-in: Devise enables params
@@ -636,7 +712,7 @@ server; see `Backup` below).
   colours silently didn't save.
 - Photos (`User#avatar`, `Pet#photo`, `Location#photo`, Active Storage on
   the `:local` disk service under `storage/`) all go through
-  `shared/_photo_picker`: cropped in a `<dialog>` (drag, zoom, arrow keys;
+  `shared/_photo_picker`: cropped in a `<dialog>` (drag, pinch, zoom, arrow keys;
   round mask for faces, square for places), rendered at 256px (480 for
   places) and re-encoded in the browser by `photo_upload_controller.js`,
   which also strips EXIF/GPS. The profile form saves itself after a crop
@@ -696,7 +772,7 @@ server; see `Backup` below).
 ## Testing
 
 ```sh
-bin/rails test              # the whole suite (400 runs), with the Ruby in .ruby-version
+bin/rails test              # the whole suite (about 430 runs), with the Ruby in .ruby-version
 bin/ci                      # rubocop, bundler-audit, npm audit, brakeman, tests, seeds
 docker compose up --build   # smoke: setup page on localhost:3000, code in the logs
 ```

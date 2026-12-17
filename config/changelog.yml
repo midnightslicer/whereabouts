@@ -1,6 +1,27 @@
 # What's new, newest first: what people read in the "What's new" popup and
 # from the version number on the account page (AppVersion). Plain words,
 # one change per line, the way the family would say it. date is optional.
+- version: "1.3"
+  date: 2026-12-17
+  changes:
+    - "While a calendar event at a place that isn't one of yours is on, you show as off property with the place as your note, unless you've said where you are since it started."
+    - "Skipping a repeating item says when it's back. To stop it repeating, use Delete on its edit page."
+    - "A long link in a note, a place or a synced calendar event wraps instead of making the page wider than a phone."
+    - "On the Where page, a pet glides to the place you tap. A note can be saved with Enter or the Save note button."
+    - "\"Are you sure?\" questions are the app's own, with the button saying what will happen, like Delete or Remove."
+    - "Messages that something went wrong stay until you close them. Others still go by themselves."
+    - "Open lists, like \"Done today\", stay open when the page updates."
+    - "A field you left empty or filled in wrong turns red when you move on, not only when you press Save."
+    - "Notes boxes grow as you type."
+    - "Under the status buttons (Free to call, Text only, Do not disturb), a line says what the chosen one means. It used to show only when you hovered with a mouse."
+    - "Feed with no pet picked says to pick one, instead of the button doing nothing."
+    - "Choosing a household from the menu with the keyboard waits for Enter, so the arrow keys don't switch households."
+    - "Copy buttons work on a home server without https too."
+    - "Pinch with two fingers to zoom when cropping a photo."
+    - "The app follows your browser's text size, and gets clearer edges if your device asks for more contrast."
+    - "Turning on Reduce motion on your device keeps gentle fades and stops the bouncing and wiggling."
+    - "On an iPhone the Feed button sits above the home bar, and on an iPad the buttons beside your schedule items are always fully shown."
+    - "Works better with screen readers and the keyboard: a Skip to content link, each new page read from its heading, and messages read out once."
 - version: "1.2"
   date: 2026-12-11
   changes:
