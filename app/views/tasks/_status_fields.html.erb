@@ -1,17 +1,25 @@
 <%# How reachable you are while it's on, and whether it's private: right
-    under "For", never tucked away. Locals: form. %>
-<div class="status-row">
-  <span class="who-label">While it's on</span>
-  <div class="kind-options avail-options" role="radiogroup" aria-label="While it's on">
+    under "For", never tucked away. The checked choice's hint shows on the
+    line under the chips (avail-hints, CSS :has, no JS); the titles say the
+    same on hover. Locals: form. %>
+<div class="status-row avail-host">
+  <span class="who-label" id="<%= form.field_id(:availability, :label) %>">While it's on</span>
+  <div class="kind-options avail-options" role="radiogroup" aria-labelledby="<%= form.field_id(:availability, :label) %>">
     <% ScheduleHelper::AVAILABILITY.each do |value, (label, icon_name, css)| %>
       <label class="kind-option <%= css %>" title="<%= ScheduleHelper::AVAILABILITY_HINTS[value] %>">
-        <%= form.radio_button :availability, value %>
+        <%= form.radio_button :availability, value, aria: { describedby: form.field_id(:availability, value, :hint) } %>
         <%= icon(icon_name) %><span><%= label %></span>
       </label>
     <% end %>
   </div>
-  <label class="private-chip" title="Others just see that you're busy">
-    <%= form.check_box :private %>
+  <label class="private-chip" title="<%= ScheduleHelper::PRIVATE_HINT %>">
+    <%= form.check_box :private, aria: { describedby: form.field_id(:private, :hint) } %>
     <span><%= icon(:lock) %>Private</span>
   </label>
+  <small class="avail-hints">
+    <% ScheduleHelper::AVAILABILITY_HINTS.each do |value, hint| %>
+      <span class="avail-hint avail-hint-<%= value %>" id="<%= form.field_id(:availability, value, :hint) %>"><%= hint %>.</span>
+    <% end %>
+    <span class="avail-hint avail-hint-private" id="<%= form.field_id(:private, :hint) %>"><%= ScheduleHelper::PRIVATE_HINT %>.</span>
+  </small>
 </div>

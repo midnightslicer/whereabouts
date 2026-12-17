@@ -9,8 +9,8 @@
       <%= f.text_field :title, required: true, maxlength: 120, placeholder: "e.g. Call the doctor, Church, Grocery run" %>
     </div>
     <div class="form-field">
-      <%= render "tasks/who", form: f, selected: @assignee_ids %>
-      <small>Pick nobody and it's for anyone. Others get it straight away, unless it clashes with their schedule: then it waits for their OK.</small>
+      <%= render "tasks/who", form: f, selected: @assignee_ids, describedby: f.field_id(:assignee_ids, :hint) %>
+      <small id="<%= f.field_id(:assignee_ids, :hint) %>">Pick nobody and it's for anyone. Others get it straight away, unless it clashes with their schedule: then it waits for their OK.</small>
     </div>
     <div class="form-field"><%= render "tasks/status_fields", form: f %></div>
     <%= render "tasks/when_fields", form: f %>

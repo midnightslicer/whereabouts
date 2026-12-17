@@ -4,18 +4,19 @@
 <div class="form-row form-row-3">
   <div class="form-field">
     <%= form.label :on_date, "Day" %>
-    <%= form.date_field :on_date, value: task.on_date, min: (Date.current - 1).iso8601 %>
+    <%= form.date_field :on_date, value: task.on_date, min: (Date.current - 1).iso8601,
+                                   aria: { describedby: form.field_id(:on_date, :hint) } %>
   </div>
   <div class="form-field">
     <%= form.label :from_time, "From" %>
-    <%= form.time_field :from_time, value: task.from_time %>
+    <%= form.time_field :from_time, value: task.from_time, aria: { describedby: form.field_id(:on_date, :hint) } %>
   </div>
   <div class="form-field">
     <%= form.label :until_time, "Until" %>
     <%= form.time_field :until_time, value: task.until_time %>
   </div>
 </div>
-<p class="form-hint"><small>A day without a time puts it on your list that day. A time makes it an event: your card shows it while it's on (an hour, unless you say until when).</small></p>
+<p class="form-hint"><small id="<%= form.field_id(:on_date, :hint) %>">A day without a time puts it on your list that day. A time makes it an event: your card shows it while it's on (an hour, unless you say until when).</small></p>
 <%# A menu of the household's locations (picking one shows you there while
     it's on), or "Other…" for a one-off place typed in the box it reveals
     (CSS, no JS). A typed place never joins the locations list. %>
@@ -25,12 +26,12 @@
 <div class="form-field place-field">
   <%= form.label :place_choice, "Where (optional)" %>
   <%= form.select :place_choice, [ [ "Nowhere in particular", "" ], *places.map { |name| [ name, name ] }, [ "Other…", Task::OTHER_PLACE ] ],
-                  selected: chosen %>
+                  { selected: chosen }, aria: { describedby: form.field_id(:place_choice, :hint) } %>
   <div class="place-other">
     <%= form.label :place_other, "Where, then?", class: "visually-hidden" %>
     <%= form.text_field :place_other, value: (task.place if other), maxlength: 60, placeholder: "e.g. Town, Grandma's house, Zoom", autocomplete: "off" %>
   </div>
-  <small>Pick one of your locations and, while it's on, you show as there.</small>
+  <small id="<%= form.field_id(:place_choice, :hint) %>">Pick one of your locations and, while it's on, you show as there.</small>
 </div>
 <div class="form-field">
   <%= form.label :recurrence_interval, "Repeats" %>

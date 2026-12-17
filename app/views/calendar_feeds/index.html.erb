@@ -30,7 +30,8 @@
     <%= form_with model: feed, url: calendar_feed_path(feed), method: :patch, class: "form-card" do |f| %>
       <fieldset class="form-field">
         <legend>During its events, show me as</legend>
-        <%= render "calendar_feeds/availability", name: "calendar_feed[availability]", selected: feed.availability %>
+        <%= render "calendar_feeds/availability", name: "calendar_feed[availability]", selected: feed.availability,
+                   id: "calendar_feed_#{feed.id}_availability" %>
         <small>Events your calendar shows as free are Free to call. Change any event below, or from its pencil on your day.</small>
       </fieldset>
       <div class="form-field">
@@ -39,7 +40,8 @@
       <% if feed.url.blank? %>
         <div class="form-field">
           <%= f.label :url, "Calendar address", for: "calendar_feed_url_#{feed.id}" %>
-          <%= f.text_field :url, value: "", id: "calendar_feed_url_#{feed.id}", required: true, autocomplete: "off", inputmode: "url", placeholder: "https://… or webcal://…" %>
+          <%= f.text_field :url, value: "", id: "calendar_feed_url_#{feed.id}", required: true, autocomplete: "off", inputmode: "url",
+                         autocapitalize: "none", autocorrect: "off", spellcheck: false, placeholder: "https://… or webcal://…" %>
         </div>
       <% end %>
       <div class="form-actions">
@@ -87,7 +89,8 @@
     <%= form_with model: @feed, url: calendar_feeds_path, method: :post, class: "form-card" do |f| %>
       <div class="form-field">
         <%= f.label :url, "Your calendar's secret address" %>
-        <%= f.text_field :url, value: "", required: true, autocomplete: "off", inputmode: "url", placeholder: "https://… or webcal://…" %>
+        <%= f.text_field :url, value: "", required: true, autocomplete: "off", inputmode: "url",
+                         autocapitalize: "none", autocorrect: "off", spellcheck: false, placeholder: "https://… or webcal://…" %>
         <small>It's a private link to your whole calendar: it's kept encrypted and never shown here again.</small>
         <details class="help-details">
           <summary>Where do I find it?</summary>
@@ -101,7 +104,8 @@
       </div>
       <fieldset class="form-field">
         <legend>During its events, show me as</legend>
-        <%= render "calendar_feeds/availability", name: "calendar_feed[availability]", selected: @feed.availability || "text" %>
+        <%= render "calendar_feeds/availability", name: "calendar_feed[availability]", selected: @feed.availability || "text",
+                   id: "calendar_feed_availability" %>
         <small>You can change any event afterwards: change one date of a repeating event and every date follows.</small>
       </fieldset>
       <div class="form-field">

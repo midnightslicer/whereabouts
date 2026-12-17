@@ -23,19 +23,21 @@
       </small></p>
       <div class="form-field">
         <%= f.label :smtp_host, "SMTP host" %>
-        <%= f.text_field :smtp_host, value: @settings["smtp_host"], placeholder: "smtp.example.com", autocapitalize: "none" %>
+        <%= f.text_field :smtp_host, value: @settings["smtp_host"], placeholder: "smtp.example.com",
+                                         autocapitalize: "none", autocorrect: "off", spellcheck: false %>
       </div>
       <div class="form-field">
         <%= f.label :smtp_port, "SMTP port" %>
-        <%= f.number_field :smtp_port, value: @settings["smtp_port"], placeholder: "587", min: 1, max: 65535 %>
+        <%= f.number_field :smtp_port, value: @settings["smtp_port"], placeholder: "587", min: 1, max: 65535, inputmode: "numeric" %>
       </div>
       <div class="form-field">
         <%= f.label :smtp_user, "SMTP username" %>
-        <%= f.text_field :smtp_user, value: @settings["smtp_user"], autocomplete: "off", autocapitalize: "none" %>
+        <%= f.text_field :smtp_user, value: @settings["smtp_user"], autocomplete: "off",
+                                         autocapitalize: "none", autocorrect: "off", spellcheck: false %>
       </div>
       <div class="form-field">
         <%= f.label :smtp_password, "SMTP password" %>
-        <%= f.password_field :smtp_password, autocomplete: "new-password",
+        <%= f.password_field :smtp_password, autocomplete: "off",
                                              placeholder: (@password_saved ? "Saved; leave blank to keep it" : "") %>
         <% if @password_saved %>
           <label class="inline-check"><%= f.check_box :clear_smtp_password, {}, "1", nil %> Remove the saved password</label>
@@ -43,7 +45,8 @@
       </div>
       <div class="form-field">
         <%= f.label :smtp_from, "From address" %>
-        <%= f.text_field :smtp_from, value: @settings["smtp_from"], placeholder: "Family Board <board@example.com>" %>
+        <%= f.text_field :smtp_from, value: @settings["smtp_from"], placeholder: "Family Board <board@example.com>",
+                                         autocapitalize: "none", autocorrect: "off", spellcheck: false %>
       </div>
       <div class="form-field">
         <%= f.check_box :smtp_tls, { checked: @smtp_tls }, "1", "0" %>

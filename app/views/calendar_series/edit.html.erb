@@ -27,7 +27,7 @@
 
   <fieldset class="form-field">
     <legend>During it, show me as</legend>
-    <%= render "calendar_feeds/availability", name: "calendar_series[availability]", selected: @series.availability,
+    <%= render "calendar_feeds/availability", name: "calendar_series[availability]", selected: @series.availability, id: "calendar_series_availability",
                blank_label: "Calendar's choice (#{ScheduleHelper::AVAILABILITY.fetch(@series.calendar_free? ? 'free' : feed.availability).first})" %>
   </fieldset>
 

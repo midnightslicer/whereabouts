@@ -22,8 +22,9 @@
         <div class="new-place-field">
           <%= label_tag "pet_new_species", "Name of the new type" %>
           <%= text_field_tag "pet[new_species]", @new_species, id: "pet_new_species",
-                             maxlength: 30, placeholder: "e.g. Alpaca, Guinea pig", autocomplete: "off" %>
-          <small>It's added to the menu for everyone in your household.</small>
+                             maxlength: 30, placeholder: "e.g. Alpaca, Guinea pig", autocomplete: "off",
+                             aria: { describedby: "pet_new_species_hint" } %>
+          <small id="pet_new_species_hint">It's added to the menu for everyone in your household.</small>
         </div>
       </div>
       <div class="form-field">
@@ -59,14 +60,16 @@
       <legend>Feeding</legend>
       <div class="form-field">
         <%= f.label :meals_per_day, "Meals a day" %>
-        <%= f.number_field :meals_per_day, min: 0, max: Pet::MAX_MEALS, required: true, inputmode: "numeric", class: "number-input" %>
-        <small>The board shows how many it's had today. 0 if nobody here feeds it.</small>
+        <%= f.number_field :meals_per_day, min: 0, max: Pet::MAX_MEALS, required: true, inputmode: "numeric", class: "number-input",
+                                            aria: { describedby: f.field_id(:meals_per_day, :hint) } %>
+        <small id="<%= f.field_id(:meals_per_day, :hint) %>">The board shows how many it's had today. 0 if nobody here feeds it.</small>
       </div>
       <div class="form-field">
         <%= f.label :feeding_notes, "Feeding notes" %>
         <%= f.text_area :feeding_notes, rows: 4, maxlength: 1000,
-                        placeholder: "e.g. 1 cup dry food at 7am and 6pm. Pill hidden in cheese with dinner. No table scraps." %>
-        <small>Shown to whoever is feeding: amounts, times of day, medicine, anything to watch for.</small>
+                        placeholder: "e.g. 1 cup dry food at 7am and 6pm. Pill hidden in cheese with dinner. No table scraps.",
+                        aria: { describedby: f.field_id(:feeding_notes, :hint) } %>
+        <small id="<%= f.field_id(:feeding_notes, :hint) %>">Shown to whoever is feeding: amounts, times of day, medicine, anything to watch for.</small>
       </div>
     </fieldset>
 

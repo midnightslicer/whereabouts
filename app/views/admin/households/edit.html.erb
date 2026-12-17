@@ -47,7 +47,8 @@
       </div>
       <div class="form-field">
         <%= f.label :slug, "Wall address" %>
-        <%= f.text_field :slug, required: true, maxlength: 60, autocomplete: "off", spellcheck: false %>
+        <%= f.text_field :slug, required: true, maxlength: 60, autocomplete: "off",
+                                  autocapitalize: "none", autocorrect: "off", spellcheck: false %>
         <small>The wall lives at <code>/h/<%= @household.slug_was.presence || @household.slug %></code>. Changing this changes that link, so update any screen using the old one.</small>
       </div>
       <%# Preselect the admin's own zone (from their browser) when none is set
