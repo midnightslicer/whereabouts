@@ -16,7 +16,7 @@
   <div class="move-board" data-controller="move-board"
        data-move-board-url-value="<%= pet_locations_path %>" data-move-board-note-url-value="<%= pet_location_note_path %>">
     <% if @board.unplaced.any? %>
-      <section class="move-place move-unplaced" aria-label="Not reported yet">
+      <section class="move-place move-unplaced">
         <h2 class="move-place-name"><span class="place-photo"><%= icon(:help_circle) %></span>Not reported yet</h2>
         <div class="move-zone move-zone-plain">
           <%= render partial: "pet_locations/board_pet", collection: @board.unplaced, as: :pet, locals: { selected: @selected } %>
@@ -24,17 +24,23 @@
       </section>
     <% end %>
 
+    <%# Each zone is a group named by its place and zone, with one real
+        button (move-zone-target) stretched under its pet chips, so tapping
+        anywhere in the zone moves the picked pets there. %>
     <% @board.places.each do |location, zones| %>
-      <section class="move-place<%= ' is-house' if location.house? %>" aria-label="<%= location.name %>">
-        <h2 class="move-place-name"><%= location_picture(location) %><span><%= location.name %></span></h2>
+      <section class="move-place<%= ' is-house' if location.house? %>">
+        <h2 class="move-place-name"><%= location_picture(location) %><span id="<%= dom_id(location, :move_name) %>"><%= location.name %></span></h2>
         <div class="move-zones">
           <% zones.each do |zone| %>
-            <div class="move-zone<%= " move-zone-#{zone.key}" %>" role="button" tabindex="0"
-                 aria-label="<%= [ location.name, zone.label ].compact.join(', ') %>"
-                 data-move-board-target="zone" data-action="click->move-board#tapZone keydown.enter->move-board#tapZone keydown.space->move-board#tapZone"
+            <% label_id = "#{dom_id(location, :move)}_#{zone.key}_label" %>
+            <div class="move-zone<%= " move-zone-#{zone.key}" %>" role="group"
+                 aria-labelledby="<%= [ dom_id(location, :move_name), (label_id if zone.label) ].compact.join(' ') %>"
+                 data-move-board-target="zone"
                  data-location-id="<%= location.id %>" data-spot="<%= zone.spot %>" data-penned="<%= zone.penned ? 1 : 0 %>"
                  data-label="<%= [ location.name, zone.label ].compact.join(' · ') %>">
-              <% if zone.label %><span class="move-zone-label"><%= icon(zone.icon) %><%= zone.label %></span><% end %>
+              <button type="button" class="move-zone-target" data-action="move-board#tapZone"
+                      aria-label="Move here: <%= [ location.name, zone.label ].compact.join(', ') %>"></button>
+              <% if zone.label %><span class="move-zone-label" id="<%= label_id %>"><%= icon(zone.icon) %><%= zone.label %></span><% end %>
               <%= render partial: "pet_locations/board_pet", collection: zone.pets, as: :pet, locals: { selected: @selected } %>
             </div>
           <% end %>
@@ -43,11 +49,12 @@
     <% end %>
 
     <%# Off the property (a walk, the vet): a report with no place. %>
-    <section class="move-place move-off" aria-label="<%= PetsHelper::OFF_PROPERTY %>">
-      <h2 class="move-place-name"><span class="place-photo"><%= icon(:external) %></span><span><%= PetsHelper::OFF_PROPERTY %></span></h2>
-      <div class="move-zone move-zone-plain" role="button" tabindex="0" aria-label="<%= PetsHelper::OFF_PROPERTY %>"
-           data-move-board-target="zone" data-action="click->move-board#tapZone keydown.enter->move-board#tapZone keydown.space->move-board#tapZone"
-           data-off-property="1" data-label="<%= PetsHelper::OFF_PROPERTY %>">
+    <section class="move-place move-off">
+      <h2 class="move-place-name"><span class="place-photo"><%= icon(:external) %></span><span id="move_off_name"><%= PetsHelper::OFF_PROPERTY %></span></h2>
+      <div class="move-zone move-zone-plain" role="group" aria-labelledby="move_off_name"
+           data-move-board-target="zone" data-off-property="1" data-label="<%= PetsHelper::OFF_PROPERTY %>">
+        <button type="button" class="move-zone-target" data-action="move-board#tapZone"
+                aria-label="Move here: <%= PetsHelper::OFF_PROPERTY %>"></button>
         <%= render partial: "pet_locations/board_pet", collection: @board.off_property, as: :pet, locals: { selected: @selected } %>
       </div>
     </section>
@@ -60,14 +67,16 @@
     </div>
 
     <%# A note goes with the next move if it's typed first, or, typed after
-        a move, onto that move (Enter or Save note: move_board#saveNote). %>
-    <div class="move-note">
+        a move, onto that move (Enter or Save note: move_board#saveNote). A
+        form, so Enter submits only once an IME has finished composing;
+        saveNote always prevents the real submit and posts with fetch. %>
+    <form class="move-note" data-action="submit->move-board#saveNote">
       <%= label_tag "move_comment", "Note (optional)", class: "visually-hidden" %>
       <%= text_field_tag "move_comment", nil, maxlength: LocationReport::COMMENT_MAX, autocomplete: "off", enterkeyhint: "done",
                          placeholder: "Note with the next move (optional), e.g. Gate's shut",
-                         data: { move_board_target: "comment", action: "keydown.enter->move-board#saveNote change->move-board#saveNote" } %>
-      <button type="button" class="btn btn-small" hidden data-move-board-target="noteButton" data-action="move-board#saveNote"><%= icon_label(:message, "Save note") %></button>
-    </div>
+                         data: { move_board_target: "comment", action: "change->move-board#saveNote" } %>
+      <button type="submit" class="btn btn-small" hidden data-move-board-target="noteButton"><%= icon_label(:message, "Save note") %></button>
+    </form>
     <%# Moves save as they're made, so Done just leaves: back to wherever
         you came from (move_board#done), or the Pets page if there's nowhere. %>
     <div class="form-actions">

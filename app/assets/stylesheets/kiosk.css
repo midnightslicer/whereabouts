@@ -137,7 +137,8 @@ body.kiosk .status-chip {
   padding: 0.4375rem 1rem;
   border-width: 1px;
 }
-body.kiosk .status-chip::before { width: 0.625rem; height: 0.625rem; }
+body.kiosk .status-chip::before,
+body.kiosk .status-chip::after { width: 0.625rem; height: 0.625rem; } /* the live dot and its ring */
 
 /* Names link to profiles in the app; the wall is read-only, so they're inert
    here. They take the text colour as is, without a fade of their own: a

@@ -44,7 +44,7 @@
     <p class="crop-hint">Drag to move it, zoom to fit. <%= shape == :square ? "The square" : "The circle" %> is what everyone sees.</p>
     <canvas class="crop-stage" tabindex="0" role="img" aria-label="Photo crop area. Arrow keys move it, plus and minus zoom."
             data-photo-upload-target="canvas"
-            data-action="pointerdown->photo-upload#grab pointermove->photo-upload#move pointerup->photo-upload#release pointercancel->photo-upload#release wheel->photo-upload#wheel keydown->photo-upload#nudge"></canvas>
+            data-action="pointerdown->photo-upload#grab pointermove->photo-upload#move pointerup->photo-upload#release pointercancel->photo-upload#release lostpointercapture->photo-upload#release wheel->photo-upload#wheel keydown->photo-upload#nudge"></canvas>
     <div class="crop-zoom">
       <%= icon(:zoom_out) %>
       <label class="visually-hidden" for="<%= uid %>_crop_zoom">Zoom</label>
