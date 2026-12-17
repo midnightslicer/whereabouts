@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { restartAnimation } from "../lib/restart_animation"
 
 // Photo picker with a crop step, for people, pets and locations (rendered by
 // shared/_photo_picker). Choosing a file opens a dialog where the photo can be
-// dragged and zoomed under a mask (round for faces, square for places); "Use
-// photo" renders that square at `size` px and puts it back into the file
+// dragged, pinched and zoomed under a mask (round for faces, square for
+// places); "Use photo" renders that square at `size` px and puts it back into the file
 // input. With `autosave` (the profile) it then saves the form; otherwise the
 // photo goes up with the rest of the form.
 //
@@ -54,6 +55,12 @@ export default class extends Controller {
 
     this.dialogTarget.showModal()
     this.sizeStage()
+    // The mask's colours, once: not on every pointermove.
+    const styles = getComputedStyle(this.canvasTarget)
+    this.shadeColor = styles.getPropertyValue("--crop-shade").trim()
+    this.outlineColor = styles.getPropertyValue("--accent").trim()
+    this.pointers = new Map()
+    this.pinch = null
     this.zoomTarget.value = 1
     this.zoom = 1
     // Start centred, just covering the circle.
@@ -115,25 +122,42 @@ export default class extends Controller {
     form.requestSubmit()
   }
 
-  // ---- Dragging, zooming, nudging ----
+  // ---- Dragging, pinching, zooming, nudging ----
 
+  // One pointer drags (the main button, or the first finger); a second
+  // finger turns it into a pinch, which zooms like the slider. The canvas
+  // is touch-action: none, so the page itself doesn't pan or zoom.
   grab(event) {
+    const pinching = this.pointers.size === 1 && event.pointerType === "touch"
+    if (event.button !== 0 || this.pointers.size > 1 || !(event.isPrimary || pinching)) return
     event.preventDefault()
     this.canvasTarget.setPointerCapture(event.pointerId)
-    this.drag = { x: event.clientX, y: event.clientY }
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (this.pointers.size === 2) this.pinch = { spread: this.spread(), zoom: this.zoom }
   }
 
   move(event) {
-    if (!this.drag) return
+    const last = this.pointers.get(event.pointerId)
+    if (!last) return // another pointer, or not pressed
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (this.pinch) return this.setZoom(this.pinch.zoom * this.spread() / this.pinch.spread)
     const ratio = this.stage / this.canvasTarget.getBoundingClientRect().width
-    this.x += (event.clientX - this.drag.x) * ratio
-    this.y += (event.clientY - this.drag.y) * ratio
-    this.drag = { x: event.clientX, y: event.clientY }
+    this.x += (event.clientX - last.x) * ratio
+    this.y += (event.clientY - last.y) * ratio
     this.draw()
   }
 
-  release() {
-    this.drag = null
+  // pointerup, pointercancel or lostpointercapture: a finger lifted during
+  // a pinch leaves the other one dragging from where it is.
+  release(event) {
+    if (!this.pointers?.delete(event.pointerId)) return // a third finger
+    this.pinch = null
+  }
+
+  // The distance between the two fingers of a pinch.
+  spread() {
+    const [ a, b ] = this.pointers.values()
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
   }
 
   zoomed() {
@@ -207,7 +231,6 @@ export default class extends Controller {
   // Dim everything outside the mask (on screen only, not in the upload) and
   // outline it. Colours come from the theme tokens.
   shade(ctx) {
-    const styles = getComputedStyle(this.canvasTarget)
     const size = this.stage * this.dpr
     const r = size / 2
     const outline = (inset) => {
@@ -218,12 +241,12 @@ export default class extends Controller {
     ctx.beginPath()
     ctx.rect(0, 0, size, size)
     outline(1)
-    ctx.fillStyle = styles.getPropertyValue("--crop-shade").trim()
+    ctx.fillStyle = this.shadeColor
     ctx.fill("evenodd")
     ctx.beginPath()
     outline(this.dpr)
     ctx.lineWidth = 2 * this.dpr
-    ctx.strokeStyle = styles.getPropertyValue("--accent").trim()
+    ctx.strokeStyle = this.outlineColor
     ctx.stroke()
     ctx.restore()
   }
@@ -243,9 +266,7 @@ export default class extends Controller {
     img.src = url
     img.alt = ""
     this.previewTarget.replaceChildren(img)
-    this.previewTarget.classList.remove("is-new")
-    void this.previewTarget.offsetWidth // restart the pop animation
-    this.previewTarget.classList.add("is-new")
+    restartAnimation(this.previewTarget, "is-new") // the pop
   }
 
   showError(message) {

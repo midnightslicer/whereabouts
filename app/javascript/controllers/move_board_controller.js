@@ -1,11 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { restartAnimation } from "../lib/restart_animation"
 
 // The pets "Where" board: tap chips to pick them and then tap the place (a
 // house has three zones: inside, outside, penned up; Off property is a row
 // at the bottom), or, with a mouse, drag a chip onto it. Touch doesn't
 // drag: on a phone it fought with scrolling, so there it's tap, then tap.
 // The step bar (`step`/`status`) always says what the next tap does.
+// Each zone has one real button (move-zone-target) under its chips; the
+// zone itself is just a labelled group.
 // The chip moves at once and the move posts in the background
 // (PetLocationsController#create, a turbo stream back with the flash); the
 // household's live refresh then morphs the board to what was saved.
@@ -14,15 +17,20 @@ export default class extends Controller {
   static values = { url: String, noteUrl: String }
 
   connect() {
-    // A live refresh morphs the board back to what the server rendered.
     this.notePlaceholder = this.hasCommentTarget ? this.commentTarget.placeholder : ""
-    this.onMorph = () => this.update()
-    document.addEventListener("turbo:morph", this.onMorph)
+    this.named = new Set() // chips carrying a view-transition-name (glide)
+    this.listeners = new AbortController()
+    const { signal } = this.listeners
+    // A live refresh morphs the board back to what the server rendered.
+    document.addEventListener("turbo:morph", () => this.update(), { signal })
+    // A glide still running when it lands would leave a chip's snapshot
+    // floating over the morphed board: finish it first.
+    document.addEventListener("turbo:before-render", () => this.transition?.skipTransition(), { signal })
     this.update()
   }
 
   disconnect() {
-    document.removeEventListener("turbo:morph", this.onMorph)
+    this.listeners.abort()
     this.endDrag()
   }
 
@@ -31,12 +39,14 @@ export default class extends Controller {
   press(event) {
     // Mouse only: a finger on a chip should scroll the page or pick it.
     if (event.button !== 0 || event.pointerType !== "mouse") return
+    this.dragListeners?.abort()
     this.drag = { pet: event.currentTarget, x: event.clientX, y: event.clientY, id: event.pointerId, started: false }
-    this.onMove = (e) => this.dragMove(e)
-    this.onUp = (e) => this.dragEnd(e)
-    window.addEventListener("pointermove", this.onMove)
-    window.addEventListener("pointerup", this.onUp)
-    window.addEventListener("pointercancel", this.onUp)
+    // On window, not captured: a morph can replace the chip mid-drag.
+    this.dragListeners = new AbortController()
+    const options = { signal: this.dragListeners.signal }
+    window.addEventListener("pointermove", (e) => this.dragMove(e), options)
+    window.addEventListener("pointerup", (e) => this.dragEnd(e), options)
+    window.addEventListener("pointercancel", (e) => this.dragEnd(e), options)
   }
 
   dragMove(event) {
@@ -91,9 +101,8 @@ export default class extends Controller {
   }
 
   endDrag() {
-    window.removeEventListener("pointermove", this.onMove)
-    window.removeEventListener("pointerup", this.onUp)
-    window.removeEventListener("pointercancel", this.onUp)
+    this.dragListeners?.abort()
+    this.dragListeners = null
     const drag = this.drag
     this.drag = null
     if (!drag?.started) return
@@ -129,14 +138,11 @@ export default class extends Controller {
     this.update()
   }
 
+  // The zone's own button (move-zone-target), so Enter and Space work too.
   tapZone(event) {
-    if (event.type === "keydown") {
-      if (event.target !== event.currentTarget) return
-      event.preventDefault()
-    }
     const pets = this.selectedPets()
     if (pets.length === 0) return this.nudge()
-    this.moveTo(event.currentTarget, pets)
+    this.moveTo(event.currentTarget.closest("[data-move-board-target~='zone']"), pets)
   }
 
   selectedPets() {
@@ -153,12 +159,7 @@ export default class extends Controller {
     const moving = pets.filter((pet) => pet.parentElement !== zone)
     this.update()
     if (moving.length === 0) return
-    moving.forEach((pet) => {
-      zone.append(pet)
-      pet.classList.remove("is-moved")
-      void pet.offsetWidth // restart the landing animation
-      pet.classList.add("is-moved")
-    })
+    this.glide(moving, () => moving.forEach((pet) => zone.append(pet)))
     // Opened from a pet's card (?pet_ids[]=…), the page comes up with that
     // pet picked. Once it's moved, drop that from the address: the live
     // refresh re-renders this address, and would pick it again.
@@ -169,6 +170,36 @@ export default class extends Controller {
     }
     // No "Saving…" line: the toast that comes back says it's done.
     this.save(zone, moving)
+  }
+
+  // The chips glide to their new zone: a view transition in which only they
+  // are named (their ids), and html.is-moving-pets takes the root out of it
+  // so the rest of the page doesn't cross-fade. Without view transitions,
+  // or with reduced motion, they land with a pop (is-moved) instead.
+  glide(pets, move) {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      move()
+      // Moving the chip restarts its pop if it already had the class.
+      pets.forEach((pet) => pet.classList.add("is-moved"))
+      return
+    }
+    pets.forEach((pet) => {
+      pet.style.viewTransitionName = pet.id
+      this.named.add(pet)
+    })
+    document.documentElement.classList.add("is-moving-pets")
+    // A tap during a glide starts a new one, which skips this one (its
+    // chips jump to where they were going).
+    const transition = document.startViewTransition(move)
+    this.transition = transition
+    transition.ready.catch(() => {})
+    transition.finished.finally(() => {
+      if (this.transition !== transition) return // the newer glide tidies up
+      this.transition = null
+      this.named.forEach((pet) => pet.style.removeProperty("view-transition-name"))
+      this.named.clear()
+      document.documentElement.classList.remove("is-moving-pets")
+    })
   }
 
   async save(zone, pets) {
@@ -189,6 +220,7 @@ export default class extends Controller {
         method: "POST",
         body,
         credentials: "same-origin",
+        signal: AbortSignal.timeout(15000), // a dead connection says so
         headers: {
           Accept: "text/vnd.turbo-stream.html",
           "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || ""
@@ -211,13 +243,14 @@ export default class extends Controller {
 
   // ---- Notes ----
 
-  // Enter in the note box, Save note, or just leaving the box (clicking
-  // Done, say). With pets picked the note waits for the place to be
-  // tapped (it goes with that move); otherwise it's added to the move
-  // just made.
+  // The note form's submit (Enter in the box, or Save note), or just
+  // leaving the box (clicking Done, say). With pets picked the note waits
+  // for the place to be tapped (it goes with that move); otherwise it's
+  // added to the move just made. The form never submits for real.
   saveNote(event) {
     const leaving = event?.type === "change"
     if (!leaving) event?.preventDefault()
+    if (this.pendingNote) return this.pendingNote // Enter can fire change and submit
     const typed = this.hasCommentTarget && this.commentTarget.value.trim() !== ""
     if (this.selectedPets().length > 0) return leaving || this.say("The note goes with this move: now tap where they are.")
     if (!this.lastMove || (leaving && !typed)) return leaving || this.nudge()
@@ -234,6 +267,7 @@ export default class extends Controller {
         method: "POST",
         body,
         credentials: "same-origin",
+        signal: AbortSignal.timeout(15000),
         headers: {
           Accept: "text/vnd.turbo-stream.html",
           "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || ""
@@ -297,9 +331,7 @@ export default class extends Controller {
   nudge() {
     this.say("Tap a pet first, then the place.")
     if (!this.hasStepTarget) return
-    this.stepTarget.classList.remove("is-nudged")
-    void this.stepTarget.offsetWidth // restart the shake
-    this.stepTarget.classList.add("is-nudged")
+    restartAnimation(this.stepTarget, "is-nudged")
   }
 
   sentence(names) {

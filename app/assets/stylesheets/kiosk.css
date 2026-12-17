@@ -162,7 +162,8 @@ body.kiosk .status-chip {
   padding: 0.4375rem 1rem;
   border-width: 1px;
 }
-body.kiosk .status-chip::before { width: 0.625rem; height: 0.625rem; }
+body.kiosk .status-chip::before,
+body.kiosk .status-chip::after { width: 0.625rem; height: 0.625rem; } /* the live dot and its ring */
 
 body.kiosk h1, body.kiosk h2 { font-size: 2rem; }
 

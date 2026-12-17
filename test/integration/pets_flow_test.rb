@@ -70,6 +70,15 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     assert_select zone.(@house, "inside", 0), text: /Inside/
     assert_select zone.(@house, "outside", 0), text: /Outside/
     assert_select "#{zone.(@house, "outside", 1)} ##{dom_id(@rex, :move)}"
+    # A zone is a labelled group holding one real button, not a button
+    # wrapped round the pets' buttons.
+    assert_select "[data-move-board-target=zone][role=button]", count: 0
+    inside = css_select(zone.(@house, "inside", 0)).first
+    assert_equal "group", inside["role"]
+    assert_equal [ "House", "Inside" ], inside["aria-labelledby"].split.map { |id| css_select("##{id}").first.text.strip }
+    assert_select "#{zone.(@house, "inside", 0)} > button.move-zone-target[type=button][data-action='move-board#tapZone']" \
+                  "[aria-label='Move here: House, Inside']"
+    assert_select "section.move-place[aria-label]", count: 0 # the h2 names it
     assert_select zone.(@yard, "", 0), 1
     assert_select ".move-unplaced ##{dom_id(@tom, :move)}"
     assert_select ".move-unplaced [data-move-board-target=zone]", count: 0 # you can't un-report a pet
@@ -93,6 +102,11 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     get new_pet_location_path
     assert_select "[data-move-board-note-url-value=?]", pet_location_note_path
     assert_select ".move-note [data-move-board-target=noteButton][hidden]", text: /Save note/
+    # A form, so Enter waits for an IME to finish; the controller posts it.
+    assert_select "form.move-note[data-action='submit->move-board#saveNote']" do
+      assert_select "input#move_comment[data-action='change->move-board#saveNote']"
+      assert_select "button[type=submit][data-move-board-target=noteButton]"
+    end
 
     post pet_locations_path, params: { check_in: { pet_ids: [ @rex.id ], off_property: "1" } }, as: :turbo_stream
     assert_no_difference -> { LocationReport.count } do
@@ -124,7 +138,8 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
 
   test "pets can be put off property from the bottom of the board" do
     get new_pet_location_path
-    assert_select ".move-board > section.move-off [data-move-board-target=zone][data-off-property='1']"
+    assert_select ".move-board > section.move-off [data-move-board-target=zone][data-off-property='1'][role=group]" \
+                  " > button.move-zone-target[aria-label='Move here: Off property']"
     assert_select ".move-step [data-move-board-target=status]", text: /Tap the pets/
 
     post pet_locations_path, params: { check_in: { pet_ids: [ @rex.id ], off_property: "1", location_id: @yard.id, spot: "inside" } },

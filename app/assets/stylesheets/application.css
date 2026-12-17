@@ -462,7 +462,7 @@ blockquote {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  animation: slide-down 420ms var(--ease-spring) both;
+  animation: slide-down 420ms var(--ease-spring) backwards;
 }
 .flash-notice > .icon,
 .flash-alert > .icon { flex: none; width: 1.25rem; height: 1.25rem; }
@@ -960,8 +960,25 @@ tbody tr:hover { background: var(--surface-sunken); }
   display: block;
 }
 .person-card:hover .person-avatar { transform: scale(1.08) rotate(-6deg); }
-/* Someone who's busy gets a soft ring pulsing out of their avatar. */
-.person-card.is-busy .person-avatar { animation: ring-pulse 2.4s ease-out infinite; }
+/* Someone who's busy gets a soft ring pulsing out of their avatar: a disc
+   of their colour behind it (isolation keeps it above the card), growing
+   and fading. Only scale and opacity animate, so it stays on the
+   compositor, wall included. With reduced motion it's a still halo. */
+.person-card.is-busy .person-avatar { position: relative; isolation: isolate; }
+.person-card.is-busy .person-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--user-color);
+  pointer-events: none;
+  scale: 1.25;
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .person-card.is-busy .person-avatar::after { animation: ring-pulse 2.4s ease-out infinite; }
+}
 
 .person-meta { min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
 
@@ -999,15 +1016,24 @@ tbody tr:hover { background: var(--surface-sunken); }
   white-space: nowrap;
 }
 .status-chip .icon { width: 1em; height: 1em; }
-/* "Doing" has no icon: a live dot that breathes instead. */
-.status-chip.status-in_progress::before {
+/* "Doing" has no icon: a live dot that breathes instead. The ring it
+   breathes out is ::after, absolutely placed with no offsets, so it sits at
+   its static spot: the start of the chip, centred, right over the dot. It
+   and the dot animate only scale and opacity, and both keep still with
+   reduced motion. */
+.status-chip.status-in_progress::before,
+.status-chip.status-in_progress::after {
   content: "";
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
   background: currentColor;
-  animation: live-dot 1.8s ease-in-out infinite;
+}
+.status-chip.status-in_progress::after { position: absolute; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .status-chip.status-in_progress::before { animation: live-dot 1.8s ease-in-out infinite; }
+  .status-chip.status-in_progress::after { animation: live-ring 1.8s ease-in-out infinite; }
 }
 .person-card:hover .status-completed .icon-sun { animation: spin 6s linear infinite; }
 
@@ -1078,7 +1104,8 @@ tbody tr:hover { background: var(--surface-sunken); }
   color: var(--accent);
   background: var(--accent-soft);
 }
-.banner-icon .icon { animation: bell-ring 3.2s ease-in-out 0.6s infinite; transform-origin: 50% 10%; }
+/* Rings twice, then rests: a loop that never stops can't be paused. */
+.banner-icon .icon { animation: bell-ring 3.2s ease-in-out 0.6s 2; transform-origin: 50% 10%; }
 
 .invite-actions {
   display: flex;
@@ -1326,7 +1353,7 @@ a.nav-brand { color: var(--text); text-decoration: none; }
 }
 .checklist-header { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 .checklist-header h2 { margin: 0; font-size: 1.0625rem; display: flex; align-items: center; gap: 0.5rem; }
-.checklist-header h2 .icon { color: var(--accent); animation: twinkle 2.8s ease-in-out infinite; }
+.checklist-header h2 .icon { color: var(--accent); animation: twinkle 2.8s ease-in-out 3; }
 .checklist-progress {
   height: 6px;
   margin-bottom: 0.875rem;
@@ -1341,7 +1368,7 @@ a.nav-brand { color: var(--text); text-decoration: none; }
   width: var(--progress, 0%);
   border-radius: inherit;
   background: linear-gradient(90deg, var(--accent), var(--status-completed));
-  animation: grow-x 900ms var(--ease-out) both;
+  animation: grow-x 900ms var(--ease-out) backwards;
   transform-origin: left;
 }
 .checklist-header .task-meta { margin: 0; }
@@ -1365,7 +1392,7 @@ a.nav-brand { color: var(--text); text-decoration: none; }
   font-size: 0.8125rem;
   font-weight: 700;
 }
-.checklist-mark .icon { width: 0.875rem; height: 0.875rem; stroke-width: 3; animation: pop 400ms var(--ease-spring) both; }
+.checklist-mark .icon { width: 0.875rem; height: 0.875rem; stroke-width: 3; animation: pop 400ms var(--ease-spring) backwards; }
 .checklist-step.is-done .checklist-mark {
   border-color: var(--status-completed);
   background: var(--status-completed-bg);
@@ -1488,7 +1515,7 @@ a.nav-brand { color: var(--text); text-decoration: none; }
 }
 .meal-pips span.is-fed { background: currentColor; opacity: 1; animation: pop 320ms var(--ease-spring) backwards; }
 
-.birthday-cake { color: var(--status-in_progress); margin-left: 0.375rem; animation: twinkle 2.8s ease-in-out infinite; }
+.birthday-cake { color: var(--status-in_progress); margin-left: 0.375rem; animation: twinkle 2.8s ease-in-out 3; }
 .person-identity .birthday-cake { margin-left: auto; }
 
 /* Person names on cards link to profiles. */
@@ -1736,6 +1763,7 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
 .move-place-name .place-photo .icon { width: 1rem; height: 1rem; }
 .move-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.75rem), 1fr)); gap: 0.375rem; }
 .move-zone {
+  position: relative;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -1749,7 +1777,23 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
   cursor: pointer;
   transition: border-color var(--fast) ease, background var(--fast) ease;
 }
-.move-zone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The zone's one button (move-zone-target) covers it, under its chips, so
+   a tap anywhere in the zone that isn't a chip moves the picked pets. Its
+   label and "Empty" show through it. */
+.move-zone-target {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.move-zone-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.move-zone .move-pet { position: relative; z-index: 1; }
 .move-zone.is-over, .move-zone:hover { border-color: var(--accent); border-style: solid; background: var(--accent-soft); }
 /* Something's picked: every place you can tap lights up. */
 .move-board:has(.move-pet.is-selected) [data-move-board-target~="zone"] { border-color: var(--accent); background: var(--accent-soft); }
@@ -1872,13 +1916,23 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
   background: color-mix(in srgb, var(--accent-fg) 18%, transparent);
   border-color: transparent;
 }
-.move-step.is-nudged { animation: nudge 360ms var(--ease-out); }
+.move-step.is-nudged { animation: nudge 360ms var(--ease-out); } /* reduced motion: a flash */
 @keyframes nudge {
   25% { transform: translateX(-6px); }
   50% { transform: translateX(5px); }
   75% { transform: translateX(-3px); }
 }
 .move-board > .form-actions { margin-top: 0.25rem; }
+/* A moved chip glides to its zone (move_board#glide): a view transition
+   with only the chips named. html.is-moving-pets takes the root out of it,
+   so the rest of the page stays live and doesn't cross-fade, and the
+   overlay lets taps through to the board under it. */
+html.is-moving-pets { view-transition-name: none; }
+html.is-moving-pets::view-transition { pointer-events: none; }
+html.is-moving-pets::view-transition-group(*) {
+  animation-duration: var(--medium);
+  animation-timing-function: var(--ease-out);
+}
 .move-manage { margin-top: 1.25rem; }
 .move-manage > summary { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
 .move-manage-list { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.5rem 0; }
@@ -2479,14 +2533,14 @@ form[aria-busy="true"] .btn {
   0%   { transform: scale(0.4); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
-@keyframes live-dot {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
-  50%      { box-shadow: 0 0 0 4px transparent; transform: scale(1.15); }
+@keyframes live-dot { 50% { scale: 1.15; } }
+@keyframes live-ring {
+  0%, 100% { scale: 1; opacity: 0.55; }
+  50%      { scale: 2; opacity: 0; }
 }
 @keyframes ring-pulse {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--user-color) 55%, transparent); }
-  70%  { box-shadow: 0 0 0 10px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0%        { scale: 1; opacity: 0.55; }
+  70%, 100% { scale: 1.5; opacity: 0; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes hop {
@@ -2557,14 +2611,45 @@ form[aria-busy="true"] .btn {
   .work-day-place { grid-column: 1 / -1; }
 }
 
-/* ---------- Reduced motion ---------- */
+/* ---------- Reduced motion ----------
+   Rule by rule, not a blanket zero duration (which made things snap and
+   could leave them looking stuck): what moves across the screen fades,
+   loops and wiggles keep still, hover lifts stay put. Colour and opacity
+   transitions are left alone, the wall's drift fades included. The live
+   pulses (live-dot, ring-pulse) only run under no-preference, and the
+   Where board's glide checks matchMedia, as celebrate_controller does. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-  .btn:hover, .person-card:hover, .pet-card:hover, .place-card:hover, .pick-tile:hover { transform: none; }
+  /* Later @keyframes of the same name win, so entrances become fades. */
+  @keyframes rise-in { from { opacity: 0; } }
+  @keyframes slide-down { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; } }
+  @keyframes menu-in { from { opacity: 0; } }
+  /* Decorative motion has nothing to do. */
+  @keyframes wiggle { }
+  @keyframes bell-ring { }
+  @keyframes hop { }
+  @keyframes spin { }
+  @keyframes twinkle { }
+  @keyframes grow-x { }
+  /* "Tap a pet first": the step bar lights up instead of shaking. */
+  @keyframes nudge { 0%, 60% { background: var(--accent-soft); border-color: var(--accent); color: var(--text); } }
+  .move-step.is-nudged { animation-duration: 900ms; }
+  .person-card:hover .status-completed .icon-sun { animation: none; }
+  .confetti { display: none; }
+
+  .btn:hover, .person-card:hover, .pet-card:hover, .place-card:hover, .pick-tile:hover,
+  .where-chip:hover, .swatch:hover, .sched-check:hover,
+  :is(.btn, .nav-brand, .nav-links a, .pick-add, .user-menu-panel a, .user-menu-panel button):hover .icon,
+  :is(.person-card, .pet-identity):hover .person-avatar,
+  .user-menu-button:hover .nav-avatar { transform: none; }
+  input[type="file"]::file-selector-button:hover { transform: none; }
+  .pick-check { transform: none; } /* the tick fades in, no spring */
+}
+/* The phone's tab bar fades out instead of sliding away. Still focusable
+   while faded, and :focus-within brings it back. */
+@media (max-width: 719px) and (prefers-reduced-motion: reduce) {
+  .tab-bar { transition: opacity 260ms ease; }
+  .tab-bar-hidden .tab-bar:not(:focus-within) { transform: none; opacity: 0; pointer-events: none; }
 }
 
 /* A card that's one big tap target: its main link (card-link) stretches
