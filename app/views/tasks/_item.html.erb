@@ -46,7 +46,8 @@
                   data: { controller: "celebrate", action: "click->celebrate#burst" } do %><%= icon(:check) %><% end %>
   <% elsif task.open? %>
     <%# Someone else's to tick off. %>
-    <span class="sched-check is-locked" title="Only <%= task.active_assignments.map { |a| a.user.display_name }.to_sentence(two_words_connector: ' or ', last_word_connector: ' or ') %> can tick this off"></span>
+    <% locked = "Only #{task.active_assignments.map { |a| a.user.display_name }.to_sentence(two_words_connector: ' or ', last_word_connector: ' or ')} can tick this off" %>
+    <span class="sched-check is-locked" role="img" aria-label="<%= locked %>" title="<%= locked %>"></span>
   <% else %>
     <span class="sched-check is-checked" aria-hidden="true"><%= icon(task.completed? ? :check : :skip) %></span>
   <% end %>

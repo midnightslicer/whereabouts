@@ -118,6 +118,19 @@ class SecurityTest < ActionDispatch::IntegrationTest
     policy = response.headers["Content-Security-Policy"]
     assert_match(/script-src 'self'/, policy)
     assert_match(/object-src 'none'/, policy)
+    assert_match(/base-uri 'none'/, policy)
+  end
+
+  test "pages turn off unused powerful features and isolate their window" do
+    get new_user_session_path
+    policy = response.headers["Permissions-Policy"]
+    %w[camera microphone geolocation payment usb serial bluetooth].each do |feature|
+      assert_includes policy, "#{feature}=()"
+    end
+    assert_no_match(/publickey-credentials|clipboard|fullscreen/, policy, "passkeys, copy and fullscreen keep working")
+    assert_nil response.headers["Feature-Policy"]
+    assert_equal "same-origin", response.headers["Cross-Origin-Opener-Policy"]
+    assert_equal "nosniff", response.headers["X-Content-Type-Options"], "Rails's own headers are kept"
   end
 
   test "there is no public sign-up route" do

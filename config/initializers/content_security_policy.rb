@@ -21,7 +21,7 @@ Rails.application.configure do
       "#{req.ssl? ? 'wss' : 'ws'}://#{req.host_with_port}"
     }
     policy.object_src  :none
-    policy.base_uri    :self
+    policy.base_uri    :none
     policy.form_action :self
     policy.frame_ancestors :self
   end

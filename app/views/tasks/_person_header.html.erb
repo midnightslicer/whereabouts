@@ -100,7 +100,7 @@
         <% current = set&.availability == value %>
         <%= button_to status_me_path, params: { availability: current ? "clear" : value }, method: :post,
                       title: (current ? "Tap again to go back to your schedule" : nil),
-                      class: "where-chip #{css}#{' is-current' if current}#{' is-auto' if auto == value}", "aria-pressed": current do %><%= icon(icon_name) %><span><%= label %></span><% end %>
+                      class: "where-chip #{css}#{' is-current' if current}#{' is-auto' if auto == value}", "aria-pressed": current do %><%= icon(icon_name) %><span><%= label %></span><% if current %><span class="visually-hidden">. Tap again to go back to your schedule</span><% end %><% end %>
       <% end %>
     </div>
     <small class="status-until">

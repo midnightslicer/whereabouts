@@ -43,6 +43,18 @@ module WhereaboutsApp
     config.active_storage.analyzers = []
     config.active_storage.previewers = []
 
+    # Two headers on every response, alongside Rails's own (merged, not
+    # replaced). Permissions-Policy turns off powerful features the app never
+    # uses, so injected script couldn't ask for them either; passkeys,
+    # clipboard and fullscreen stay at their defaults. (Not
+    # config.permissions_policy: that still sends the obsolete
+    # Feature-Policy header.) Cross-Origin-Opener-Policy keeps any page this
+    # one opens, or that opens it, from holding a handle to this window.
+    config.action_dispatch.default_headers.merge!(
+      "Permissions-Policy" => "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()",
+      "Cross-Origin-Opener-Policy" => "same-origin"
+    )
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

@@ -22,7 +22,8 @@ class StatusTest < ActionDispatch::IntegrationTest
     post status_me_path, params: { availability: "busy" }, headers: { "Referer" => tasks_url }
     assert_redirected_to tasks_url
     get tasks_path
-    assert_select ".status-bar .where-chip.is-current", text: "Do not disturb"
+    assert_select ".status-bar .where-chip.is-current > span:not(.visually-hidden)", text: "Do not disturb"
+    assert_select ".status-bar .where-chip.is-current .visually-hidden", text: /Tap again to go back to your schedule/
     assert_select ".status-until", text: /Until/
 
     get root_path
@@ -75,7 +76,7 @@ class StatusTest < ActionDispatch::IntegrationTest
       assert_select "#{card(@member)} .avail-busy", count: 0
       assert_select "#{card(@member)} .person-now", text: /Work/
       get tasks_path
-      assert_select ".status-bar .where-chip.is-current", text: "Free to call"
+      assert_select ".status-bar .where-chip.is-current > span:not(.visually-hidden)", text: "Free to call"
       assert_select ".status-bar .where-chip.is-auto", count: 0 # what you set is the one
       assert_select ".status-bar form:has(.is-current) input[name=availability][value=clear]"
 

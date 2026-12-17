@@ -40,7 +40,7 @@
 
   <dialog class="crop-dialog" aria-labelledby="<%= uid %>_crop_title"
           data-photo-upload-target="dialog" data-action="close->photo-upload#closed">
-    <h2 id="<%= uid %>_crop_title">Crop the photo</h2>
+    <h1 id="<%= uid %>_crop_title">Crop the photo</h1>
     <p class="crop-hint">Drag to move it, zoom to fit. <%= shape == :square ? "The square" : "The circle" %> is what everyone sees.</p>
     <canvas class="crop-stage" tabindex="0" role="img" aria-label="Photo crop area. Arrow keys move it, plus and minus zoom."
             data-photo-upload-target="canvas"
