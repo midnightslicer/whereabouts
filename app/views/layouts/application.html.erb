@@ -4,6 +4,7 @@
     <%# safe_join: content_for is already escaped; a plain join would escape it twice ("Mom&#39;s day"). %>
     <title><%= safe_join([content_for(:title), app_name].compact, " · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="text-scale" content="scale">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="<%= PwaController.short_name(app_name) %>">
     <meta name="application-name" content="<%= app_name %>">

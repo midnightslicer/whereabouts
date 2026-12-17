@@ -126,13 +126,17 @@ export default class extends Controller {
   }
 
   // Lays the board out (unscaled) for a scale and says whether it fits.
+  // The root's client size, not window.inner*: that's the space actually
+  // left for the board (no scrollbar gutter on a desktop browser) and on an
+  // iPad, where the wall never scrolls, the same numbers.
   layout(tiles, scale, bands) {
     const board = this.element
-    board.style.width = `${window.innerWidth / scale}px`
+    const { clientWidth, clientHeight } = document.documentElement
+    board.style.width = `${clientWidth / scale}px`
     board.style.setProperty("--tiles", tiles)
     const tile = bands[0].firstElementChild
     if (tile && tile.offsetWidth < MIN_TILE) return false
-    return board.scrollHeight <= window.innerHeight / scale
+    return board.scrollHeight <= clientHeight / scale
   }
 
   // ---- Animating changes ----

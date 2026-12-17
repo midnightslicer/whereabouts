@@ -95,6 +95,15 @@ class PwaTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=apple-touch-icon][href='/apple-touch-icon.png']"
   end
 
+  test "app pages follow the reader's text size; the wall, fitted to its screen, doesn't" do
+    get new_user_session_path
+    assert_select "meta[name=text-scale][content=scale]"
+
+    sign_in users(:admin)
+    get wall_path(households(:smiths).slug)
+    assert_select "meta[name=text-scale]", 0
+  end
+
   test "the wall links its own manifest, with its own icon and title" do
     smiths = households(:smiths)
     sign_in users(:admin)
