@@ -15,7 +15,7 @@
   --surface: #ffffff;
   --surface-sunken: #f9fafb;
   --text: #16202c;
-  --text-muted: #667487;
+  --text-muted: #637084;
   --border: #e3e8ef;
   --border-strong: #cfd6e0;
 
@@ -141,16 +141,41 @@
   }
 }
 
+/* ---------- More contrast ----------
+ * For people who ask their OS for more contrast: muted text, borders and
+ * placeholders get stronger (muted text 7:1, borders 3:1 on the page and
+ * cards). Tokens only, like the dark theme. :root:root, so it also beats a
+ * person's theme (#theme-tokens, printed after this stylesheet, sets the
+ * borders on plain :root).
+ */
+@media (prefers-contrast: more) {
+  :root:root {
+    --text-muted: #475467;
+    --border: #808b9b;
+    --border-strong: #6b7789;
+    --placeholder: #5f6b7c;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:root {
+    --text-muted: #c3cfdd;
+    --border: #64707f;
+    --border-strong: #7d8a9c;
+    --placeholder: #a3b0c0;
+  }
+}
+
 /* ---------- Reset-ish base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
 /* Room for the scrollbar always, so the page doesn't shift sideways when it
-   comes and goes (a picker opening, a list growing). */
-html { font-size: 16px; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+   comes and goes (a picker opening, a list growing). No root font-size: the
+   browser's own, so the reader's text-size setting (and the layout's
+   text-scale meta) carries through every rem. */
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 
 body {
   margin: 0;
-  min-height: 100vh;
   font-family: var(--font);
   background: var(--bg);
   color: var(--text);
@@ -164,6 +189,7 @@ h1, h2, h3 {
   margin: 0 0 0.5rem;
   letter-spacing: -0.015em;
   font-weight: 650;
+  text-wrap: balance;
 }
 h1 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem); }
 h2 { font-size: 1.25rem; }
@@ -440,6 +466,7 @@ blockquote {
 
 .page-intro {
   color: var(--text-muted);
+  text-wrap: pretty;
   margin: -0.25rem 0 1.5rem;
 }
 
@@ -594,7 +621,7 @@ blockquote {
   color: var(--text);
 }
 
-.form-field small { display: block; margin-top: 0.375rem; }
+.form-field small { display: block; margin-top: 0.375rem; text-wrap: pretty; }
 
 details.form-field,
 fieldset.form-field {
@@ -660,7 +687,9 @@ input::placeholder, textarea::placeholder { color: var(--placeholder); }
 input:focus, textarea:focus, select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
-  outline: none;
+  /* Transparent, not none: forced colours drop the box-shadow ring but
+     paint this outline, so a focused field still shows. */
+  outline: 2px solid transparent;
 }
 
 input[readonly] { background: var(--surface-sunken); color: var(--text-muted); }
@@ -1399,7 +1428,7 @@ a.nav-brand { color: var(--text); text-decoration: none; }
   border-radius: var(--radius-lg);
 }
 .empty-state h2 { margin: 0.5rem 0 0; }
-.empty-state p { color: var(--text-muted); max-width: 32rem; margin-bottom: 0.75rem; }
+.empty-state p { color: var(--text-muted); max-width: 32rem; margin-bottom: 0.75rem; text-wrap: pretty; }
 .empty-state .banner-icon .icon { animation: none; }
 
 /* Pet cards */
@@ -1541,7 +1570,7 @@ a.person-name:hover { color: var(--accent); text-decoration: none; }
   padding: 0.75rem 1rem;
   font-size: 0.9375rem;
 }
-.feeding-notes p { margin-bottom: 0.375rem; }
+.feeding-notes p { margin-bottom: 0.375rem; text-wrap: pretty; }
 .feeding-notes strong { display: block; margin-bottom: 0.25rem; }
 .pet-fed + .feeding-notes { margin-top: 0.875rem; }
 .feeding-notes-list { display: grid; gap: 0.5rem; }
@@ -1915,6 +1944,8 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
   margin-inline: calc(-1 * var(--card-pad));
   margin-bottom: calc(-1 * var(--card-pad));
   padding: 0.875rem var(--card-pad);
+  /* Clear of the home indicator in the installed app (viewport-fit=cover). */
+  padding-bottom: calc(0.875rem + env(safe-area-inset-bottom, 0px));
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
@@ -1988,6 +2019,10 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
   padding: 0.25rem;
 }
 .people-switch::-webkit-scrollbar { display: none; }
+/* With a mouse a hidden scrollbar hides the people past the edge: wrap them. */
+@media (hover: hover) and (pointer: fine) {
+  .people-switch { flex-wrap: wrap; overflow: visible; }
+}
 .people-switch a {
   display: inline-flex;
   align-items: center;
@@ -2087,11 +2122,22 @@ fieldset.picker-field { margin-top: 0; margin-bottom: 1.25rem; }
 }
 
 .sched-list { list-style: none; margin: 0; padding: 0; display: grid; }
+/* A size container, so a row lays out by its list's width, not the
+   screen's: a narrow column on a wide screen wraps its times too. It still
+   takes its width from its parent (it's a block in a column or panel). */
+.sched-list { container: sched / inline-size; }
 /* minmax(0, 1fr), not the default auto column: a grid item won't shrink below
    its min-content, so one unwrapping line (an away visitor's "Away since ...
    visits so far") would widen the column past a phone's screen. */
 .sched-list,
 .pet-facts { grid-template-columns: minmax(0, 1fr); }
+/* What people type, and what calendars sync (a Zoom link as the place, a
+   pasted URL in the notes), has nowhere to break: let it break anywhere,
+   which also lets the box shrink to the screen rather than widen the page. */
+:where(.sched-body, .history-body, .checklist-body, .pet-facts, .person-status, .person-next,
+       .person-now, .place-body, .feeding-notes, .family-day) { overflow-wrap: anywhere; }
+.family-day li > span:not(.sched-time),
+.person-next > span { min-width: 0; }
 ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 .sched-item {
   display: flex;
@@ -2140,7 +2186,7 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
   color: var(--status-planned);
   white-space: nowrap;
 }
-.sched-body { flex: 1; min-width: 0; display: grid; gap: 0.3125rem; }
+.sched-body { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3125rem; }
 .sched-title { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .sched-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.625rem; font-size: 0.8125rem; color: var(--text-muted); }
 .sched-meta:empty { display: none; }
@@ -2152,6 +2198,14 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 .sched-item:hover .sched-actions,
 .sched-actions:focus-within { opacity: 1; }
 .sched-actions .btn-icon { width: 34px; min-height: 34px; }
+/* Wraps (a day before the time) rather than squeezing the title. */
+@container sched (width < 26rem) {
+  .sched-time { flex: 0 0 5rem; min-width: 0; white-space: normal; }
+}
+/* No hover on a touch screen, so the row's buttons are always at full strength. */
+@media (hover: none) {
+  .sched-actions, .history-item .btn-icon { opacity: 1; }
+}
 
 .private-mark { margin-left: 0.375rem; width: 0.875rem; height: 0.875rem; color: var(--text-muted); vertical-align: -0.1em; }
 .sched-item.is-private .sched-title { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-muted); }
@@ -2301,6 +2355,16 @@ form:has(.pick-house input:checked):has(.spot-field input[value="outside"]:check
 .work-day:not(:has(input[type="checkbox"]:checked)) .work-day-place { opacity: 0.4; }
 .work-day-name { display: flex; align-items: center; gap: 0.25rem; font-weight: 600; cursor: pointer; }
 .work-day-to { font-size: 0.875rem; color: var(--text-muted); }
+/* The row needs about 37rem (its five tracks and gaps). Narrower, by the
+   form's width rather than the screen's: the day, then the two times side
+   by side, then where. */
+.work-days { container: work-days / inline-size; }
+@container work-days (width < 38rem) {
+  .work-day { grid-template-columns: 1fr 1fr; }
+  .work-day-name { grid-column: 1 / -1; }
+  .work-day-to { display: none; }
+  .work-day-place { grid-column: 1 / -1; }
+}
 .work-week-tools { margin-top: 0.75rem; }
 .days-off-section { margin-top: 2.5rem; }
 .days-off-section .section-title { margin-top: 0; }
@@ -2548,13 +2612,6 @@ form[aria-busy="true"] .btn {
   .sticky-actions .btn-wide { flex: 1; min-width: 0; }
   .pick-grid { grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); }
   .quick-add-row .btn span { display: none; }
-  /* Wraps (a day before the time) rather than squeezing the title. */
-  .sched-time { flex: 0 0 5rem; min-width: 0; white-space: normal; }
-  .sched-actions { opacity: 1; }
-  .work-day { grid-template-columns: 1fr 1fr; }
-  .work-day-name { grid-column: 1 / -1; }
-  .work-day-to { display: none; }
-  .work-day-place { grid-column: 1 / -1; }
 }
 
 /* ---------- Reduced motion ---------- */
@@ -2573,6 +2630,9 @@ form[aria-busy="true"] .btn {
 .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
 :is(.person-card, .pet-card, .place-card, .family-column) :is(a:not(.card-link), button, input, select, summary, label, form) { position: relative; z-index: 1; }
 :is(.person-card, .pet-card, .place-card, .family-column):has(.card-link) { cursor: pointer; }
+/* Its focus ring goes round the card it opens, not round the name. */
+:is(.person-card, .pet-card, .place-card, .family-column):has(.card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-link:focus-visible { outline: none; }
 
 /* "What's new" (layouts/_changelog): the crop dialog's look, taller, the
    list scrolling inside it. */
@@ -2595,5 +2655,29 @@ form[aria-busy="true"] .btn {
 .changelog-release h3 { font-size: 1rem; margin: 0 0 0.375rem; }
 .changelog-release h3 small { font-weight: 400; color: var(--text-muted); }
 .changelog-release ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.375rem; font-size: 0.9375rem; }
+.changelog-release li { text-wrap: pretty; }
 .changelog-dialog .form-actions { margin-top: 1.25rem; justify-content: flex-end; }
 .app-version { margin: 2rem 0 0; text-align: center; }
+
+/* ---------- Forced colours ----------
+ * Windows High Contrast and the like replace our colours with the system's
+ * and drop box-shadows and backgrounds. --accent becomes Highlight (system
+ * colours survive), so accent borders and rings still show. Checkboxes and
+ * radios go back to the system's own, since a drawn tick on a forced
+ * background can vanish. A selected chip or tile whose own colours are
+ * forced away gets an inner Highlight ring; the focus ring stays outside.
+ */
+@media (forced-colors: active) {
+  :root:root { --accent: Highlight; --accent-fg: HighlightText; }
+  input[type="checkbox"], input[type="radio"] { appearance: auto; -webkit-appearance: auto; }
+  :is(.who-chip, .kind-option, .follow-up-check, .private-chip, .pick-tile, .swatch):has(input:checked),
+  .where-chip.is-current:not(:focus-visible),
+  .move-pet.is-selected,
+  :is(.nav-links a, .people-switch a)[aria-current="page"]:not(:focus-visible),
+  .tab-bar-link[aria-current="page"] .tab-bar-icon {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  :is(.who-chip, .kind-option, .follow-up-check, .private-chip, .pick-tile, .swatch):has(input:focus-visible),
+  .move-pet:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}

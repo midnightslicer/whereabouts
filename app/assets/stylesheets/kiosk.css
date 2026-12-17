@@ -115,6 +115,10 @@ body.kiosk nav,
 body.kiosk .nav,
 body.kiosk .flash-stack { display: none; }
 
+/* application.css keeps room for a scrollbar on every page; the wall never
+   scrolls, and a gutter would narrow the board wall_fit_controller.js fits. */
+html:has(> body.kiosk) { scrollbar-gutter: auto; }
+
 body.kiosk .container {
   max-width: none;
   width: 100%;
@@ -122,38 +126,9 @@ body.kiosk .container {
   padding: 0;
 }
 
-body.kiosk .dashboard-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
-  padding: clamp(1rem, 2vw, 1.75rem);
-  height: 100vh;
-  align-items: stretch;
-  align-content: stretch;
-}
-
-body.kiosk .person-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: var(--wall-shadow);
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1rem;
-  min-height: 0; /* let grid stretch shrink children */
-}
+/* Every card on the wall is a tile in a place's band: .wall-place rules
+   below give it its box and type sizes. */
 body.kiosk .person-card::before { width: 8px; }
-
-body.kiosk .person-identity { gap: 1rem; margin-bottom: 0; }
-
-body.kiosk .person-avatar {
-  width: 3.5rem;
-  height: 3.5rem;
-  font-size: 1.25rem;
-}
-
-body.kiosk .person-name { font-size: clamp(1.25rem, 2vw, 1.75rem); }
 
 body.kiosk .person-status { font-size: 1.25rem; gap: 0.75rem; }
 
@@ -164,11 +139,6 @@ body.kiosk .status-chip {
 }
 body.kiosk .status-chip::before { width: 0.625rem; height: 0.625rem; }
 
-body.kiosk h1, body.kiosk h2 { font-size: 2rem; }
-
-body.kiosk .person-now { font-size: clamp(1.125rem, 1.6vw, 1.375rem); }
-body.kiosk .person-next { font-size: 1.125rem; }
-
 /* Names link to profiles in the app; the wall is read-only, so they're inert
    here. They take the text colour as is, without a fade of their own: a
    visited link's colour transition can stall on its old value, which left
@@ -176,7 +146,6 @@ body.kiosk .person-next { font-size: 1.125rem; }
 body.kiosk .person-card a,
 body.kiosk .person-card a:visited { pointer-events: none; color: inherit; }
 html.wall-drift body.kiosk .person-card a { transition: none; }
-body.kiosk .person-where { font-size: 1.125rem; }
 
 /* The board: a band per place someone is, top to bottom. The place's name
    sits in a fixed column on the left; its people and pets follow as
