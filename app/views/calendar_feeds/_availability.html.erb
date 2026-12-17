@@ -1,17 +1,28 @@
-<%# The three statuses as chips (like the work schedule's). Locals: name
-    (the radio's field name), selected, and blank_label: a first choice
-    with an empty value ("Same as the calendar"), if given. %>
-<div class="kind-options avail-options" role="radiogroup">
-  <% if local_assigns[:blank_label] %>
-    <label class="kind-option">
-      <input type="radio" name="<%= name %>" value="" <%= "checked" if selected.blank? %>>
-      <%= icon(:calendar) %><span><%= blank_label %></span>
-    </label>
-  <% end %>
-  <% ScheduleHelper::AVAILABILITY.each do |value, (label, icon_name, css)| %>
-    <label class="kind-option <%= css %>" title="<%= ScheduleHelper::AVAILABILITY_HINTS[value] %>">
-      <input type="radio" name="<%= name %>" value="<%= value %>" <%= "checked" if selected == value %>>
-      <%= icon(icon_name) %><span><%= label %></span>
-    </label>
-  <% end %>
+<%# The three statuses as chips (like the work schedule's), inside a
+    fieldset whose legend names them. The checked one's hint shows on the
+    line under the chips (CSS :has, no JS). Locals: name (the radio's field
+    name), selected, id (unique on the page: prefixes the hint ids), and
+    blank_label: a first choice with an empty value ("Same as the
+    calendar"), if given. %>
+<div class="avail-host">
+  <div class="kind-options avail-options">
+    <% if local_assigns[:blank_label] %>
+      <label class="kind-option">
+        <input type="radio" name="<%= name %>" value="" <%= "checked" if selected.blank? %>>
+        <%= icon(:calendar) %><span><%= blank_label %></span>
+      </label>
+    <% end %>
+    <% ScheduleHelper::AVAILABILITY.each do |value, (label, icon_name, css)| %>
+      <label class="kind-option <%= css %>" title="<%= ScheduleHelper::AVAILABILITY_HINTS[value] %>">
+        <input type="radio" name="<%= name %>" value="<%= value %>" <%= "checked" if selected == value %>
+               aria-describedby="<%= id %>_<%= value %>_hint">
+        <%= icon(icon_name) %><span><%= label %></span>
+      </label>
+    <% end %>
+  </div>
+  <small class="avail-hints">
+    <% ScheduleHelper::AVAILABILITY_HINTS.each do |value, hint| %>
+      <span class="avail-hint avail-hint-<%= value %>" id="<%= id %>_<%= value %>_hint"><%= hint %>.</span>
+    <% end %>
+  </small>
 </div>

@@ -15,6 +15,9 @@ module ScheduleHelper
     "busy" => "Don't call or text"
   }.freeze
 
+  # Under a private item's chip: what everyone else sees.
+  PRIVATE_HINT = "Others just see that you're busy".freeze
+
   # What says how reachable someone is now, from their member status: a
   # status they set by hand (StatusUpdate) wins over whatever they're on.
   def reachability(status)

@@ -2,8 +2,9 @@
   <%= render "shared/form_errors", object: @invitation %>
   <div class="form-field">
     <%= f.label :email, "Their email (optional)" %>
-    <%= f.email_field :email, placeholder: "sam@example.com", autofocus: true %>
-    <small>
+    <%= f.email_field :email, placeholder: "sam@example.com", autofocus: true, autocomplete: "off",
+                          aria: { describedby: f.field_id(:email, :hint) } %>
+    <small id="<%= f.field_id(:email, :hint) %>">
       <% if AppSettings.smtp_configured? %>
         We'll email the link. Leave blank to just get a link to send yourself.
       <% else %>

@@ -10,7 +10,7 @@
     </div>
     <fieldset class="form-field">
       <legend>What kind of place?</legend>
-      <div class="kind-options" role="radiogroup">
+      <div class="kind-options">
         <% Location::KINDS.each do |kind| %>
           <label class="kind-option">
             <%= f.radio_button :kind, kind %>

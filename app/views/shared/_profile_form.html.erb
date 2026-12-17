@@ -9,12 +9,13 @@
                  hint: "You can crop it before it saves. It's shrunk on your device first, so big photos are fine. Without one, #{me ? 'your' : 'their'} initials show." %>
       <div class="form-field">
         <%= f.label :display_name, "Name" %>
-        <%= f.text_field :display_name, required: true, maxlength: 60, autocomplete: "name" %>
+        <%= f.text_field :display_name, required: true, maxlength: 60, autocomplete: (me ? "name" : "off") %>
       </div>
       <div class="form-field">
         <%= f.label :birthday, "Birthday (optional)" %>
-        <%= f.date_field :birthday, max: Date.current %>
-        <small><%= me ? "Your" : "Their" %> age shows on <%= me ? "your" : "their" %> day, and the board celebrates it.</small>
+        <%= f.date_field :birthday, max: Date.current, autocomplete: (me ? "bday" : "off"),
+                                     aria: { describedby: f.field_id(:birthday, :hint) } %>
+        <small id="<%= f.field_id(:birthday, :hint) %>"><%= me ? "Your" : "Their" %> age shows on <%= me ? "your" : "their" %> day, and the board celebrates it.</small>
       </div>
       <% if current_household %>
         <% houses = current_household.locations.where(kind: "house").order(:name)

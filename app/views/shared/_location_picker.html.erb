@@ -36,9 +36,11 @@
     </label>
   </div>
   <div class="form-field new-place-field">
-    <%= label_tag new_name_field.parameterize(separator: "_"), local_assigns.fetch(:new_prompt, "Name of the new place") %>
-    <%= text_field_tag new_name_field, local_assigns[:new_name], id: new_name_field.parameterize(separator: "_"),
-                       maxlength: 40, placeholder: local_assigns.fetch(:new_placeholder, "e.g. Back yard, Pool, Grandma's"), autocomplete: "off" %>
-    <small><%= local_assigns.fetch(:new_hint, "It's added to your locations. You can give it a photo there later.") %></small>
+    <% new_name_id = new_name_field.parameterize(separator: "_") %>
+    <%= label_tag new_name_id, local_assigns.fetch(:new_prompt, "Name of the new place") %>
+    <%= text_field_tag new_name_field, local_assigns[:new_name], id: new_name_id,
+                       maxlength: 40, placeholder: local_assigns.fetch(:new_placeholder, "e.g. Back yard, Pool, Grandma's"), autocomplete: "off",
+                       aria: { describedby: "#{new_name_id}_hint" } %>
+    <small id="<%= new_name_id %>_hint"><%= local_assigns.fetch(:new_hint, "It's added to your locations. You can give it a photo there later.") %></small>
   </div>
 </fieldset>

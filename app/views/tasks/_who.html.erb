@@ -2,12 +2,13 @@
     "Follow up", shown once someone else is picked, which keeps it on your
     list and tells you how it goes. Off by default. Ticking nobody means
     it's for anyone. Locals: form, selected (user ids), members (optional,
-    if the page has them loaded). %>
+    if the page has them loaded), describedby (optional: the id of a hint). %>
 <% members = (local_assigns[:members] || current_household.members_by_name.with_attached_avatar).sort_by { |m| m == current_user ? 0 : 1 } %>
 <div class="who-row">
-  <span class="who-label">For</span>
+  <span class="who-label" id="<%= form.field_id(:assignee_ids, :label) %>">For</span>
   <%= hidden_field_tag "task[assignee_ids][]", "", id: nil %>
-  <div class="who-chips" role="group" aria-label="Who it's for">
+  <div class="who-chips" role="group" aria-labelledby="<%= form.field_id(:assignee_ids, :label) %>"
+       <%= tag.attributes("aria-describedby": local_assigns[:describedby]) %>>
     <% members.each do |member| %>
       <label class="who-chip<%= ' who-other' unless member == current_user %>"
              style="--user-color: <%= member.color %>; --user-fg: <%= contrast_color(member.color) %>">
