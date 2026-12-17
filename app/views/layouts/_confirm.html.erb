@@ -1,0 +1,14 @@
+<%# The question a data-turbo-confirm form asks before it's sent, in place of
+    the browser's own confirm box (Turbo.config.forms.confirm in
+    application.js fills in the message and the button and waits for the
+    answer). Cancel has the focus, so Enter never deletes anything; Escape or a
+    tap outside also cancels. Permanent, so a live refresh can't close it. %>
+<dialog id="confirm" class="confirm-dialog" aria-labelledby="confirm_title" aria-describedby="confirm_message"
+        closedby="any" data-turbo-permanent>
+  <h1 id="confirm_title">Are you sure?</h1>
+  <p id="confirm_message" data-confirm-message></p>
+  <form method="dialog" class="form-actions">
+    <button type="submit" value="cancel" class="btn btn-quiet" autofocus>Cancel</button>
+    <button type="submit" value="confirm" class="btn btn-danger" data-confirm-button>OK</button>
+  </form>
+</dialog>

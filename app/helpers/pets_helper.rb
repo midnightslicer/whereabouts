@@ -21,12 +21,13 @@ module PetsHelper
   end
 
   # The square picture for a location: its photo, else its kind's icon.
-  def location_picture(location)
-    tag.span(location_picture_content(location), class: "place-photo", aria: { hidden: true })
+  # Options go to photo_tag (eager:, fetchpriority:).
+  def location_picture(location, **options)
+    tag.span(location_picture_content(location, **options), class: "place-photo", aria: { hidden: true })
   end
 
-  def location_picture_content(location)
-    location.photo_saved? ? photo_tag(location.photo) : location_icon(location)
+  def location_picture_content(location, **options)
+    location.photo_saved? ? photo_tag(location.photo, size: ApplicationHelper::PHOTO_SIZES[:place], **options) : location_icon(location)
   end
 
   # "Red Brick House · Outside · Penned up", "Back yard", "Off property".
@@ -37,8 +38,8 @@ module PetsHelper
   end
 
   # What goes inside a pet's .person-avatar disc: its photo, else a paw.
-  def pet_avatar_content(pet)
-    pet.photo_saved? ? photo_tag(pet.photo) : icon(:paw)
+  def pet_avatar_content(pet, **options)
+    pet.photo_saved? ? photo_tag(pet.photo, size: ApplicationHelper::PHOTO_SIZES[:face], **options) : icon(:paw)
   end
 
   # Pets have no colour of their own; their discs use the accent.

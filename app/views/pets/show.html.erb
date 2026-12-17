@@ -14,7 +14,7 @@
 <% end %>
 
 <header class="profile-header">
-  <span class="person-avatar profile-avatar" style="<%= PetsHelper::PET_DISC_STYLE %>" aria-hidden="true"><%= pet_avatar_content(@pet) %></span>
+  <span class="person-avatar profile-avatar" style="<%= PetsHelper::PET_DISC_STYLE %>" aria-hidden="true"><%= pet_avatar_content(@pet, eager: true) %></span>
   <div class="profile-heading">
     <h1><%= @pet.name %><%= icon(:cake, label: "Birthday today", class: "birthday-cake") if birthday_today?(@pet.birthday) %></h1>
     <p class="task-meta">

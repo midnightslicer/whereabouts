@@ -16,10 +16,11 @@
   </div>
 <% else %>
   <div class="place-grid">
-    <% @locations.each do |location| %>
+    <% @locations.each_with_index do |location, index| %>
       <% here = @here[location.id] %>
       <article class="place-card" id="<%= dom_id(location) %>">
-        <%= location_picture(location) %>
+        <%# The first cards are on screen at once: no lazy wait, the first one first. %>
+        <%= location_picture(location, eager: index < 2, fetchpriority: ("high" if index.zero?)) %>
         <div class="place-body">
           <div class="place-title">
             <h2><%= link_to location.name, edit_location_path(location), class: "card-link" %></h2>

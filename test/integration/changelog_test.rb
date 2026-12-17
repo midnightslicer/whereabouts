@@ -11,7 +11,7 @@ class ChangelogTest < ActionDispatch::IntegrationTest
     @member.update_column(:last_seen_version, nil) # here before this version
     get root_path
     assert_select "dialog#changelog[data-changelog-auto-value=true]"
-    assert_select "#changelog .changelog-release h3", text: /Version #{Regexp.escape(AppVersion::CURRENT)}/
+    assert_select "#changelog .changelog-release h2", text: /Version #{Regexp.escape(AppVersion::CURRENT)}/
     assert_select "#changelog li", minimum: 1
 
     post seen_account_changelog_path

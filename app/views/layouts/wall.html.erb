@@ -1,8 +1,9 @@
 <%# Kiosk wall layout: no nav chrome, full-bleed grid, larger type. %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= @household&.name || app_name %></title>
+    <meta charset="utf-8">
+    <title><%= safe_join([content_for(:title), @household&.name || app_name].compact, " · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
@@ -34,6 +35,9 @@
       screen from burning in, tinted with each member's profile colour. %>
   <body class="kiosk" data-controller="wall-drift"
         data-wall-drift-colors-value="<%= (@members || []).map(&:color).uniq.to_json %>">
-    <%= yield %>
+    <main>
+      <h1 class="visually-hidden"><%= @household&.name || app_name %></h1>
+      <%= yield %>
+    </main>
   </body>
 </html>

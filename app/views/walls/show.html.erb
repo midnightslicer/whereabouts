@@ -1,3 +1,4 @@
+<% content_for :title, "Who's where" %>
 <%= turbo_stream_from @household, :members %>
 <%# A band per place someone is right now: the place, then same-size tiles
     for who's there (people, then pets). Anyone whose place isn't known
@@ -14,7 +15,7 @@
         <% end %>
         <h2><%= section.location&.name || "Somewhere else" %></h2>
         <small class="wall-count"><%= section.everyone.size %> here</small>
-        <span class="wall-here" aria-label="Here: <%= section.everyone.map { |who| who.is_a?(Pet) ? who.name : who.display_name }.to_sentence %>">
+        <span class="wall-here" role="img" aria-label="Here: <%= section.everyone.map { |who| who.is_a?(Pet) ? who.name : who.display_name }.to_sentence %>">
           <% section.people.each do |member| %>
             <span class="person-avatar" style="--user-color: <%= member.color %>; --user-fg: <%= contrast_color(member.color) %>" aria-hidden="true"><%= avatar_content(member) %></span>
           <% end %>

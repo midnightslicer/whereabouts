@@ -12,6 +12,7 @@
       <input type="text" value="<%= wall_url(household.slug, **AppSettings.url_options) %>" readonly
              aria-label="Wall link" data-clipboard-target="source">
       <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+      <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
       <%= link_to wall_path(household.slug), class: "btn btn-quiet", target: "_blank", rel: "noopener" do %><%= icon_label(:external, "Open") %><% end %>
     </div>
   </div>

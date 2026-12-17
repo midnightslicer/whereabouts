@@ -37,9 +37,11 @@
   </div>
 <% end %>
 
-<%# The version; tapping it shows what's new again (layouts/_changelog). %>
+<%# The version; tapping it shows what's new again (layouts/_changelog): an
+    invoker command, with changelog_controller.js opening it where those
+    aren't supported yet. %>
 <p class="app-version">
-  <button type="button" class="btn btn-quiet btn-small" data-changelog-open aria-haspopup="dialog">
+  <button type="button" class="btn btn-quiet btn-small" commandfor="changelog" command="show-modal" data-changelog-open aria-haspopup="dialog">
     <%= icon_label(:sparkles, "Version #{AppVersion::CURRENT} · What's new") %>
   </button>
 </p>

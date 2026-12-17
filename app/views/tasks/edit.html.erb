@@ -1,3 +1,4 @@
+<% content_for :title, [ "Edit", @task.title_for(current_user) ].compact_blank.join(" ") %>
 <%= render "form", task: @task %>
 
 <%# Repeating items: deleting the open copy ends the series (copies are made

@@ -35,15 +35,25 @@ module ApplicationHelper
   end
 
   # What goes inside a .person-avatar disc: their photo, else initials.
-  def avatar_content(user)
-    user.avatar_saved? ? photo_tag(user.avatar) : initials(user.display_name)
+  def avatar_content(user, **options)
+    user.avatar_saved? ? photo_tag(user.avatar, size: PHOTO_SIZES[:face], **options) : initials(user.display_name)
   end
 
-  # A stored photo (SmallPhoto) as an <img>. The signed link is made once
+  # The square the photo picker crops to (photo_upload_controller.js, through
+  # shared/_photo_picker): faces round, places square.
+  PHOTO_SIZES = { face: 256, place: 480 }.freeze
+
+  # A stored photo (SmallPhoto) as an <img>, lazy unless `eager:` (the
+  # page's main picture, near the top). `size:` sets width and height, so
+  # the box is the right shape before it loads; `fetchpriority: "high"` for
+  # the one picture most worth having first. The signed link is made once
   # per page however many times the same face or place shows.
-  def photo_tag(attachment)
-    (@photo_tags ||= {})[attachment.blob_id] ||=
-      image_tag(rails_blob_path(attachment, only_path: true), alt: "", loading: "lazy", decoding: "async")
+  def photo_tag(attachment, size: nil, eager: false, fetchpriority: nil)
+    key = [ attachment.blob_id, size, eager, fetchpriority ]
+    (@photo_tags ||= {})[key] ||= begin
+      path = ((@photo_paths ||= {})[attachment.blob_id] ||= rails_blob_path(attachment, only_path: true))
+      image_tag(path, alt: "", width: size, height: size, loading: (eager ? "eager" : "lazy"), decoding: "async", fetchpriority: fetchpriority)
+    end
   end
 
   # The app's main pages, for the top nav (desktop) and the tab bar (phone):

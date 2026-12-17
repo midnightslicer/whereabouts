@@ -9,6 +9,7 @@
       <div class="copy-field">
         <input type="text" id="invite_link" value="<%= @join_url %>" readonly data-clipboard-target="source">
         <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+        <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
       </div>
       <small>
         Works once and expires <%= @invitation.expires_at.strftime("%b %-d") %>. This is the only time the link is shown;
