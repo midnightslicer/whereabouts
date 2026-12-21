@@ -100,6 +100,18 @@ class PeopleLocationTest < ActionDispatch::IntegrationTest
     assert_select "#{card(@member)} .report-comment", text: /Mowing/
   end
 
+  test "a note left while a calendar event has you off property goes when the event does" do
+    event = @smiths.tasks.create!(title: "Church", place: "Downtown", starts_at: 5.minutes.ago, ends_at: 1.hour.from_now,
+                                  created_by: @member, assigned_to: @member)
+    LocationReport.create!(household: @smiths, subject: @member, reported_by: @member, off_property: true, task: event)
+
+    post locate_me_path, params: { note: "1", location_report: { off_property: "1", comment: "Back by noon" } }
+    assert_equal [ "Back by noon", event ], @member.location_reports.last.then { |r| [ r.comment, r.task ] }
+
+    post locate_me_path, params: { location_report: { off_property: "1" } }
+    assert_nil @member.location_reports.last.task, "tapping Off property is their own say, and stays"
+  end
+
   test "birthdays save on the account page and ages show on your day" do
     patch account_profile_path, params: { user: { display_name: @member.display_name,
                                                   color: @member.color, custom_color: "", birthday: "1990-05-04" } }

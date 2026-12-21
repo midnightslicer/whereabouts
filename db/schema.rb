@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_185115) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -142,11 +142,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_185115) do
     t.datetime "created_at", null: false
     t.string "spot"
     t.boolean "penned", default: false, null: false
+    t.integer "task_id"
     t.index ["household_id", "subject_type", "id"], name: "index_location_reports_on_household_id_and_subject_type_and_id"
     t.index ["household_id"], name: "index_location_reports_on_household_id"
     t.index ["location_id"], name: "index_location_reports_on_location_id"
     t.index ["reported_by_id"], name: "index_location_reports_on_reported_by_id"
     t.index ["subject_type", "subject_id", "id"], name: "index_location_reports_on_subject_type_and_subject_id_and_id"
+    t.index ["task_id"], name: "index_location_reports_on_task_id"
   end
 
   create_table "locations", force: :cascade do |t|
@@ -416,6 +418,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_185115) do
   add_foreign_key "invitations", "users", column: "invited_by_id"
   add_foreign_key "location_reports", "households"
   add_foreign_key "location_reports", "locations"
+  add_foreign_key "location_reports", "tasks", on_delete: :cascade
   add_foreign_key "location_reports", "users", column: "reported_by_id"
   add_foreign_key "locations", "households"
   add_foreign_key "locations", "users", column: "created_by_id"

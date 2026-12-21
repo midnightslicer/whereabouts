@@ -130,7 +130,8 @@ server; see `Backup` below).
   days stay as history; all-day and cancelled dates aren't copied; no
   notifications or event reminders, since the calendar app reminds;
   while one at a typed place, not a location, is on, `ScheduleTickJob` reports
-  its owner off property with the place as the note,
+  its owner off property with the place as the note until it's over (the
+  report's `task` is the event; it's then deleted, so they're back where they were),
   `LocationReport.report_calendar_outings!`, unless they've said where they
   are since it started, and private ones never) and
   `CalendarSeries` (every date sharing a UID, which is how a calendar

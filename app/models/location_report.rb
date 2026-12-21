@@ -11,6 +11,9 @@ class LocationReport < ApplicationRecord
   belongs_to :subject, polymorphic: true
   belongs_to :location, optional: true
   belongs_to :reported_by, class_name: "User", optional: true
+  # The calendar event that made this report (.report_calendar_outings!):
+  # it only holds while that's on.
+  belongs_to :task, optional: true
 
   validates :subject_type, inclusion: { in: SUBJECT_TYPES }
   # "Off property": a report with no location at all. People say it about
@@ -49,22 +52,25 @@ class LocationReport < ApplicationRecord
   # household's locations is on, whoever it's for is off property, with the
   # place as the note: reported once (ScheduleTickJob, every minute), as if
   # they'd tapped it themselves, and not if they've said where they are
-  # since it started. It stays after the event, like any report, until they
-  # say otherwise. Private events say nothing.
+  # since it started. When the event is over (or skipped, moved, made
+  # private or given a location) its report is taken back, so they're where
+  # they were before it, or wherever they've said since. Private events say
+  # nothing.
   def self.report_calendar_outings!(now = Time.current)
     events = Task.open.timed.where.not(calendar_series_id: nil)
                  .where(location_id: nil, private: false).where.not(place: [ nil, "" ])
                  .where(starts_at: ..now)
                  .where("tasks.ends_at > :now OR (tasks.ends_at IS NULL AND tasks.starts_at > :earliest)",
                         now: now, earliest: now - Task::DEFAULT_LENGTH)
-                 .includes(:household, assignments: :user).order(:starts_at)
+                 .includes(:household, assignments: :user).order(:starts_at).to_a
+    where.not(task_id: nil).where.not(task_id: events.map(&:id)).includes(:household).find_each(&:destroy)
     events.each do |event|
       people = event.people
       latest = latest_for(event.household, "User", people.map(&:id))
       people.each do |person|
         next if latest[person.id]&.newer_than?(event)
 
-        latest[person.id] = create(household: event.household, subject: person, reported_by: person, off_property: true,
+        latest[person.id] = create(household: event.household, subject: person, reported_by: person, off_property: true, task: event,
                                    comment: event.place.truncate(COMMENT_MAX, separator: " ", omission: "…"))
       end
     end

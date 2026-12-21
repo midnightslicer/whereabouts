@@ -190,4 +190,42 @@ class CalendarSyncTest < ActiveSupport::TestCase
     tick.(third.starts_at + 1.minute)
     assert_equal @big, reports.().order(:id).last.location, "a private event says nothing"
   end
+
+  test "when an event at a place that isn't a location is over, its owner is back where they were" do
+    @church.archive!
+    sync
+    first, second, third, fourth = series("church@test").tasks.order(:starts_at).first(4)
+    tick = ->(at) { travel_to(at) { ScheduleTickJob.perform_now(at) } }
+    latest = -> { LocationReport.latest_for(@smiths, "User", [ @member.id ])[@member.id] }
+    section = ->(at) { travel_to(at) { @smiths.member_statuses(at)[@member.id] } }
+
+    home = LocationReport.create!(household: @smiths, subject: @member, reported_by: @member, location: @big,
+                                  comment: "In the shop", created_at: first.starts_at - 1.hour)
+    tick.(first.starts_at + 1.minute)
+    assert latest.().off_property?
+    tick.(first.ends_at - 1.minute)
+    assert latest.().off_property?, "until it ends"
+    tick.(first.ends_at)
+    assert_equal home, latest.(), "the report from before it, note and all"
+    status = section.(first.ends_at)
+    assert_equal @big, status[:location].location
+    assert_nil status[:away]
+
+    tick.(second.starts_at + 1.minute)
+    yard = LocationReport.create!(household: @smiths, subject: @member, reported_by: @member,
+                                  location: @smiths.locations.create!(name: "Yard", kind: "yard"), created_at: second.starts_at + 5.minutes)
+    tick.(second.ends_at)
+    assert_equal yard, latest.(), "saying where they are during it still holds after"
+
+    tick.(third.starts_at + 1.minute)
+    assert latest.().off_property?
+    third.update!(status: :undone)
+    tick.(third.starts_at + 2.minutes)
+    assert_equal yard, latest.(), "skipped partway"
+
+    tick.(fourth.starts_at + 1.minute)
+    assert latest.().off_property?
+    fourth.destroy!
+    assert_equal yard, latest.(), "dropped from the calendar partway"
+  end
 end

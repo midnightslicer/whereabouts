@@ -44,6 +44,11 @@ class PeopleController < ApplicationController
     location = off_property ? nil : Location.chosen(current_household, attrs[:location_id], new_name: attrs[:new_location_name], created_by: current_user)
     report = LocationReport.new(household: current_household, subject: current_user, reported_by: current_user,
                                 location: location, comment: attrs[:comment], off_property: off_property)
+    # A note doesn't move you: left while a calendar event has you off
+    # property, it goes when the event does.
+    if params[:note] && off_property
+      report.task = LocationReport.latest_for(current_household, "User", [ current_user.id ])[current_user.id]&.task
+    end
     message =
       if report.save && params[:note] then { notice: report.comment ? "Note saved." : "Note cleared." }
       elsif report.persisted? then { notice: report.off_property? ? "You're off property." : "You're at #{report.location.name}." }

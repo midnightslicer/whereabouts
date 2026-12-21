@@ -2,7 +2,7 @@
 # and refreshes the boards of households where an event just started or
 # ended, so cards flip to "In a meeting" and back without anyone touching
 # anything. A synced calendar event at a place that isn't a location puts
-# its person off property, the place as the note
+# its person off property, the place as the note, until it's over
 # (LocationReport.report_calendar_outings!).
 class ScheduleTickJob < ApplicationJob
   queue_as :default
