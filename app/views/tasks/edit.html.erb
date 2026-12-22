@@ -4,7 +4,7 @@
 <%# Repeating items: deleting the open copy ends the series (copies are made
     one at a time, on finish or skip); done ones stay in the history. %>
 <% ends_series = @task.open? && !@task.recurs_no_recurrence? %>
-<section class="account-section danger-zone">
+<section class="account-section delete-zone">
   <%= button_to task_path(@task), method: :delete, class: "btn btn-danger",
                 form: { data: { turbo_confirm: ends_series ? "Delete #{@task.title}? It stops repeating; times already done stay in the history." : "Delete #{@task.title} for good?" } } do %><%= icon_label(:trash, ends_series ? "Delete, and stop repeating" : "Delete") %><% end %>
 </section>

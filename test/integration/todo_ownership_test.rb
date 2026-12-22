@@ -50,8 +50,8 @@ class TodoOwnershipTest < ActionDispatch::IntegrationTest
     task = Task.create!(household: @smiths, title: "Feed the fish", assigned_to: @member, created_by: @member, recurrence_interval: "daily")
     sign_in @member
     get edit_task_path(task)
-    assert_select ".danger-zone form[action='#{task_path(task)}'] input[name=_method][value=delete]"
-    assert_select ".danger-zone button", text: /Delete, and stop repeating/
+    assert_select ".delete-zone form[action='#{task_path(task)}'] input[name=_method][value=delete]"
+    assert_select ".delete-zone button", text: /Delete, and stop repeating/
 
     post cancel_task_path(task)
     follow_redirect!

@@ -153,9 +153,9 @@ class BackupTest < ActionDispatch::IntegrationTest
 
     sign_in @admin
     get admin_backup_path
-    assert_select ".restore-over .flash-alert", text: /overwrites the whole database/
-    assert_select ".restore-over form[data-turbo-confirm]"
-    assert_select ".restore-over input[name=confirm][required]"
+    assert_select ".restore-all .flash-alert", text: /overwrites the whole database/
+    assert_select ".restore-all form[data-turbo-confirm]"
+    assert_select ".restore-all input[name=confirm][required]"
 
     post admin_backup_restore_path, params: { backup: upload.(), confirm: "restor" }
     assert_redirected_to admin_backup_path

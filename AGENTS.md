@@ -233,9 +233,12 @@ server; see `Backup` below).
   is read at send time (`:app_smtp` delivery method), so settings changes
   apply without a restart; email links use `AppSettings.url_options`. The
   settings page never renders the saved SMTP password.
-- `app/assets/stylesheets/application.css`: all app styling, plus
+- `hearth.css` (the `hearth_ui` gem, loaded first in both layouts) has the
+  shared tokens, dark theme and classes; a change every Hearth app should
+  have goes there. `app/assets/stylesheets/application.css`: only
+  Whereabouts' own styles, plus
   `kiosk.css`, whose every rule is scoped to `body.kiosk` (the wall view).
-  Both are served by Propshaft; `stylesheet_link_tag :app` in the layouts
+  All are served by Propshaft; `stylesheet_link_tag :app` in the layouts
   picks up every file in the directory. On a phone every text input,
   select and textarea is at least 1rem, or iOS zooms in on focus. The class vocabulary is the contract
   with the views — reuse it, don't invent new classes:
@@ -366,7 +369,7 @@ server; see `Backup` below).
   `ColorTheme` is immutable); `ThemeHelper#theme_tokens_tag`
   prints them as a `<style id="theme-tokens">` token block after the
   stylesheet, and `theme_surface` feeds the `theme-color` metas. Signed-out
-  pages keep application.css's defaults. It's still tokens only: never
+  pages keep hearth.css's defaults. It's still tokens only: never
   style a component by the user's colour outside `--user-color` and these.
 - **The wall never stands still** (burn-in): `wall_drift_controller.js` on
   the wall's `<body>` writes `--drift-*` tokens and `data-wall-tone` to
@@ -647,7 +650,7 @@ server; see `Backup` below).
   block's place, unless their latest location report is newer than its
   start (`LocationReport#newer_than?`), so "I'm at" mid-shift moves them.
 - Status colors: blue planned, amber in_progress, gray undone, green
-  completed, set via `--status-*` custom properties in application.css.
+  completed, set via `--status-*` custom properties in hearth.css.
   Availability reuses them: green free, amber text only, red (danger)
   do not disturb.
 - The Schedule lives at `/tasks` (`?person=<id>` or `?person=family`).

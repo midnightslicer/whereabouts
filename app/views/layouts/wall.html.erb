@@ -1,6 +1,7 @@
 <%# Kiosk wall layout: no nav chrome, full-bleed grid, larger type. %>
 <!DOCTYPE html>
-<html lang="en">
+<%# data-reduced-motion: we fade things ourselves (application.css) instead of Hearth's freeze. %>
+<html lang="en" data-reduced-motion="own">
   <head>
     <meta charset="utf-8">
     <title><%= safe_join([content_for(:title), @household&.name || app_name].compact, " · ") %></title>
@@ -27,6 +28,8 @@
     <%= yield :head %>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon-wall.png">
+    <%# Hearth's stylesheet (hearth_ui gem), then every file in app/assets/stylesheets. %>
+    <%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
