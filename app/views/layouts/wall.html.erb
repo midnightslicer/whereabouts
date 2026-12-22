@@ -1,7 +1,6 @@
 <%# Kiosk wall layout: no nav chrome, full-bleed grid, larger type. %>
 <!DOCTYPE html>
-<%# data-reduced-motion: we fade things ourselves (application.css) instead of Hearth's freeze. %>
-<html lang="en" data-reduced-motion="own">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <title><%= safe_join([content_for(:title), @household&.name || app_name].compact, " · ") %></title>

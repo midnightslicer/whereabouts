@@ -103,6 +103,7 @@ html.wall-drift body.kiosk * {
    `translate` composes with wall_fit_controller.js's transform: scale. */
 body.kiosk .wall-board { translate: var(--drift-x, 0) var(--drift-y, 0); }
 html.wall-drift body.kiosk .wall-board {
+  /* reduced-motion: ok. A few pixels over minutes, too slow to see, and it saves the screen. */
   transition:
     translate var(--wall-drift),
     background-color var(--wall-drift),

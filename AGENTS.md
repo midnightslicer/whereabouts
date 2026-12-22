@@ -593,9 +593,10 @@ server; see `Backup` below).
     `forced-colors` are token blocks on `:root:root` (to beat
     `#theme-tokens`); forced colors map `--accent` to `Highlight` and ring
     selected chips. Sticky bottom bars add `env(safe-area-inset-bottom)`.
-  - Motion: reduced motion is handled rule by rule (the Reduced motion
-    block redefines entrance keyframes as fades and decorative ones as
-    empty); never bring back a global duration override. Infinite "live"
+  - Motion: with reduced motion things fade instead of moving. Hearth does
+    its own; ours is the block at the end of application.css, rule by rule
+    (`ReducedMotionTest` finds what's missing); never a global duration
+    override. Infinite "live"
     pulses animate only `scale`/`opacity` on a pseudo-element
     (`.person-card.is-busy .person-avatar::after` `ring-pulse`,
     `.status-chip.status-in_progress::after` `live-ring`) and run only

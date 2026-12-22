@@ -14,8 +14,7 @@
  * No root font-size: the browser's own, so the reader's text-size setting
  * (and the layout's text-scale meta) carries through every rem. The rest is
  * kept so nothing changed in the move to hearth_ui; delete a rule to take
- * Hearth's version. Reduced motion is ours too (see the end of this file):
- * the layouts set data-reduced-motion="own".
+ * Hearth's version.
  */
 html { font-size: 100%; }
 body { min-height: 0; }
@@ -1450,44 +1449,21 @@ form:has(.pick-house input:checked):has(.spot-field input[value="outside"]:check
 }
 
 /* ---------- Reduced motion ----------
-   Rule by rule, not a blanket zero duration (which made things snap and
-   could leave them looking stuck): what moves across the screen fades,
-   loops and wiggles keep still, hover lifts stay put. Colour and opacity
-   transitions are left alone, the wall's drift fades included. The live
-   pulses (live-dot, ring-pulse) only run under no-preference, and the
-   Where board's glide checks matchMedia, as celebrate_controller does. */
+ * Things fade instead of moving. Hearth does its own; this is the same for
+ * Whereabouts' own motion, and test/reduced_motion_test.rb finds what's missing.
+ */
 @media (prefers-reduced-motion: reduce) {
-  /* Later @keyframes of the same name win, so entrances become fades. */
-  @keyframes rise-in { from { opacity: 0; } }
-  @keyframes slide-down { from { opacity: 0; } }
-  @keyframes pop { from { opacity: 0; } }
-  @keyframes menu-in { from { opacity: 0; } }
-  /* Decorative motion has nothing to do. */
-  @keyframes wiggle { }
-  @keyframes bell-ring { }
-  @keyframes hop { }
-  @keyframes spin { }
-  @keyframes twinkle { }
-  @keyframes grow-x { }
   /* "Tap a pet first": the step bar lights up instead of shaking. */
   @keyframes nudge { 0%, 60% { background: var(--accent-soft); border-color: var(--accent); color: var(--text); } }
   .move-step.is-nudged { animation-duration: 900ms; }
   .person-card:hover .status-completed .icon-sun { animation: none; }
   .confetti { display: none; }
 
-  .btn:hover, .person-card:hover, .pet-card:hover, .place-card:hover, .pick-tile:hover,
-  .where-chip:hover, .swatch:hover, .sched-check:hover,
-  :is(.btn, .nav-brand, .nav-links a, .pick-add, .user-menu-panel a, .user-menu-panel button):hover .icon,
-  :is(.person-card, .pet-identity):hover .person-avatar,
-  .user-menu-button:hover .nav-avatar { transform: none; }
-  input[type="file"]::file-selector-button:hover { transform: none; }
+  .person-card:hover,
+  :is(.pet-card, .place-card, .pick-tile, .where-chip, .sched-check):is(:hover, :active),
+  :is(.btn, .nav-brand, .nav-links a, .pick-add):hover .icon,
+  :is(.person-card, .pet-identity):hover .person-avatar { transform: none; }
   .pick-check { transform: none; } /* the tick fades in, no spring */
-}
-/* The phone's tab bar fades out instead of sliding away. Still focusable
-   while faded, and :focus-within brings it back. */
-@media (max-width: 719px) and (prefers-reduced-motion: reduce) {
-  .tab-bar { transition: opacity 260ms ease; }
-  .tab-bar-hidden .tab-bar:not(:focus-within) { transform: none; opacity: 0; pointer-events: none; }
 }
 
 /* A card that's one big tap target: its main link (card-link) stretches
