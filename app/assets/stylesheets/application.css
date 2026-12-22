@@ -1462,6 +1462,13 @@ form:has(.pick-house input:checked):has(.spot-field input[value="outside"]:check
   @keyframes slide-down { from { opacity: 0; } }
   @keyframes pop { from { opacity: 0; } }
   @keyframes menu-in { from { opacity: 0; } }
+  /* Decorative motion has nothing to do. */
+  @keyframes wiggle { }
+  @keyframes bell-ring { }
+  @keyframes hop { }
+  @keyframes spin { }
+  @keyframes twinkle { }
+  @keyframes grow-x { }
   /* "Tap a pet first": the step bar lights up instead of shaking. */
   @keyframes nudge { 0%, 60% { background: var(--accent-soft); border-color: var(--accent); color: var(--text); } }
   .move-step.is-nudged { animation-duration: 900ms; }
