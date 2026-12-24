@@ -30,6 +30,9 @@ module Notifier
   # worthless once its event has started).
   def notify(user, category:, title:, path:, household:, tag:, body: nil, urgent: false, now: Time.current, ttl: TTL)
     return if user.nil?
+    # Someone removed from a household hears no more from it, though pets
+    # they followed and items they were on still name them.
+    return if household && !user.member_of?(household)
 
     preference = user.notification_preference(category) # raises on an unknown category
     note = Note.new(category: preference.category, title: title.to_s.squish.truncate(TITLE_MAX), body: body.to_s.squish.truncate(BODY_MAX).presence,

@@ -51,7 +51,7 @@ module ApplicationHelper
   def photo_tag(attachment, size: nil, eager: false, fetchpriority: nil)
     key = [ attachment.blob_id, size, eager, fetchpriority ]
     (@photo_tags ||= {})[key] ||= begin
-      path = ((@photo_paths ||= {})[attachment.blob_id] ||= rails_blob_path(attachment, only_path: true))
+      path = ((@photo_paths ||= {})[attachment.blob_id] ||= photo_path(attachment.blob.signed_id))
       image_tag(path, alt: "", width: size, height: size, loading: (eager ? "eager" : "lazy"), decoding: "async", fetchpriority: fetchpriority)
     end
   end

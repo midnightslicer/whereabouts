@@ -25,12 +25,14 @@
     <%= csp_meta_tag %>
     <%= action_cable_meta_tag %>
     <%= yield :head %>
-    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon-wall-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon-wall.png">
-    <%# Hearth's stylesheet (hearth_ui gem), then every file in app/assets/stylesheets. %>
+    <%# Hearth's stylesheet (hearth_ui gem), ours, then the wall's own. %>
     <%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= stylesheet_link_tag "application", "kiosk", "data-turbo-track": "reload" %>
+    <%= app_script_tags %>
+    <%= script_preload_tag("wall") %>
+    <%= script_preload_tag("src") %>
   </head>
 
   <%# wall-drift: the slow colour, tone and position drift that keeps the

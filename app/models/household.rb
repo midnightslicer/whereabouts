@@ -32,10 +32,16 @@ class Household < ApplicationRecord
     users.order(:display_name)
   end
 
+  # What a person's card and status read.
+  CARD_ASSOCIATIONS = [ :work_shifts, :days_off, { avatar_attachment: :blob } ].freeze
+
   # Members as the boards show them, loaded once per page with everything
-  # their cards and statuses read (work hours, days off, photo).
+  # their cards and statuses read (work hours, days off, photo). You are
+  # among them as Current.user itself, so what's loaded here also serves the
+  # nav's photo and your own day.
   def board_members
-    members_by_name.includes(:work_shifts, :days_off).with_attached_avatar.to_a
+    members = members_by_name.map { |member| member == Current.user ? Current.user : member }
+    User.preload_from([], members, CARD_ASSOCIATIONS)
   end
 
   # The household's places in display order, with photos: loaded once per
@@ -78,11 +84,11 @@ class Household < ApplicationRecord
     # One row per (item, person who accepted it): shared items count for
     # everyone on them.
     by_user = tasks.open.joins(:assignments).merge(TaskAssignment.accepted).where(task_assignments: { user_id: ids })
-                   .preload(:location)
                    .select("tasks.*, task_assignments.user_id AS person_id")
                    .where("tasks.status = :doing OR (tasks.starts_at < :horizon AND COALESCE(tasks.ends_at, tasks.starts_at) >= :earliest)",
                           doing: Task.statuses[:in_progress], horizon: now + 7.days, earliest: now - Task::DEFAULT_LENGTH)
-                   .order(:starts_at, :id).group_by(&:person_id)
+                   .order(:starts_at, :id)
+                   .then { |rows| Task.preload_from(places, rows, :location) }.group_by(&:person_id)
     today = now.to_date
     members.each do |user|
       items = by_user.fetch(user.id, [])
@@ -103,7 +109,7 @@ class Household < ApplicationRecord
     StatusUpdate.active_for(ids, now).each do |user_id, update|
       statuses[user_id][:set] = update
     end
-    LocationReport.latest_for(self, "User", ids).each do |user_id, report|
+    LocationReport.latest_for(self, "User", ids, known: places).each do |user_id, report|
       status = statuses[user_id]
       status[:location] = report
       status.except!(:at, :away) if report.newer_than?(status[:current])
@@ -172,11 +178,11 @@ class Household < ApplicationRecord
   end
 
   def broadcast_cards_now(user_ids)
-    members = users.includes(:work_shifts, :days_off).with_attached_avatar.to_a
+    members = users.where(id: user_ids.to_a).preload(CARD_ASSOCIATIONS).to_a
+    return if members.empty?
+
     statuses = member_statuses(members: members)
     members.each do |user|
-      next unless user_ids.include?(user.id)
-
       Turbo::StreamsChannel.broadcast_replace_to(
         self, :members,
         target: ActionView::RecordIdentifier.dom_id(user, :person_card),

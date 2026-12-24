@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
   # Person cards changed by this request re-render once each, at the end.
   around_action :batch_card_broadcasts
 
-  helper_method :current_household, :app_name
+  helper_method :current_household, :current_households, :app_name
 
   private
 
@@ -29,13 +29,19 @@ class ApplicationController < ActionController::Base
     Current.user = current_user
     return unless current_user
 
-    household = current_user.households.find_by(id: session[:current_household_id]) if session[:current_household_id]
-    Current.household = household || current_user.households.order(:id).first
+    chosen = session[:current_household_id]
+    Current.household = current_households.find { |household| household.id == chosen } || current_households.first
     session[:current_household_id] = Current.household&.id
   end
 
   def current_household
     Current.household
+  end
+
+  # Every household the signed-in person is in, oldest first, loaded once:
+  # the one they're looking at and the nav's switcher both come from it.
+  def current_households
+    @current_households ||= current_user ? current_user.households.order(:id).to_a : []
   end
 
   # Notification links carry ?household=<id> (Notifier.link), so tapping one
@@ -46,7 +52,7 @@ class ApplicationController < ActionController::Base
     id = params[:household]
     return unless id.is_a?(String) && request.get? && Current.user
 
-    household = Current.user.households.find_by(id: id)
+    household = current_households.find { |candidate| candidate.id.to_s == id }
     if household
       session[:current_household_id] = household.id
       Current.household = household

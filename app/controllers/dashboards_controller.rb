@@ -10,7 +10,7 @@ class DashboardsController < ApplicationController
     @statuses = @household.member_statuses(members: @members, places: places)
     @checklist = GettingStarted.new(current_user, @household, members: @members)
     @pets = @household.pets.here.by_name.with_attached_photo.to_a
-    @pet_statuses = Pet.statuses(@household, @pets)
+    @pet_statuses = Pet.statuses(@household, @pets, known: places + @members)
     # Where everyone is, with where you are on top.
     @sections = Whereabouts.new(places, members: @members, statuses: @statuses, pets: @pets, pet_statuses: @pet_statuses)
                            .sections(first: current_user)

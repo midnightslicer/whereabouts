@@ -41,11 +41,20 @@ class LocationReport < ApplicationRecord
   after_commit :broadcast
 
   # The newest report per subject: { subject_id => LocationReport }, with
-  # `preload` loaded alongside (pet cards also say who reported it).
-  def self.latest_for(household, subject_type, subject_ids, preload: :location)
-    newest = where(household_id: household.id, subject_type: subject_type, subject_id: subject_ids)
-             .group(:subject_id).select("MAX(id)")
-    where(id: newest).preload(preload).index_by(&:subject_id)
+  # `preload` loaded alongside (pet cards also say who reported it), from
+  # `known` where it can be (ApplicationRecord.preload_from). It steps back
+  # from the end of each subject's own reports, so it takes no longer as the
+  # history grows (a MAX(id) per group reads all of it).
+  def self.latest_for(household, subject_type, subject_ids, preload: :location, known: [])
+    subjects = { "Pet" => Pet, "User" => User }.fetch(subject_type)
+    newest = sanitize_sql_array([ <<~SQL.squish, { household: household.id, type: subject_type } ])
+      (SELECT latest.id FROM location_reports latest
+       WHERE latest.household_id = :household AND latest.subject_type = :type
+         AND latest.subject_id = #{subjects.quoted_table_name}.id
+       ORDER BY latest.id DESC LIMIT 1)
+    SQL
+    reports = where(id: subjects.where(id: subject_ids).select(Arel.sql(newest))).to_a
+    preload_from(known, reports, preload).index_by(&:subject_id)
   end
 
   # While a synced calendar event at a place that isn't one of the

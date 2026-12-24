@@ -1,4 +1,6 @@
 <% content_for :title, "Your account" %>
+<% content_for :changelog_button, true # the version, below, opens What's new %>
+<% content_for :head, script_preload_tag("account") %>
 <div class="page-header">
   <h1>Your account</h1>
   <%= link_to tasks_path, class: "btn" do %><%= icon_label(:calendar, "Your day & location") %><% end if current_household %>

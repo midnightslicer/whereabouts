@@ -53,7 +53,7 @@ class PwaController < ActionController::Base
   end
 
   def service_worker
-    @version = worker_version
+    @version = self.class.worker_version
     @app_name = AppSettings.app_name
     render template: "pwa/service-worker", formats: [ :js ], layout: false, content_type: "text/javascript"
   end
@@ -136,10 +136,14 @@ class PwaController < ActionController::Base
     words.any? ? words.join(" ") : name[0, SHORT_NAME_MAX]
   end
 
-  # Changes whenever the worker or the offline page it precaches changes, so
-  # the new worker installs and replaces the old cache.
-  def worker_version
+  # Changes whenever the worker, the offline page it precaches or the scripts
+  # and stylesheets it keeps change, so the new worker installs and replaces
+  # the old cache. In production none of them change under a running server.
+  def self.worker_version
+    return @worker_version if @worker_version && !Rails.env.local?
+
     files = [ Rails.root.join("public/offline.html"), Rails.root.join("app/views/pwa/service-worker.js.erb") ]
-    Digest::SHA256.hexdigest(files.map { |file| File.read(file) }.join)[0, 12]
+    assets = %w[application.js hearth.css application.css hearth_auth.css kiosk.css].map { |name| Rails.application.assets.resolver.resolve(name) }
+    @worker_version = Digest::SHA256.hexdigest([ *files.map { |file| File.read(file) }, *assets ].join)[0, 12]
   end
 end

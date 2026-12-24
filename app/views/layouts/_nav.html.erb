@@ -8,7 +8,7 @@
       <%= link_to icon_label(icon_name, label), path, "aria-current": ("page" if current) %>
     <% end %>
   </div>
-  <% households = current_user.households.order(:name).to_a %>
+  <% households = current_households.sort_by(&:name) %>
   <% if households.size > 1 %>
     <%= form_with url: switch_household_path, method: :post, class: "household-switch", data: { controller: "autosubmit" } do |f| %>
       <%= f.label :household_id, "Household", class: "visually-hidden" %>

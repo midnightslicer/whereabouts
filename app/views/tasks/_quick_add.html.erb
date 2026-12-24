@@ -5,7 +5,7 @@
     focus; quick_add_controller.js clears it as soon as it's sent.
     Permanent, so the page's refreshes (every minute, and live updates)
     never close it or wipe what's being typed. Locals: task (new), person (whose day
-    this is), selected (assignee ids), members (optional, if already loaded). %>
+    this is), selected (assignee ids), members and places (optional, if already loaded). %>
 <% mine = person == current_user %>
 <%= form_with model: task, url: tasks_path, class: "quick-add", id: "quick-add-#{person.id}",
               data: { controller: "quick-add", turbo_permanent: true,
@@ -23,6 +23,6 @@
   <%= render "tasks/status_fields", form: f %>
   <details class="quick-add-more" data-quick-add-target="more">
     <summary><%= icon(:clock) %>Add a time or day</summary>
-    <%= render "tasks/when_fields", form: f %>
+    <%= render "tasks/when_fields", form: f, places: local_assigns[:places] %>
   </details>
 <% end %>

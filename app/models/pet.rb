@@ -48,15 +48,15 @@ class Pet < ApplicationRecord
   end
 
   # For the dashboard and pet cards, everything in a few queries instead of a
-  # few per pet: { pet_id => PetStatus }.
-  def self.statuses(household, pets)
+  # few per pet: { pet_id => PetStatus }. `known`: places and members the
+  # page has loaded already, for where each pet is and who said so.
+  def self.statuses(household, pets, known: [])
     pets = pets.to_a
     ids = pets.map(&:id)
-    reports = LocationReport.latest_for(household, "Pet", ids, preload: [ :location, :reported_by ])
+    reports = LocationReport.latest_for(household, "Pet", ids, preload: [ :location, :reported_by ], known: known)
     today = Feeding.where(pet_id: ids).today
     fed_counts = today.group(:pet_id).count
-    last_fed = Feeding.where(id: Feeding.where(pet_id: ids).group(:pet_id).select("MAX(id)"))
-                      .includes(:fed_by).index_by(&:pet_id)
+    last_fed = Feeding.latest_for(ids).index_by(&:pet_id)
 
     pets.to_h do |pet|
       [ pet.id, PetStatus.new(pet: pet, report: reports[pet.id], fed_today: fed_counts.fetch(pet.id, 0), last_feeding: last_fed[pet.id]) ]

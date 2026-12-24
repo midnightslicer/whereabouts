@@ -19,22 +19,23 @@ class TasksController < ApplicationController
       @family = PersonSchedule.for_family(current_household, @members, viewer: current_user, places: places)
       @statuses = current_household.member_statuses(members: @members, places: places)
       @groups = current_household.by_house(@members, [], places)
-      @anyone = current_household.tasks.open.for_anyone.order(:created_at)
-                                 .includes(:created_by, :location, :assignments).select { |task| task.visible_to?(current_user) }
+      anyone = current_household.tasks.open.for_anyone.order(:created_at)
+      @anyone = Task.preload_from(places + @members, anyone, [ :created_by, :location, { assignments: :user } ])
+                    .select { |task| task.visible_to?(current_user) }
     else
       @person = @members.find { |member| member.id.to_s == params[:person].to_s } ||
                 @members.find { |member| member == current_user } || current_user
-      @schedule = PersonSchedule.new(current_household, @person, viewer: current_user, places: places)
+      @schedule = PersonSchedule.new(current_household, @person, viewer: current_user, places: places, members: @members)
       @task = current_household.tasks.new
       @assignee_ids = [ @person.id ]
-      @where = LocationReport.latest_for(current_household, "User", [ @person.id ])[@person.id]
+      @where = LocationReport.latest_for(current_household, "User", [ @person.id ], known: places)[@person.id]
       # Their event's place, unless they've said where they are since it started.
       @at = @schedule.at unless @where&.newer_than?(@schedule.now)
+      @locations = places
       if @person == current_user
-        @locations = places
         # What the "I'm" chips show: the status you set, else what your
         # schedule makes you now (Household#member_statuses).
-        @status_now = current_household.member_statuses(members: [ current_user ], places: places)[current_user.id]
+        @status_now = current_household.member_statuses(members: [ @person ], places: places)[current_user.id]
       end
     end
   end

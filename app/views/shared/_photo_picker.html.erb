@@ -7,6 +7,7 @@
       autosave   save the form as soon as a photo is cropped (default false)
       style      inline custom properties for a round preview (optional)
       hint       the line under the buttons %>
+<% content_for :head, script_preload_tag("photo") %>
 <% record = form.object
    shape = local_assigns.fetch(:shape, :round)
    saved = record.public_send(:"#{attribute}_saved?")

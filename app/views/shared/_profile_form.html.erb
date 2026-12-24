@@ -18,7 +18,7 @@
         <small id="<%= f.field_id(:birthday, :hint) %>"><%= me ? "Your" : "Their" %> age shows on <%= me ? "your" : "their" %> day, and the board celebrates it.</small>
       </div>
       <% if current_household %>
-        <% houses = current_household.locations.where(kind: "house").order(:name)
+        <% houses = current_household.locations.where(kind: "house").order(:name).with_attached_photo.to_a
            home = user.home_in(current_household) %>
         <%= render "shared/location_picker", locations: houses, field_name: "home_id", new_name_field: "new_home_name",
                    selected: home&.id, legend: (me ? "I live at" : "Lives at"), blank_label: "Not set", new_label: "New house",

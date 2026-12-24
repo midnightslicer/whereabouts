@@ -71,8 +71,9 @@ class PetLocationsController < ApplicationController
   def load_choices
     pets = current_household.pets.here.by_name.with_attached_photo.to_a
     @pets, @hidden = pets.partition(&:on_where_page?)
-    @statuses = Pet.statuses(current_household, @pets)
-    @board = PetBoard.new(@pets, @statuses, current_household.locations.in_display_order.with_attached_photo)
+    places = current_household.places
+    @statuses = Pet.statuses(current_household, @pets, known: places)
+    @board = PetBoard.new(@pets, @statuses, places)
   end
 
   def check_in_params

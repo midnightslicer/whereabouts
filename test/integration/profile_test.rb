@@ -132,7 +132,7 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert @member.reload.avatar.attached?
 
     get root_path
-    assert_select "#{card(@member)} .person-avatar img[src*='/rails/active_storage/']"
+    assert_select "#{card(@member)} .person-avatar img[src^='/photos/']"
   end
 
   test "a file that isn't a picture is refused, whatever it claims to be" do

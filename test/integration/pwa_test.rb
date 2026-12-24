@@ -69,6 +69,29 @@ class PwaTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "/offline.html"
   end
 
+  test "the service worker keeps only the app's own scripts and stylesheets, never a page or a photo" do
+    get pwa_service_worker_path
+    pattern = Regexp.new(response.body[%r{const DIGESTED = /(.+)/$}, 1])
+    %w[/assets/application-4b3bd749.css /assets/application-4b3bd749.js /assets/chunk-YX7F2HNK.digested.js].each { |path| assert_match pattern, path }
+    [ "/", "/tasks", "/photos/abc--4b3bd749", "/assets/application.js", "/cable", "/manifest.webmanifest" ].each { |path| assert_no_match pattern, path }
+  end
+
+  test "pages fetch the scripts they need together, and only the wall loads the wall's stylesheet" do
+    sign_in users(:admin)
+    get root_path
+    assert_select "link[rel=modulepreload][href*='/chunk-']"
+    assert_select "link[rel=modulepreload][href*='/src-']", 1 # Action Cable
+    assert_select "link[rel=modulepreload][href*='/wall-']", 0
+    assert_select "link[rel=stylesheet][href*='kiosk']", 0
+    get wall_path(households(:smiths).slug)
+    assert_select "link[rel=modulepreload][href*='/wall-']", 1
+    assert_select "link[rel=stylesheet][href*='kiosk']", 1
+    get new_pet_location_path
+    assert_select "link[rel=modulepreload][href*='/board-']", 1
+    get new_pet_path
+    assert_select "link[rel=modulepreload][href*='/photo-']", 1
+  end
+
   test "both are served before setup, past the first-run gate" do
     Task.delete_all
     HouseholdMembership.delete_all

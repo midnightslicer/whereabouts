@@ -84,7 +84,9 @@ class Task < ApplicationRecord
     where(id: TaskAssignment.where(user_id: user.id, status: status).select(:task_id))
   }
   # Items nobody has taken: for anyone.
-  scope :for_anyone, -> { where.not(id: TaskAssignment.active.select(:task_id)) }
+  scope :for_anyone, -> {
+    where("NOT EXISTS (SELECT 1 FROM task_assignments taken WHERE taken.task_id = tasks.id AND taken.status <> 'declined')")
+  }
   scope :open, -> { where(status: [ :planned, :in_progress ]) }
   scope :timed, -> { where.not(starts_at: nil) }
   scope :untimed, -> { where(starts_at: nil) }

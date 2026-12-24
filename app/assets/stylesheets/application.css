@@ -1146,13 +1146,6 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 .managing-banner { border-color: var(--accent); }
 .managing-banner .banner-icon { color: var(--accent); background: var(--accent-soft); }
 
-/* Inside/outside: only once a house is picked. */
-.spot-field { display: none; }
-form:has(.pick-house input:checked) .spot-field { display: block; animation: slide-down 260ms var(--ease-out); }
-/* Penned up: only outside at a house. */
-.pen-field { display: none; }
-form:has(.pick-house input:checked):has(.spot-field input[value="outside"]:checked) .pen-field { display: block; animation: slide-down 260ms var(--ease-out); }
-
 /* Pets that are away for now */
 .section-title.away-title .count { margin-left: 0.25rem; }
 .away-title .icon { color: var(--text-muted); }

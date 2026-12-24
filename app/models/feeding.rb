@@ -14,6 +14,15 @@ class Feeding < ApplicationRecord
   scope :today, -> { where(created_at: Time.zone.now.beginning_of_day..) }
   scope :recent, -> { order(id: :desc).includes(:fed_by) }
 
+  # Each pet's newest meal, found from the end of its own meals (the index
+  # on pet and time), however long the history is.
+  scope :latest_for, ->(pet_ids) {
+    where(id: Pet.where(id: pet_ids).select(Arel.sql(<<~SQL.squish)))
+      (SELECT latest.id FROM feedings latest WHERE latest.pet_id = pets.id
+       ORDER BY latest.created_at DESC, latest.id DESC LIMIT 1)
+    SQL
+  }
+
   after_commit { household.broadcast_refresh }
 
   private

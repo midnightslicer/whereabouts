@@ -25,11 +25,9 @@ class PersonSchedule
   # work_shifts and days_off loaded (Household#board_members). Only what
   # that view shows: no waiting or following lists.
   def self.for_family(household, members, viewer:, places: household.locations.to_a, now: Time.current)
-    rows = window(household.tasks, now).joins(:assignments).merge(TaskAssignment.accepted)
-                                       .where(task_assignments: { user_id: members.map(&:id) })
-                                       .select("tasks.*, task_assignments.user_id AS person_id")
-                                       .preload(:location, :assignments).to_a
-    by_person = rows.group_by(&:person_id)
+    rows = Task.preload_from(places, window(household, now), [ :location, :assignments ])
+    by_person = Hash.new { |hash, id| hash[id] = [] }
+    rows.each { |task| task.assignments.each { |assignment| by_person[assignment.user_id] << task if assignment.accepted? } }
     members.index_with do |member|
       new(household, member, viewer: viewer, now: now, places: places, items: by_person.fetch(member.id, []), lists: false)
     end
@@ -37,35 +35,46 @@ class PersonSchedule
 
   # Items that could be on someone's day: open ones, or finished since
   # midnight, starting before the horizon.
-  def self.window(tasks, now)
-    tasks.where("tasks.status IN (:open) OR tasks.finished_at >= :midnight",
-                open: [ Task.statuses[:planned], Task.statuses[:in_progress] ], midnight: now.beginning_of_day)
-         .where("tasks.starts_at IS NULL OR tasks.starts_at < :horizon", horizon: now + UPCOMING_DAYS.days)
+  def self.window(household, now)
+    current(household, now).where("tasks.starts_at IS NULL OR tasks.starts_at < :horizon", horizon: now + UPCOMING_DAYS.days)
   end
+
+  # The household's open items and the ones finished since midnight. Two
+  # index lookups joined by id, because SQLite answers the plain OR by
+  # reading everything the household ever did, more every year.
+  def self.current(household, now)
+    open = household.tasks.open.select(:id)
+    finished = household.tasks.where(finished_at: now.beginning_of_day..).select(:id)
+    Task.where("tasks.id IN (#{open.to_sql} UNION ALL #{finished.to_sql})")
+  end
+
+  # On their schedule (accepted), looked up per item: `current` has already
+  # narrowed them down to a few.
+  ACCEPTED_BY = "EXISTS (SELECT 1 FROM task_assignments mine WHERE mine.task_id = tasks.id " \
+                "AND mine.user_id = ? AND mine.status = 'accepted')".freeze
+
+  # What a row on the schedule shows about its people.
+  ROW_ASSOCIATIONS = [ :created_by, :location, { assignments: { user: { avatar_attachment: :blob } } } ].freeze
 
   # `viewer` sees others' private to-dos not at all, and their private
   # events only as "Busy" (the views ask Task#visible_to?). `items` and
   # `places` skip their queries when the caller has them; `lists: false`
-  # skips the waiting and following lists.
-  def initialize(household, person, viewer: person, now: Time.current, places: nil, items: nil, lists: true)
+  # skips the waiting and following lists. `members`, if the page has them
+  # loaded, are who the rows' people are taken from.
+  def initialize(household, person, viewer: person, now: Time.current, places: nil, items: nil, lists: true, members: [])
     @person = person
     today = now.to_date
-    items ||= self.class.window(household.tasks.for_person(person), now)
-                        .includes(:created_by, :location, assignments: { user: { avatar_attachment: :blob } }).to_a
+    places ||= household.locations.to_a
+    fresh = items.nil?
+    items ||= self.class.window(household, now).where(ACCEPTED_BY, person.id).to_a
+    waiting = lists ? household.tasks.open.for_person(person, "pending").order(:starts_at).to_a : []
+    @following = lists && viewer == person ? following_for(household, person, now) : []
+    Task.preload_from([ *places, *members ], (fresh ? items : []) + waiting + @following, ROW_ASSOCIATIONS)
+    @waiting = waiting.select { |task| task.visible_to?(viewer) }
     items = items.reject { |task| !task.timed? && !task.visible_to?(viewer) }
-
-    if lists
-      @waiting = household.tasks.open.for_person(person, "pending")
-                          .includes(:created_by, :location, assignments: { user: { avatar_attachment: :blob } })
-                          .order(:starts_at).select { |task| task.visible_to?(viewer) }
-      @following = viewer == person ? following_for(household, person, now) : []
-    else
-      @waiting = @following = []
-    end
 
     open, closed = items.partition(&:open?)
     @done = closed.sort_by { |task| task.finished_at || task.updated_at }.reverse
-    places ||= household.locations.to_a
     @off = person.day_off_on(today)
     @days_off = person.days_off.select { |off| off.ends_on >= today && !off.covers?(today) }
     @work = WorkBlock.on(person, today, locations: places)
@@ -86,9 +95,7 @@ class PersonSchedule
   private
 
   def following_for(household, person, now)
-    household.tasks.where(created_by: person, follow_up: true).where.not(id: household.tasks.for_person(person).select(:id))
-             .where("status IN (:open) OR finished_at >= :midnight",
-                    open: [ Task.statuses[:planned], Task.statuses[:in_progress] ], midnight: now.beginning_of_day)
-        .includes(:created_by, :location, assignments: { user: { avatar_attachment: :blob } }).order(:created_at).to_a
+    self.class.current(household, now).where(created_by: person, follow_up: true)
+        .where("NOT #{ACCEPTED_BY}", person.id).order(:created_at).to_a
   end
 end

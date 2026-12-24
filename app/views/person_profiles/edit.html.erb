@@ -1,4 +1,5 @@
 <% content_for :title, "#{@user.display_name}'s profile" %>
+<% content_for :head, script_preload_tag("account") %>
 <%= render "shared/managing_banner" %>
 <h1><%= @user.display_name %>'s profile</h1>
 <p class="page-intro">Everything here is what they could change themselves. Their password, passkeys and two-step verification stay theirs; if they're locked out, use <%= link_to "Admin › People", admin_users_path %>.</p>

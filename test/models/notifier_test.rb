@@ -55,6 +55,21 @@ class NotifierTest < ActiveSupport::TestCase
     assert_includes capture_turbo_stream_broadcasts([ @member, :notifications ]).last.to_html, 'data-toast-alert-value="false"'
   end
 
+  test "someone removed from the household hears nothing more from it" do
+    add_device(@member)
+    pet = @smiths.pets.create!(name: "Rex")
+    pet.subscriptions.create!(user: @member)
+    task = @smiths.tasks.create!(title: "Dinner", starts_at: 10.minutes.from_now, ends_at: 1.hour.from_now, created_by: @admin, assigned_to: @member)
+    @member.household_memberships.find_by!(household: @smiths).destroy!
+    clear_enqueued_jobs
+
+    assert_no_turbo_stream_broadcasts [ @member, :notifications ] do
+      assert PetCheckIn.new(household: @smiths, actor: @admin, kind: "feeding", pet_ids: [ pet.id ], comment: "In the barn").save
+      ReminderJob.perform_now(task.starts_at - 5.minutes)
+    end
+    assert_empty queued_pushes
+  end
+
   test "no devices, no pushes" do
     Notifier.notify(@member, category: "pets", title: "Fed Rex", path: "/pets", household: @smiths, tag: "pets")
     assert_empty queued_pushes

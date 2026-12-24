@@ -1,12 +1,18 @@
 // Whereabouts service worker, served by PwaController at /service-worker.js
 // (scope "/", Cache-Control: no-cache).
 //
-// Deliberately small. It caches exactly one thing, the offline page, and
-// answers every request from the network. The only thing it adds is a
-// friendly page instead of the browser's error when a navigation fails
-// because the device is offline (on the wall too: the offline page reloads
-// itself when the connection comes back, so a wall tablet recovers on its
-// own). It never caches HTML, Turbo responses or /cable.
+// Deliberately small. It keeps the offline page, shown instead of the
+// browser's error when a navigation fails because the device is offline (on
+// the wall too: the offline page reloads itself when the connection comes
+// back, so a wall tablet recovers on its own), and the app's own scripts and
+// stylesheets, which are the same for everyone and never change under one
+// name, so a phone that has cleared its browser cache still opens the app
+// without fetching them again. Everything else comes from the network: it
+// never caches HTML, photos, Turbo responses or /cable, so nothing of
+// anyone's is left here after signing out.
+//
+// VERSION changes with the worker, the offline page and those files, and
+// the new worker deletes the last one's cache.
 //
 // It also shows push notifications (Notifier, SendPushJob): every push is
 // shown, always. iOS cancels subscriptions that receive pushes without
@@ -17,6 +23,8 @@ const APP_NAME = <%= raw @app_name.to_json %>
 const CACHE_PREFIX = "whereabouts-"
 const CACHE = `${CACHE_PREFIX}${VERSION}`
 const OFFLINE_URL = "/offline.html"
+// Propshaft's digested names, or a bundled piece's (see AssetCacheHeaders).
+const DIGESTED = /^\/assets\/.+-(?:[0-9a-f]{8,}|[0-9a-zA-Z]{7,128}\.digested)\.(?:js|css)$/
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,12 +47,18 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request
-  // Only full page loads; everything else (Turbo visits, assets, forms,
-  // /cable) goes straight to the network as if there were no worker.
-  if (request.mode !== "navigate" || request.method !== "GET") return
-
+  if (request.method !== "GET") return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+
+  if (DIGESTED.test(url.pathname)) {
+    event.respondWith(asset(event))
+    return
+  }
+
+  // Otherwise only full page loads; everything else (Turbo visits, photos,
+  // forms, /cable) goes straight to the network as if there were no worker.
+  if (request.mode !== "navigate") return
 
   event.respondWith((async () => {
     try {
@@ -58,6 +72,15 @@ self.addEventListener("fetch", (event) => {
     }
   })())
 })
+
+async function asset(event) {
+  const cache = await caches.open(CACHE)
+  const kept = await cache.match(event.request, { ignoreVary: true })
+  if (kept) return kept
+  const response = await fetch(event.request)
+  if (response.ok) event.waitUntil(cache.put(event.request, response.clone()).catch(() => {})) // full disk: no matter
+  return response
+}
 
 // ---------- Push notifications ----------
 

@@ -1,8 +1,8 @@
 /*
  * Kiosk / wall view variant — the /h/:slug page, rendered by
- * layouts/wall.html.erb with <body class="kiosk">. Propshaft serves this file
- * alongside application.css (stylesheet_link_tag :app loads both), so every
- * rule here is scoped to body.kiosk and is inert on the normal app.
+ * layouts/wall.html.erb with <body class="kiosk">. Only that
+ * layout links this file, after application.css, and every rule here is
+ * scoped to body.kiosk.
  *
  * Goal: readable from across the room on a wall-mounted tablet — large type,
  * cards that fill the viewport with no scrolling — and safe to leave on for

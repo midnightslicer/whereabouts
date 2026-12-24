@@ -55,7 +55,12 @@ server; see `Backup` below).
   `Household.batching_cards`; `board_members` and `places` load the people,
   with work hours, days off and photos, and the places, with photos, once per
   page: pass them to `member_statuses(members:, places:)`, `by_house`,
-  `Whereabouts` and `PersonSchedule` rather than letting each query again), `HouseholdMembership` (`home`: the house, a household location, they
+  `Whereabouts` and `PersonSchedule` rather than letting each query again.
+  `ApplicationRecord.preload_from(known, records, associations)` preloads
+  while taking whatever is in `known` from memory; the signed-in person is
+  `Current.user` itself in `board_members`. A changed card loads only its
+  own person, and no card is ever cached: what it says depends on who's
+  looking and the minute), `HouseholdMembership` (`home`: the house, a household location, they
   live in; `Household#by_house` groups people by it for the family
   view; the dashboard instead groups by `Whereabouts`, with
   `sections(first: current_user)` putting the viewer's section, even
@@ -91,7 +96,10 @@ server; see `Backup` below).
   (places people on save, notifies them, and writes the flash that says
   what happened), `PersonSchedule` (one person's now / to-dos / today /
   later (the next `COMING_UP_DAYS`, 3; `later_count` is the rest) / done / waiting for their OK / following up; `PersonSchedule.for_family`
-  loads every member's day in one query for the family view), `Setting` (encrypted key/value, cached per request in `Current`),
+  loads every member's day in one query for the family view;
+  `PersonSchedule.current`, open or finished today, is written as two index
+  lookups because SQLite answers the plain `OR` by reading every item the
+  household ever had), `Setting` (encrypted key/value, cached per request in `Current`),
   `AppSettings` (app name/URL and SMTP, Setting then ENV),
   `Backup` (the whole app as a zip: `manifest.json`, `database.sqlite3`
   copied with SQLite's online backup API, and `files/<blob key>` for every
@@ -116,7 +124,8 @@ server; see `Backup` below).
   "What's new" (`layouts/_changelog`, a dialog that opens itself once after
   an update; closing it posts `Account::ChangelogsController#seen`; anything
   with `data-changelog-open`, like the version at the foot of the account
-  page, opens it again). New accounts start on the current version. A
+  page, opens it again; the layout renders the dialog only while it's unseen
+  or on a page that sets `content_for :changelog_button`). New accounts start on the current version. A
   release: bump `CURRENT` and add its entry at the top of the changelog),
   `GettingStarted` (the dashboard checklist), calendar sync (people keep one
   calendar: theirs, copied onto their schedule): `CalendarFeed` (someone's
@@ -162,7 +171,7 @@ server; see `Backup` below).
   `/invitations/:token` and the account's password, passkey, two-step and
   recovery code actions. `HearthAuth::Totp`, `HearthAuth::WebAuthn`, the QR
   code, `Passkey` and the passkey Stimulus controllers (`registerHearthAuth`
-  in `controllers/index.js`) live in the gem; don't copy them back. Settings
+  in `bundles/account.js`) live in the gem; don't copy them back. Settings
   are in `config/initializers/hearth_auth.rb`, Whereabouts' wording in
   `config/locales/hearth_auth.en.yml`, and its own parts of the gem's pages
   in `app/views/hearth_auth/` (the household field and restore card on
@@ -238,8 +247,8 @@ server; see `Backup` below).
   have goes there. `app/assets/stylesheets/application.css`: only
   Whereabouts' own styles, plus
   `kiosk.css`, whose every rule is scoped to `body.kiosk` (the wall view).
-  All are served by Propshaft; `stylesheet_link_tag :app` in the layouts
-  picks up every file in the directory. On a phone every text input,
+  All are served by Propshaft; the layouts name the files they link, and
+  only the wall's links `kiosk.css`. On a phone every text input,
   select and textarea is at least 1rem, or iOS zooms in on focus. The class vocabulary is the contract
   with the views — reuse it, don't invent new classes:
   - shell: `nav`/`nav-inner`/`nav-brand`/`nav-links`/`nav-user`, the account
@@ -340,8 +349,8 @@ server; see `Backup` below).
     `IconsHelper::ICONS`; each rendering is cached, so the markup must depend
     only on the arguments); `flash_message` renders a flash with its icon.
     Photos render through `photo_tag` (via `avatar_content`,
-    `location_picture`, `pet_avatar_content`), which signs each blob's link
-    once per page.
+    `location_picture`, `pet_avatar_content`), which links to
+    `PhotosController` and signs each blob's id once per page.
     `btn-success` (Done), `btn-icon` (+ `btn-icon-danger`),
     `person-card.is-busy` (pulsing avatar: not free to call),
     `banner-icon`, `checklist-progress` (`--progress`), and `.confetti` from
@@ -391,12 +400,14 @@ server; see `Backup` below).
   the `scheme` cookie `application.js` sets from `prefers-color-scheme`; the
   layout links it with `crossorigin="use-credentials"`) and
   `/service-worker.js` (`app/views/pwa/service-worker.js.erb`, `Cache-Control: no-cache`). The worker precaches only `public/offline.html`
-  and answers everything from the network, falling back to the offline page
-  for failed full-page navigations (the wall's too); it never caches HTML,
-  Turbo or `/cable`. `offline.html` retries by itself (on `online`, and
+  and keeps the digested scripts and stylesheets it serves (the same for
+  everyone); everything else comes from the network, falling back to the
+  offline page for failed full-page navigations (the wall's too). It never
+  caches HTML, photos, Turbo or `/cable`, so nothing private outlives signing
+  out. `offline.html` retries by itself (on `online`, and
   every 20s while visible) so a wall tablet recovers unattended. Its cache
-  version is a digest of the worker and the offline page, so editing
-  either ships a new worker. `application.js` registers it on pages that
+  version is a digest of the worker, the offline page and those files' names,
+  so changing any ships a new worker, which deletes the old cache. `application.js` registers it on pages that
   link a manifest. The wall is installable on its own:
   `/h/:slug/manifest.webmanifest` (`PwaController#wall_manifest`, id,
   start_url and scope `/h/<slug>`, `display: fullscreen`, the dark
@@ -664,7 +675,8 @@ server; see `Backup` below).
   The schedule sets `turbo-cache-control: no-preview`: a cached preview
   followed by the morph render would add a second copy of the permanent form. A card's "now" is computed from the
   clock, so the dashboard and schedule refresh every minute
-  (`auto-refresh` interval) and `ScheduleTickJob` (production, every
+  (`auto-refresh` interval, counted from the last render, so a live refresh
+  puts it off) and `ScheduleTickJob` (production, every
   minute) broadcasts refreshes when events start or end. `ReminderJob`
   (also every minute) sends reminders; see Notifications above.
 - Per-user color arrives as inline `--user-color` / `--user-fg` on
@@ -690,6 +702,10 @@ server; see `Backup` below).
   also cancels unused sign-in links. No idle
   timeout, by design (the wall tablet stays signed in; remember-me lasts
   30 days).
+- Leaving a household ends its news: `Notifier` skips anyone who isn't a
+  member, and leaving (or `sign_out_everywhere!`) closes their open live
+  connections (`User#close_live_connections`), since a stream is only
+  checked when a page subscribes.
 - Rate limits are per IP (the two-step code per pending sign-in) and live
   in Solid Cache in production; there's no per-account lockout, by design.
 - `admin` is app-wide: one family per server.
@@ -708,6 +724,13 @@ server; see `Backup` below).
   checked. `SECRET_KEY_BASE` (or `storage/.secret_key_base`) must persist:
   it signs sessions, stream names and unsubscribe links and derives the
   encryption keys.
+- Behind Cloudflare (or any proxy on a public address), `TRUSTED_PROXIES`
+  lists its ranges and `config/deploy.yml` has kamal-proxy pass on
+  `X-Forwarded-For`, so rate limits count the visitor; only a connection
+  from those ranges is believed (`test/integration/client_ip_test.rb`).
+- What a shared cache may keep: files in `public/` for an hour, digested
+  files under `/assets/` for good, and never a missing one
+  (`lib/middleware/asset_cache_headers.rb`). Pages and photos are `private`.
 
 ## Gotchas
 
@@ -725,8 +748,13 @@ server; see `Backup` below).
   allows `data:` but not `blob:` (a blob preview silently shows nothing). There
   is no server-side image library, so no variants and analyzers are off;
   `SmallPhoto` only accepts JPEG/PNG/WebP (sniffed, not trusted) up to 2 MB.
-  Photo URLs are signed blob links that also need sign-in, and direct
-  uploads are closed (`config/initializers/active_storage.rb`).
+  A photo's address is `/photos/<signed blob id>` (`PhotosController`): it
+  needs sign-in, never changes for one photo, and is `private, immutable` for
+  a year, so the browser asks once. Don't link `rails_blob_path` (its
+  redirect expires, so the browser fetches again) or Rails's proxy routes
+  (they answer `public`, for Cloudflare to keep; they're closed, like direct
+  uploads, in `config/initializers/active_storage.rb`). `track_variants` is
+  off, or every photo would look up variants there never are.
 
 - Active Record encryption keys come from credentials if present, otherwise
   they're derived from `SECRET_KEY_BASE` (see `config/application.rb`). So
@@ -770,17 +798,25 @@ server; see `Backup` below).
   to the hostname they were created on.
 - SQLite + one container: run a single app instance.
 - JS controllers are registered by hand in
-  `app/javascript/controllers/index.js` (esbuild, no import map).
+  `app/javascript/controllers/index.js` (esbuild, no import map). Ones only
+  a page or two use go in `app/javascript/bundles/` and the list in
+  `controllers/lazy.js`, which fetches a bundle when a page first has one of
+  its controllers; a page that will need one says so with
+  `content_for :head, script_preload_tag("board")` (`AssetsHelper`).
+  `npm run build` writes no source maps; `bin/dev` does.
 - CSS has no build step; edit `app/assets/stylesheets/*.css` directly.
   propshaft fingerprints them at serve time.
 
 ## Testing
 
 ```sh
-bin/rails test              # the whole suite (about 430 runs), with the Ruby in .ruby-version
+bin/rails test              # the whole suite (about 450 runs), with the Ruby in .ruby-version
 bin/ci                      # rubocop, bundler-audit, npm audit, brakeman, tests, seeds
 docker compose up --build   # smoke: setup page on localhost:3000, code in the logs
 ```
+
+`test/integration/page_cost_test.rb` holds each main page to a number of
+queries that doesn't grow with the family or its history.
 
 Tests live in `test/models`, `test/integration`, `test/channels` (stream
 authorisation), `test/jobs`, `test/mailers` and `test/lib` (web push, ical). Helpers in

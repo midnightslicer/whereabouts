@@ -60,7 +60,7 @@
 
   <%= render "tasks/schedule_top", s: s, person: @person, where: @where %>
 
-  <%= render "tasks/quick_add", task: @task, person: @person, selected: @assignee_ids, members: @members %>
+  <%= render "tasks/quick_add", task: @task, person: @person, selected: @assignee_ids, members: @members, places: @locations %>
 
   <%= render "tasks/schedule_lists", s: s, person: @person, where: @where %>
 <% end %>

@@ -45,6 +45,7 @@ Optional settings go in a `.env` file next to `compose.yml`:
 | `FORCE_SSL=true` | Set when a reverse proxy serves the app over https. Compose defaults to `false` (plain http on a LAN, so cookies aren't https-only) |
 | `APP_HOSTS` | Extra hostnames to accept (comma separated), e.g. a LAN name. With neither this nor `APP_URL` set, any Host header is accepted |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Email, if you'd rather not enter it in Admin > Settings |
+| `TRUSTED_PROXIES` | Only behind a proxy or CDN on a public address (Cloudflare, say): its IP ranges, comma separated, so sign-in rate limits count each visitor rather than the proxy. Not needed for Docker or a LAN proxy; `config/deploy.yml` lists Cloudflare's |
 | `APP_NAME` | Board name before setup names it |
 | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY` | Push notification keys (base64url, as printed by any web-push key generator). Optional: without them a key pair is generated into `storage/.vapid_key` on first use |
 

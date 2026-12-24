@@ -36,6 +36,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # A face, pet or place's photo, by its blob's signed id (photo_tag).
+  get "photos/:signed_id", to: "photos#show", as: :photo, format: false
+
   # Pets and the places they (and people) can be. The two batch flows come
   # before `resources :pets` so "where" and "feed" aren't read as pet ids.
   get  "pets/where", to: "pet_locations#new",    as: :new_pet_location

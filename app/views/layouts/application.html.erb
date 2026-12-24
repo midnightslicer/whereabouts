@@ -29,19 +29,20 @@
 
     <%= yield :head %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <%# Hearth's stylesheet (hearth_ui gem), then every file in app/assets/stylesheets. %>
+    <%# Hearth's stylesheet (hearth_ui gem), then ours (kiosk.css is only the wall's). %>
     <%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%# Hearth Auth's sign-in, passkey and two-step styles, from the gem. A tag
-        of its own: Propshaft's :app ignores any other names in the same tag. %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%# Hearth Auth's sign-in, passkey and two-step styles, from the gem. %>
     <%= stylesheet_link_tag "hearth_auth", "data-turbo-track": "reload" %>
     <%# Their profile colour, as accent and tint tokens (after the stylesheet, so it wins). %>
     <%= theme_tokens_tag %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= app_script_tags %>
+    <%# Signed in, live updates' Action Cable client ("src"); signed out, passkeys. %>
+    <%= script_preload_tag(user_signed_in? ? "src" : "account") %>
   </head>
 
   <body data-controller="keep-draft" data-action="turbo:before-morph-element->keep-draft#keep turbo:submit-start->keep-draft#sent">
@@ -76,7 +77,8 @@
     <% if user_signed_in? %>
       <%= turbo_stream_from current_user, :notifications %>
       <div hidden data-controller="push-sync" data-push-sync-url-value="<%= push_subscriptions_path %>"></div>
-      <%= render "layouts/changelog" %>
+      <%# Only when it will open by itself, or the page has a button for it. %>
+      <%= render "layouts/changelog" if content_for?(:changelog_button) || AppVersion.unseen_by?(current_user) %>
     <% end %>
 
     <main id="content" class="container" tabindex="-1">

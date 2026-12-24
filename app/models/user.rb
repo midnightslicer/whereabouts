@@ -78,6 +78,23 @@ class User < ApplicationRecord
     work_shifts.any?
   end
 
+  # Who may listen is only checked when a page connects, so signing someone
+  # out everywhere, or taking them out of a household, also closes the live
+  # connections they have. A page that's still allowed connects again itself.
+  def close_live_connections
+    ActionCable.server.remote_connections.where(current_user: self).disconnect
+  rescue StandardError => error
+    Rails.logger.warn("Closing live connections failed for user #{id}: #{error.class}: #{error.message}")
+  end
+
+  def sign_out_everywhere!
+    super
+    close_live_connections
+  end
+
+  # A new password ends every other session, so it does this too.
+  after_update_commit :close_live_connections, if: :saved_change_to_encrypted_password?
+
   # ---- Notifications ----
 
   # This person's choice for a kind of update, saved or the default.

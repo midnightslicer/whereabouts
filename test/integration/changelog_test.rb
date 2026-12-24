@@ -18,7 +18,7 @@ class ChangelogTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_equal AppVersion::CURRENT, @member.reload.last_seen_version
     get root_path
-    assert_select "dialog#changelog[data-changelog-auto-value=false]" # still there to open by hand
+    assert_select "dialog#changelog", 0 # not on every page: the account page has it, to open by hand
 
     @member.update_column(:last_seen_version, "1.0")
     assert AppVersion.unseen_by?(@member)

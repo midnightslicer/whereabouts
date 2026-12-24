@@ -1,5 +1,6 @@
 <%# Day, time, place and availability: shared by the quick add (tucked in
-    "Add a time or day") and the full form. Locals: form. %>
+    "Add a time or day") and the full form. Locals: form, places (optional: the
+    household's, in display order, if the page has them loaded). %>
 <% task = form.object %>
 <div class="form-row form-row-3">
   <div class="form-field">
@@ -20,7 +21,7 @@
 <%# A menu of the household's locations (picking one shows you there while
     it's on), or "Other…" for a one-off place typed in the box it reveals
     (CSS, no JS). A typed place never joins the locations list. %>
-<% places = current_household.locations.in_display_order.pluck(:name)
+<% places = local_assigns[:places]&.map(&:name) || current_household.locations.in_display_order.pluck(:name)
    other = task.place.present? && places.none? { |name| name.casecmp?(task.place) }
    chosen = other ? Task::OTHER_PLACE : places.find { |name| name.casecmp?(task.place.to_s) }.to_s %>
 <div class="form-field place-field">

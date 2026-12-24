@@ -14,7 +14,7 @@ class WallsController < ApplicationController
     places = @household.places
     @statuses = @household.member_statuses(members: @members, places: places)
     @pets = @household.pets.here.where(on_wall: true).by_name.with_attached_photo.to_a
-    @pet_statuses = Pet.statuses(@household, @pets)
+    @pet_statuses = Pet.statuses(@household, @pets, known: places + @members)
     @sections = Whereabouts.new(places, members: @members, statuses: @statuses,
                                         pets: @pets, pet_statuses: @pet_statuses).sections
     render layout: "wall"
@@ -25,7 +25,7 @@ class WallsController < ApplicationController
   def wall_household
     return @wall_household if defined?(@wall_household)
 
-    @wall_household = current_user&.households&.find_by(slug: params[:slug].to_s)
+    @wall_household = current_households.find { |household| household.slug == params[:slug].to_s }
   end
 
   # The wall runs on its household's clock too.

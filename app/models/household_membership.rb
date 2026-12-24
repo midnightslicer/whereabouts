@@ -8,6 +8,8 @@ class HouseholdMembership < ApplicationRecord
   validate :home_in_household
 
   after_save :record_residence, if: :saved_change_to_home_id?
+  # Out of the household: their open pages stop hearing it at once.
+  after_destroy_commit { user&.close_live_connections }
 
   private
 

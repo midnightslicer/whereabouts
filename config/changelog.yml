@@ -1,6 +1,12 @@
 # What's new, newest first: what people read in the "What's new" popup and
 # from the version number on the account page (AppVersion). Plain words,
 # one change per line, the way the family would say it. date is optional.
+- version: "1.4"
+  date: 2026-12-23
+  changes:
+    - "Pages open faster, most of all the home page, everyone's day and the Where page."
+    - "Photos of people, pets and places stay on your phone once you've seen them, instead of loading again each time."
+    - "The wall loads less to stay up to date, so an older tablet has an easier time."
 - version: "1.3"
   date: 2026-12-17
   changes:
