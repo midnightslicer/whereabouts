@@ -16,19 +16,20 @@
       <% if more.positive? %><p class="wr-line"><span>and more</span><span>&times;<%= more %></span></p><% end %>
       <hr>
       <p class="wr-line wr-total"><span>Total</span><strong><%= wr_number(mine) %></strong></p>
-      <p class="wr-line"><span>Share of the family's</span><span><%= (100.0 * mine / wrapped.household_todos).round %>%</span></p>
       <% if (weekday = story.todo_weekday) && mine > 2 %><p class="wr-line"><span>Busiest on</span><span><%= weekday %>s</span></p><% end %>
     <% else %>
       <p class="wr-line"><span>To-dos checked off</span><span>&times;0</span></p>
-      <p class="wr-line"><span>Family's total</span><span>&times;<%= wrapped.household_todos %></span></p>
       <hr>
       <p class="wr-line wr-total"><span>Owed</span><strong>1</strong></p>
       <p class="wr-line"><span>Due by</span><span>Dec 31, <%= wrapped.year + 1 %></span></p>
     <% end %>
     <p class="wr-barcode" aria-hidden="true"></p>
-    <p class="wr-thanks">
-      <% if leader && leader != story.person %>Employee of the year:<br><%= Wrapped::Story.first_name(leader) %>, with <%= wr_count(most) %>
-      <% elsif leader %>Employee of the year.<br>Thank you, come again!<% end %>
-    </p>
+    <p class="wr-thanks">Thank you, come again!</p>
   </div>
 </div>
+<%= wr_family do %>
+  <p>
+    <strong><%= pluralize(wrapped.household_todos, "to-do") %></strong> done<% if mine.positive? %>, <%= (100.0 * mine / wrapped.household_todos).round %>% by <%= @mine ? "you" : story.first_name %><% end %>.
+    <% if leader %>Employee of the year: <strong><%= wr_name(leader) %></strong><%= ", with #{wr_count(most)}" unless leader == story.person %>.<% end %>
+  </p>
+<% end %>

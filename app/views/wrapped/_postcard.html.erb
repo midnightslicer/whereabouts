@@ -20,9 +20,9 @@
     <% end %>
   </ul>
 <% end %>
+<% mine = story.count(:places) %>
+<p class="wr-note"><strong><%= pluralize(mine, "place") %></strong> in all.</p>
 <% leader, most = story.leader(:places) %>
-<p class="wr-note">
-  <% if leader == story.person && most > 1 %><strong><%= pluralize(most, "place") %></strong> in all. Nobody got around more.
-  <% elsif leader && most > story.count(:places) %><strong><%= pluralize(story.count(:places), "place") %></strong> in all. <%= wr_name(leader).upcase_first %> got around the most, with <%= most %>.
-  <% else %><strong><%= pluralize(story.count(:places), "place") %></strong> in all.<% end %>
-</p>
+<%= wr_family do %>
+  <p><% if most == mine %>Nobody got around more<%= " than #{@mine ? 'you' : story.first_name}" %>.<% else %><strong><%= wr_name(leader).upcase_first %></strong> got around the most: <%= pluralize(most, "place") %>.<% end %></p>
+<% end %>

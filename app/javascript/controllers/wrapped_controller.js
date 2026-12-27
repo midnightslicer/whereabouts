@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // over each time. Numbers with data-count count up. Reaching the last page
 // of your own says you've watched it, and the answer is the mailboxes with
 // everyone's that you may now open.
-const UNTIE = 1500 // the package opening, before the next page
+const UNTIE = 2500 // the package opening, before the next page
 const LEAVE = 420
 
 export default class extends Controller {
@@ -75,6 +75,8 @@ export default class extends Controller {
     const old = this.pageTargets[this.index]
     const page = this.pageTargets[index]
     clearTimeout(this.leaving)
+    // Which way they're going: a page you go back to returns the way it left.
+    this.element.dataset.going = index < this.index ? "back" : "on"
     this.pageTargets.forEach((other) => {
       other.classList.remove("is-leaving")
       if (other !== old && other !== page) other.hidden = true

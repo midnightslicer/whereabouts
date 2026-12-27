@@ -7,7 +7,7 @@
      [ wrapped.total(:checkins), "“I'm at” update", nil, :map_pin ],
      [ wrapped.pets.size, "pet", "looked after", :house ]
    ].select { |number, *| number.positive? } %>
-<h2 class="wr-title">Everyone at <%= wrapped.household.name %> added up to&hellip;</h2>
+<h2 class="wr-title"><%= wrapped.household.name %>, all together</h2>
 <% if stamps.any? %>
   <ul class="wr-sheet">
     <% stamps.each_with_index do |(number, noun, rest, icon_name), index| %>

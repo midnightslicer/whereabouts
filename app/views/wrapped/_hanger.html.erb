@@ -14,9 +14,11 @@
     <li><%= icon(kind_icon) %><strong><%= story.statuses.fetch(kind, 0) %></strong><span><%= label %></span></li>
   <% end %>
 </ul>
-<p class="wr-note">
-  Set by hand, calendar or work hours.
-  <% if leader == story.person %>Nobody hung up Do not disturb more often.
-  <% elsif leader %>Quietest door in the family: <strong><%= Wrapped::Story.first_name(leader) %></strong>, Do not disturb <%= wr_times(most) %>.
-  <% else %>Nobody in the family needed Do not disturb.<% end %>
-</p>
+<p class="wr-note">Set by hand, calendar or work hours.</p>
+<%= wr_family do %>
+  <p>
+    <% if leader == story.person %>Nobody had a quieter door than <%= @mine ? "you" : story.first_name %>.
+    <% elsif leader %>Quietest door: <strong><%= Wrapped::Story.first_name(leader) %></strong>, Do not disturb <%= wr_times(most) %>.
+    <% else %>Nobody needed Do not disturb.<% end %>
+  </p>
+<% end %>

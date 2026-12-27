@@ -168,7 +168,9 @@ server; see `Backup` below).
   year from the history the app keeps (nothing is stored; private items are
   never counted; a status counts whether set by hand, by an event (synced ones
   included) or by a day's work hours),
-  `Wrapped::Story` is one person's pages and leaves out any with nothing to
+  `Wrapped::Story` is one person's pages, the family's first and then their
+  own (`FAMILY_PAGES`, `PERSON_PAGES`: a badge says which, and on their own
+  pages the family goes in a `wr_family` box), leaving out any with nothing to
   say, and `WrappedView` is where someone is with a year (`closed_at` the
   popup, `hidden_at` the home page banner, `viewed_at` the last page). A year
   is out from January 1 of the next on the household's clock

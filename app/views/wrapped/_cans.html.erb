@@ -2,11 +2,12 @@
 <% most = board.first.last %>
 <% per_can = [ (most / 9.0).ceil, 1 ].max %>
 <% pet, meals = story.best_customer %>
-<h2 class="wr-title"><%= wr_who %> served <%= wr_number(story.count(:meals)) %> pet <%= "meal".pluralize(story.count(:meals)) %></h2>
+<h2 class="wr-title">The family served <%= wr_number(wrapped.household_meals) %> pet <%= "meal".pluralize(wrapped.household_meals) %></h2>
 <p class="wr-sub">
-  <% if (gap = wr_rivalry(:meals)) %><%= "That's #{gap}." if story.count(:meals).positive? %><% end %>
-  <% if pet %>Best customer: <strong><%= pet.name %></strong>, <%= wr_times(meals) %>.<% end %>
-  <% if story.count(:meals).zero? %>The pantry is that way.<% end %>
+  <% if story.count(:meals).positive? %>
+    <strong><%= wr_who %>: <%= wr_count(story.count(:meals)) %></strong><% if (gap = wr_rivalry(:meals)) %>, <%= gap %><% end %>.
+    <% if pet %>Best customer: <strong><%= pet.name %></strong>, <%= wr_times(meals) %>.<% end %>
+  <% else %><strong><%= wr_who %>: none yet.</strong> The pantry is that way.<% end %>
 </p>
 <ol class="wr-shelf" style="--n: <%= board.size %>">
   <% board.each_with_index do |(user, count), index| %>
@@ -17,4 +18,4 @@
     </li>
   <% end %>
 </ol>
-<p class="wr-note"><% if per_can > 1 %>One can is about <%= per_can %> meals. <% end %>The family served <strong><%= wr_count(wrapped.household_meals) %></strong>.</p>
+<% if per_can > 1 %><p class="wr-note">One can is about <%= per_can %> meals.</p><% end %>

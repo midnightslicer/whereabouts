@@ -1592,6 +1592,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .wr-package .flap-back { transform-origin: 150px 84px; }
 .wr-package .twine { fill: none; stroke: var(--wr-ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .wr-package .twine path { stroke: var(--me, var(--accent)); stroke-width: 6; }
+.wr-package .knot { fill: var(--me, var(--accent)); stroke: none; }
 .wr-package .treats { visibility: hidden; }
 .wr-package .treat { stroke: var(--wr-ink); stroke-width: 2.5; fill: var(--wr-paper); transform-box: fill-box; transform-origin: center; }
 .wr-package .t1 .ink { fill: var(--wr-blue); }

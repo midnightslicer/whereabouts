@@ -10,6 +10,22 @@ module WrappedHelper
     user == current_user ? "you" : Wrapped::Story.first_name(user)
   end
 
+  # Who a page is about, at its top: the whole family (everyone's faces) or
+  # one person (theirs). The first and last pages are about neither.
+  def wr_badge(page)
+    if Wrapped::Story::FAMILY_PAGES.include?(page)
+      faces = safe_join(@story.wrapped.members.first(6).map { |member| wr_face(member) })
+      tag.p(faces + tag.span("The whole family"), class: "wr-badge is-family")
+    elsif Wrapped::Story::PERSON_PAGES.include?(page)
+      tag.p(wr_face(@story.person) + tag.span(@mine ? "Just you" : "Just #{@story.first_name}"), class: "wr-badge")
+    end
+  end
+
+  # How the family compares, set apart on a page about one person.
+  def wr_family(label = "The family", &block)
+    tag.div(tag.span(icon(:users) + label, class: "wr-family-label") + capture(&block), class: "wr-family")
+  end
+
   def wr_count(number) = number_with_delimiter(number)
 
   # A number that counts up as its page opens (wrapped_controller.js).

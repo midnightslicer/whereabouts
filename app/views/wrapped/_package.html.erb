@@ -1,5 +1,5 @@
 <%# The package: drawn back to front, so what's inside can rise out of it.
-    `.is-open` on it (or the page) unties the twine and lifts the flaps. %>
+    `.is-open` on the page pulls the bow undone, then opens the flaps. %>
 <div class="wr-package">
   <svg viewBox="0 0 300 300" aria-hidden="true">
     <polygon class="inside" points="10,140 290,140 252,84 48,84"/>
@@ -12,9 +12,19 @@
     <polygon class="front" points="10,140 290,140 280,288 20,288"/>
     <path class="crease" d="M10 140 20 288M290 140 280 288"/>
     <polygon class="flap-front" points="10,140 290,140 266,112 34,112"/>
+    <%# In pieces, each drawn from where it's tied, so it can come undone. %>
     <g class="twine">
-      <path d="M150 84V288M12 214H288"/>
-      <path class="bow" d="M150 112c-16-34-58-40-60-20s36 24 60 20c24 4 62 0 60-20s-44-14-60 20l-26 34M150 112l28 32"/>
+      <path class="strand" pathLength="1" d="M150 112V84"/>
+      <path class="strand" pathLength="1" d="M150 112V288"/>
+      <path class="strand" pathLength="1" d="M150 214H12"/>
+      <path class="strand" pathLength="1" d="M150 214H288"/>
+      <g class="bow">
+        <path class="tail tail-l" d="M150 112l-26 34"/>
+        <path class="tail tail-r" d="M150 112l28 32"/>
+        <path class="loop" pathLength="1" d="M150 112c-16-34-58-40-60-20s36 24 60 20"/>
+        <path class="loop" pathLength="1" d="M150 112c16-34 58-40 60-20s-36 24-60 20"/>
+        <circle class="knot" cx="150" cy="112" r="7"/>
+      </g>
     </g>
   </svg>
   <div class="wr-label">

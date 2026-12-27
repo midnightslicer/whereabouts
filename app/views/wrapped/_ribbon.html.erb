@@ -13,9 +13,11 @@
 <h2 class="wr-role" style="<%= wr_fit(role.title, width: 86, max: 13) %>"><%= role.title %></h2>
 <p class="wr-role-line"><strong><%= story.first_name %></strong> &middot; <%= role.line %></p>
 <% if story.results.any? %>
-  <ul class="wr-results">
-    <% story.results.each_with_index do |(contest, place, entrants), index| %>
-      <li class="is-<%= place %>" style="--i: <%= index %>"><strong><%= place.ordinalize %></strong><span><%= contest %></span><small>of <%= entrants %></small></li>
-    <% end %>
-  </ul>
+  <%= wr_family("Placed in the family") do %>
+    <ul class="wr-results">
+      <% story.results.each_with_index do |(contest, place, entrants), index| %>
+        <li class="is-<%= place %>" style="--i: <%= index %>"><strong><%= place.ordinalize %></strong><span><%= contest %></span><small>of <%= entrants %></small></li>
+      <% end %>
+    </ul>
+  <% end %>
 <% end %>

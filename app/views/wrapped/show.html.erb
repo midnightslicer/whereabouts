@@ -20,6 +20,7 @@
   <% @story.pages.each_with_index do |page, index| %>
     <section class="wr-page wr-<%= page %>" data-wrapped-target="page" data-page="<%= page %>" tabindex="-1"
              aria-label="Page <%= index + 1 %> of <%= @story.pages.size %>" <%= "hidden" unless index.zero? %>>
+      <%= wr_badge(page) %>
       <%= render "wrapped/#{page}", story: @story, wrapped: wrapped %>
     </section>
   <% end %>

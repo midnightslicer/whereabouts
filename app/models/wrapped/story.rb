@@ -13,6 +13,8 @@ class Wrapped
       places: [ "The Explorer", "place", "visited" ],
       quiet: [ "Keeper of the Peace", "Do not disturb sign", "hung up" ]
     }.freeze
+    FAMILY_PAGES = %i[stamps cans].freeze
+    PERSON_PAGES = %i[postcard receipt poster hanger ribbon].freeze
     # Contests on the ribbon page.
     EVENTS = { meals: "Pet feeding", sightings: "Pet spotting", todos: "To-dos", places: "Getting around" }.freeze
 
@@ -24,12 +26,13 @@ class Wrapped
       @wrapped, @person = wrapped, person
     end
 
+    # The family's first, then this person's own.
     def pages
       [
         :cover, :stamps,
+        (:cans if wrapped.household_meals.positive?),
         (:postcard if places.any?),
         (:receipt if wrapped.household_todos.positive?),
-        (:cans if wrapped.household_meals.positive?),
         (:poster if poster_pet),
         (:hanger if statuses.any?),
         :ribbon, :mailboxes
