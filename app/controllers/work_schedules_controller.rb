@@ -1,6 +1,6 @@
 # Your regular work hours: which weekdays, from/until, where (remote, an
 # office...), and how reachable you are while working. Optional: with no
-# days ticked you simply have no work hours.
+# days checked you simply have no work hours.
 class WorkSchedulesController < ApplicationController
   include HouseholdScoped
   include ManagesPerson

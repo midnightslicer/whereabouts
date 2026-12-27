@@ -52,9 +52,9 @@ class User < ApplicationRecord
   has_many :pets_added, class_name: "Pet", foreign_key: :created_by_id, dependent: :nullify
   has_many :locations_added, class_name: "Location", foreign_key: :created_by_id, dependent: :nullify
 
-  # The colour picker's "Custom color" box. It has its own name so it can't
+  # The color picker's "Custom color" box. It has its own name so it can't
   # override the palette swatch (both used to post user[color], and the box,
-  # prefilled with the old colour, came last and won). Filled in, it wins.
+  # prefilled with the old color, came last and won). Filled in, it wins.
   attr_accessor :custom_color
 
   before_validation :apply_custom_color
@@ -62,7 +62,7 @@ class User < ApplicationRecord
   before_create { self.last_seen_version ||= AppVersion::CURRENT }
   before_validation :normalize_color
 
-  # A colour from the palette nobody in the household is using yet, so new
+  # A color from the palette nobody in the household is using yet, so new
   # people get a distinct card without having to pick one.
   def self.suggested_color(household = nil)
     taken = household ? household.users.pluck(:color) : []
@@ -70,7 +70,7 @@ class User < ApplicationRecord
   end
 
   # The person card for this user, re-rendered on every board they're on
-  # (after a name, colour or photo change).
+  # (after a name, color or photo change).
   def broadcast_card
     households.each { |household| household.broadcast_member_cards([ id ]) }
   end

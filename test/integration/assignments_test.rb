@@ -123,7 +123,7 @@ class AssignmentsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "whoever ticks off a shared item gets the credit" do
+  test "whoever checks off a shared item gets the credit" do
     task = Task.create!(household: @smiths, title: "Clean the garage", created_by: @me)
     task.assignments.create!(user: @me)
     task.assignments.create!(user: @mom)

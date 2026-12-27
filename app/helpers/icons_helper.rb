@@ -1,4 +1,4 @@
-# Inline SVG icons (paths from Lucide, ISC licence). Inline rather than a
+# Inline SVG icons (paths from Lucide, ISC license). Inline rather than a
 # sprite or icon font: no extra request, no CSP exceptions, and they inherit
 # `currentColor`, so they follow the theme tokens like text does.
 #

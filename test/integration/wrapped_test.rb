@@ -31,7 +31,7 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "someone who joined afterwards has none for that year" do
+  test "someone who joined afterward has none for that year" do
     @member.household_memberships.update_all(created_at: zone.local(2027, 1, 1, 1))
     get root_path
     assert_select "#wrapped_banner", 0

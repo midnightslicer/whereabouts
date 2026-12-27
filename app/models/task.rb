@@ -16,7 +16,7 @@ class Task < ApplicationRecord
   # schedule) or declined. No one at all means it's for anyone.
   has_many :assignments, -> { order(:id) }, class_name: "TaskAssignment", inverse_of: :task, dependent: :delete_all
   belongs_to :created_by, class_name: "User", optional: true
-  # Who ticked it off or skipped it (Current.user at the time).
+  # Who checked it off or skipped it (Current.user at the time).
   belongs_to :finished_by, class_name: "User", optional: true
   # Set from `place` when it names one of the household's locations: while
   # the event is on, that's where the person is (see #whereabouts).
@@ -145,7 +145,7 @@ class Task < ApplicationRecord
 
   # Whoever it's for does it: starts, pauses, finishes, skips or brings it
   # back. Someone who added it for another person can edit or delete it, but
-  # not tick it off for them. An item for anyone is anyone's to do.
+  # not check it off for them. An item for anyone is anyone's to do.
   def doable_by?(user)
     return false if user.nil?
 
@@ -205,8 +205,8 @@ class Task < ApplicationRecord
   end
 
   # Transitions: planned→in_progress ("Start"), undone→in_progress (restart a
-  # cancelled one-off), in_progress→planned ("Pause"), planned or
-  # in_progress→completed (to-dos only; ticking one off needn't start it first),
+  # canceled one-off), in_progress→planned ("Pause"), planned or
+  # in_progress→completed (to-dos only; checking one off needn't start it first),
   # planned or in_progress→undone ("Skip"). Any other transition is ignored
   # (false).
   def start!
@@ -224,7 +224,7 @@ class Task < ApplicationRecord
     true
   end
 
-  # Only to-dos get ticked off: an event is over when it ends (a repeating
+  # Only to-dos get checked off: an event is over when it ends (a repeating
   # one rolls on by itself, #roll_forward!), so there's nothing to mark.
   def complete!
     return false unless open? && !timed?
@@ -242,13 +242,13 @@ class Task < ApplicationRecord
     true
   end
 
-  # A cancelled recurring task already spawned its next copy on cancel, so
+  # A canceled recurring task already spawned its next copy on cancel, so
   # restarting it would schedule a duplicate; only one-offs come back.
   def restartable?
     undone? && !recurs?
   end
 
-  # A to-do ticked off (or skipped) by mistake goes back on the list. A
+  # A to-do checked off (or skipped) by mistake goes back on the list. A
   # repeating one takes back the copy it spawned, as long as nobody has
   # touched that copy yet (older items don't know their copy: those stay).
   def reopenable?

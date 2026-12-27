@@ -52,10 +52,10 @@ class IcalTest < ActiveSupport::TestCase
     assert_equal 90.minutes, church.first.ends_at - church.first.starts_at
   end
 
-  test "COUNT, DURATION, Windows zone names and cancelled dates" do
+  test "COUNT, DURATION, Windows zone names and canceled dates" do
     standup = dates("standup@test")
     days = standup.map { |date| date.starts_at.in_time_zone(CHICAGO) }
-    assert_equal [ 2, 3, 5, 6, 9, 10, 11, 12, 13 ], days.map(&:day), "ten weekdays, less the cancelled 4th"
+    assert_equal [ 2, 3, 5, 6, 9, 10, 11, 12, 13 ], days.map(&:day), "ten weekdays, less the canceled 4th"
     assert days.all? { |time| time.hour == 8 }, "9 AM Eastern is 8 AM Central"
     assert_equal 15.minutes, standup.first.ends_at - standup.first.starts_at
   end

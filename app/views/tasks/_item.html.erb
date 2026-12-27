@@ -1,4 +1,4 @@
-<%# One row on a schedule. To-dos have a tick-off circle; events show their
+<%# One row on a schedule. To-dos have a check-off circle; events show their
     time. Locals: task, show_day (events not today show their day),
     schedule_person (whose day this is, so "with" lists the others). %>
 <%# A synced calendar's event (task.calendar?) is changed for all its dates
@@ -45,8 +45,8 @@
     <%= button_to complete_task_path(task), method: :post, class: "sched-check", title: "Mark done", "aria-label": "Mark #{task.title} done",
                   data: { controller: "celebrate", action: "click->celebrate#burst" } do %><%= icon(:check) %><% end %>
   <% elsif task.open? %>
-    <%# Someone else's to tick off. %>
-    <% locked = "Only #{task.active_assignments.map { |a| a.user.display_name }.to_sentence(two_words_connector: ' or ', last_word_connector: ' or ')} can tick this off" %>
+    <%# Someone else's to check off. %>
+    <% locked = "Only #{task.active_assignments.map { |a| a.user.display_name }.to_sentence(two_words_connector: ' or ', last_word_connector: ' or ')} can check this off" %>
     <span class="sched-check is-locked" role="img" aria-label="<%= locked %>" title="<%= locked %>"></span>
   <% else %>
     <span class="sched-check is-checked" aria-hidden="true"><%= icon(task.completed? ? :check : :skip) %></span>
@@ -91,7 +91,7 @@
         <%= button_to start_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "I'm doing this now", "aria-label": "Start #{task.title}" do %><%= icon(:play) %><% end %>
       <% end %>
     <% elsif doer && task.reopenable? %>
-      <%# Ticked off by mistake: back on the list. %>
+      <%# Checked off by mistake: back on the list. %>
       <%= button_to reopen_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "Not done after all", "aria-label": "Bring back #{task.title}" do %><%= icon(:undo) %><% end %>
     <% elsif doer && task.restartable? %>
       <%= button_to start_task_path(task), method: :post, class: "btn btn-quiet btn-icon", title: "Do it after all", "aria-label": "Restart #{task.title}" do %><%= icon(:undo) %><% end %>

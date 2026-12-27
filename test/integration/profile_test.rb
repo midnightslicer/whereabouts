@@ -5,13 +5,13 @@ class ProfileTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
 
   setup do
-    @member = users(:member) # color #22c55e, a palette colour
+    @member = users(:member) # color #22c55e, a palette color
     @smiths = households(:smiths)
     sign_in @member
   end
 
   # Regression: the custom box used to post user[color] too, prefilled with
-  # the old colour, and as the later field it overrode the chosen swatch.
+  # the old color, and as the later field it overrode the chosen swatch.
   test "only the swatches post user[color]; the custom box starts empty" do
     get account_root_path
     assert_response :success
@@ -64,7 +64,7 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert_select ".checklist-step.is-done:not(.is-skipped)", text: /Set up email/
   end
 
-  test "getting the wall link ticks off the tablet step" do
+  test "getting the wall link checks off the tablet step" do
     @member.update!(admin: true)
 
     get root_path
@@ -88,7 +88,7 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert_nil @member.reload.wall_link_opened_at
   end
 
-  test "the app takes its accent from the signed-in person's colour" do
+  test "the app takes its accent from the signed-in person's color" do
     get account_root_path
     theme = ColorTheme.for("#22c55e")
     assert_select "style#theme-tokens", text: /--accent:#{theme.light["--accent"]}.*prefers-color-scheme: dark.*--accent:#{theme.dark["--accent"]}/
@@ -99,13 +99,13 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert_select "style#theme-tokens", text: /--accent:#{ColorTheme.for("#ec4899").light["--accent"]}/
   end
 
-  test "signed-out pages keep the default colours" do
+  test "signed-out pages keep the default colors" do
     sign_out @member
     get new_user_session_path
     assert_select "style#theme-tokens", count: 0
   end
 
-  test "a swatch sets the colour, and a custom colour wins over it" do
+  test "a swatch sets the color, and a custom color wins over it" do
     { [ "#ec4899", "" ] => "#ec4899", [ "#22c55e", "123ABC" ] => "#123abc" }.each do |(color, custom), expected|
       patch account_profile_path, params: profile_params(color: color, custom_color: custom)
       assert_redirected_to account_root_path
@@ -113,7 +113,7 @@ class ProfileTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a custom colour off the palette is shown in the custom box" do
+  test "a custom color off the palette is shown in the custom box" do
     @member.update!(color: "#123abc")
     get account_root_path
     assert_select "details.custom-color[open] input[name='user[custom_color]'][value='#123abc']"

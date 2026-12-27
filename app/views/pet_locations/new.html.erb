@@ -2,7 +2,7 @@
 <% content_for :head, script_preload_tag("board") %>
 <%= render "shared/live" %>
 <h1>Where are they?</h1>
-<p class="page-intro">Tap the pets you're moving, then tap where they are now. It saves straight away.<span class="move-drag-hint"> You can also drag a pet with the mouse.</span></p>
+<p class="page-intro">Tap the pets you're moving, then tap where they are now. It saves right away.<span class="move-drag-hint"> You can also drag a pet with the mouse.</span></p>
 
 <% if @pets.empty? && @hidden.empty? %>
   <p class="empty-hint"><%= icon(:paw) %><span>No pets yet. <%= link_to "Add a pet", new_pet_path %> first.</span></p>

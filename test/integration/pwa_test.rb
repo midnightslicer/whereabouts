@@ -24,7 +24,7 @@ class PwaTest < ActionDispatch::IntegrationTest
     manifest["icons"].each { |icon| assert Rails.public_path.join(icon["src"].delete_prefix("/")).file?, "#{icon['src']} is missing" }
   end
 
-  test "the manifest's colours, which Android paints the system bars in, follow your theme and dark mode" do
+  test "the manifest's colors, which Android paints the system bars in, follow your theme and dark mode" do
     get pwa_manifest_path
     assert_equal PwaController::THEME_COLORS[:light], JSON.parse(response.body)["theme_color"]
 
@@ -110,7 +110,7 @@ class PwaTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "app pages link the manifest and set the theme colour" do
+  test "app pages link the manifest and set the theme color" do
     get new_user_session_path
     assert_select "link[rel=manifest][href='/manifest.webmanifest']"
     assert_select "meta[name=theme-color]", 2

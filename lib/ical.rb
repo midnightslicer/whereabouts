@@ -6,7 +6,7 @@
 #   Ical::Event        one VEVENT's properties, its times read in their zones
 #   Ical::Occurrences  every event's dates between two times: repeats
 #                      expanded, skipped dates (EXDATE) dropped, moved ones
-#                      (RECURRENCE-ID) in their new place, cancelled ones gone
+#                      (RECURRENCE-ID) in their new place, canceled ones gone
 #   Ical::Fetch        gets a feed over http(s), refusing private addresses
 #
 # Only what a family calendar needs: events (no to-dos or journals), and

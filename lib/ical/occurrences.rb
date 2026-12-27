@@ -12,7 +12,7 @@ module Ical
   # Every event's dates that overlap from...to. Repeat rules are expanded
   # with the rrule gem; skipped dates (EXDATE) dropped; moved or changed
   # dates (RECURRENCE-ID, matched by UID) shown in their new place;
-  # cancelled ones left out. A rule that can't be expanded (rrule raises, or
+  # canceled ones left out. A rule that can't be expanded (rrule raises, or
   # it repeats more often than daily) shows its first date only, and its UID
   # is in `unrepeatable`.
   class Occurrences
@@ -44,7 +44,7 @@ module Ical
       repeats = master.present? && (master.rrule.present? || master.rdates.any?) || overrides.any?
       found = []
 
-      if master && !master.cancelled? && (start = master.starts_at)
+      if master && !master.canceled? && (start = master.starts_at)
         length = master.ends_at - start
         skip = master.exdates.map(&:to_i).to_set + overrides.keys
         dates(uid, master, start, from - length, to).each do |date|
@@ -59,7 +59,7 @@ module Ical
       end
 
       overrides.each do |key, event|
-        next if event.cancelled? || event.starts_at.nil?
+        next if event.canceled? || event.starts_at.nil?
 
         found << Occurrence.new(uid: uid, key: key, starts_at: event.starts_at, ends_at: event.ends_at,
                                 all_day: event.all_day?, event: event, repeats: true)

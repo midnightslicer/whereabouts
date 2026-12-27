@@ -1,26 +1,26 @@
-# The app's colour tokens for one person, built from the colour they picked
+# The app's color tokens for one person, built from the color they picked
 # for their profile. The accent (links, primary buttons, focus rings, icons)
-# is their colour, darkened or lightened just enough to read on each theme,
+# is their color, darkened or lightened just enough to read on each theme,
 # and the neutrals (page background, sunken panels, borders) carry a faint
 # tint of its hue, so the whole app feels like theirs without getting loud.
 #
-# Works in OKLCH, where lightness is perceptual: keeping a colour's hue and
-# chroma while moving only L keeps it recognisably "their" colour. Every
+# Works in OKLCH, where lightness is perceptual: keeping a color's hue and
+# chroma while moving only L keeps it recognizably "their" color. Every
 # value comes out as a hex the layout prints into a <style> token block
 # (ThemeHelper#theme_tokens_tag), overriding the defaults in hearth.css.
 class ColorTheme
   HEX = /\A#?(\h{6})\z/
 
-  # Below this chroma a colour is a grey: its hue means nothing, so the
+  # Below this chroma a color is a gray: its hue means nothing, so the
   # neutrals keep the app's default cool tint instead.
-  GREY = 0.03
+  GRAY = 0.03
   DEFAULT_HUE = 262.0
 
   # WCAG contrast the accent keeps against the page and its own button text.
   MIN_CONTRAST = 4.6
 
-  # Themes depend only on the colour, so each is worked out once per
-  # process (there are only as many as people's colours).
+  # Themes depend only on the color, so each is worked out once per
+  # process (there are only as many as people's colors).
   CACHE = Concurrent::Map.new
 
   def self.for(hex)
@@ -31,7 +31,7 @@ class ColorTheme
 
   def initialize(hex)
     @l, @c, @h = Oklch.from_hex(hex)
-    @tint_hue = @c < GREY ? DEFAULT_HUE : @h
+    @tint_hue = @c < GRAY ? DEFAULT_HUE : @h
   end
 
   def light
@@ -89,11 +89,11 @@ class ColorTheme
   end
 
   def tint(lightness, chroma)
-    strength = @c < GREY ? 0.6 : 1.0
+    strength = @c < GRAY ? 0.6 : 1.0
     Oklch.to_hex(lightness, chroma * strength, @tint_hue)
   end
 
-  # Their colour at the nearest lightness that reads on `on` (and, in the
+  # Their color at the nearest lightness that reads on `on` (and, in the
   # light theme, under white button text: that's the same test, since the
   # page is nearly white).
   def readable(on:, from:, step:)
@@ -112,7 +112,7 @@ class ColorTheme
   end
 
   # sRGB <-> OKLab/OKLCH (Björn Ottosson's matrices), with out-of-gamut
-  # colours brought back by lowering chroma, never by clipping channels
+  # colors brought back by lowering chroma, never by clipping channels
   # (which would shift the hue).
   module Oklch
     module_function

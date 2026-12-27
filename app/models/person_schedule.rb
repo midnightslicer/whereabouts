@@ -14,7 +14,7 @@
 #            looking at their own day)
 class PersonSchedule
   UPCOMING_DAYS = 14
-  # "Coming up" on someone's day: the next few days, not the whole fortnight
+  # "Coming up" on someone's day: the next few days, not the whole two weeks
   # (a synced calendar would make it a wall). The rest is `later_count`.
   COMING_UP_DAYS = 3
 

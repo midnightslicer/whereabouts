@@ -1,6 +1,6 @@
-// sRGB <-> OKLab / OKLCH (Björn Ottosson's matrices), the same maths as
+// sRGB <-> OKLab / OKLCH (Björn Ottosson's matrices), the same math as
 // ColorTheme::Oklch on the server. OKLCH lightness is perceptual, so moving
-// only L keeps a colour recognisably itself. Out-of-gamut colours come back
+// only L keeps a color recognizably itself. Out-of-gamut colors come back
 // by lowering chroma, never by clipping channels (which shifts the hue).
 
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
@@ -36,7 +36,7 @@ function rgb(L, C, h) {
 
 const inGamut = (channels) => channels.every((c) => c >= -0.0001 && c <= 1.0001)
 
-// [r, g, b] 0–255 for an OKLCH colour, chroma reduced until it fits sRGB.
+// [r, g, b] 0–255 for an OKLCH color, chroma reduced until it fits sRGB.
 export function oklchToRgb(L, C, h) {
   L = Math.min(1, Math.max(0, L))
   let channels = rgb(L, C, h)

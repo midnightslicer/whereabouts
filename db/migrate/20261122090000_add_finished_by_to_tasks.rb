@@ -1,4 +1,4 @@
-# Who finished (or skipped) an item: for shared items, whoever ticked it.
+# Who finished (or skipped) an item: for shared items, whoever checked it.
 # Past items are credited to their one person, when they had just one.
 class AddFinishedByToTasks < ActiveRecord::Migration[8.1]
   def up

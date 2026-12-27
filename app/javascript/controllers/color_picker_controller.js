@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Keeps the palette and the custom hex box from contradicting each other:
 // picking a swatch clears the box (a filled box wins on the server), and a
 // valid hex in the box unticks the swatches. Either way, anything in the same
-// form marked [data-color-preview] is recoloured live.
+// form marked [data-color-preview] is recolored live.
 const HEX = /^#?[0-9a-f]{6}$/i
 
 export default class extends Controller {

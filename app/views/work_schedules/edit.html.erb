@@ -2,7 +2,7 @@
 <% content_for :title, them ? "#{them}'s work schedule" : "Work schedule" %>
 <%= render "shared/managing_banner" if managing_someone_else? %>
 <h1><%= them ? "#{them}'s work schedule" : "Work schedule" %></h1>
-<p class="page-intro">Optional. Tick the days <%= them ? "#{them} works" : "you work" %>: while working, <%= them ? "their" : "your" %> card says so, where <%= them ? "they are" : "you are" %> and how to reach <%= them ? "them" : "you" %>. Meetings and other events still show on top.</p>
+<p class="page-intro">Optional. Check the days <%= them ? "#{them} works" : "you work" %>: while working, <%= them ? "their" : "your" %> card says so, where <%= them ? "they are" : "you are" %> and how to reach <%= them ? "them" : "you" %>. Meetings and other events still show on top.</p>
 
 <%= form_with url: work_schedule_path, method: :patch, scope: :work_schedule, class: "form-card form-card-wide",
               data: { controller: "work-week" } do |f| %>

@@ -8,7 +8,7 @@ import { restartAnimation } from "../lib/restart_animation"
 // drag: on a phone it fought with scrolling, so there it's tap, then tap.
 // The step bar (`step`/`status`) always says what the next tap does.
 // Each zone has one real button (move-zone-target) under its chips; the
-// zone itself is just a labelled group.
+// zone itself is just a labeled group.
 // The chip moves at once and the move posts in the background
 // (PetLocationsController#create, a turbo stream back with the flash); the
 // household's live refresh then morphs the board to what was saved.

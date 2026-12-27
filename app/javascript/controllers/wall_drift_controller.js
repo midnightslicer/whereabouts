@@ -5,11 +5,11 @@ import { hexToOklab, oklch } from "../lib/oklch"
 // day, so nothing on it may stay put: the whole page slowly drifts, far too
 // slowly to watch but enough that no pixel holds one value for long.
 //
-// - Colour: the background, cards and borders are tinted with one family
-//   member's profile colour at a time, gliding to the next every 20 minutes.
+// - Color: the background, cards and borders are tinted with one family
+//   member's profile color at a time, gliding to the next every 20 minutes.
 // - Tone: about every hour the board switches between dark and light in a
 //   quick fade (TONE_FADE), text and cards together, because in between,
-//   on mid-grey cards, neither light nor dark text reads. Within a tone it
+//   on mid-gray cards, neither light nor dark text reads. Within a tone it
 //   only breathes a little, always staying where its text reads well. At
 //   night (21:00–07:00 on the tablet's clock) it stays dark so it doesn't
 //   light up the room.
@@ -25,7 +25,7 @@ const MINUTE = 60 * 1000
 const TONE_PERIOD = 120 * MINUTE // an hour dark, an hour light
 const TONE_FADE = 3000 // ms: the switch, fast enough never to sit unreadable
 const BREATHE = 17 * MINUTE // the slow lightness swing within a tone
-const COLOUR_HOLD = 20 * MINUTE // per member colour, the last quarter a glide
+const COLOR_HOLD = 20 * MINUTE // per member color, the last quarter a glide
 const NIGHT_FROM = 21 * 60
 const NIGHT_UNTIL = 7 * 60
 
@@ -40,8 +40,8 @@ export default class extends Controller {
   static values = { colors: Array }
 
   connect() {
-    this.colours = this.colorsValue.map(hexToOklab).filter(Boolean)
-    if (this.colours.length === 0) this.colours = [hexToOklab("#6366f1")]
+    this.colors = this.colorsValue.map(hexToOklab).filter(Boolean)
+    if (this.colors.length === 0) this.colors = [hexToOklab("#6366f1")]
     this.root = document.documentElement
     this.themeMeta = document.querySelector('meta[name="theme-color"]')
 
@@ -79,9 +79,9 @@ export default class extends Controller {
     // Within a tone, a slow swing of lightness (0–1) that keeps pixels
     // changing but never leaves the range where that tone's text reads.
     const b = 0.5 + 0.5 * wave(now, BREATHE)
-    const { C, h, next } = this.colour(now)
-    // How much of the family colour shows: none for a grey, all of it from
-    // a properly saturated colour on.
+    const { C, h, next } = this.color(now)
+    // How much of the family color shows: none for a gray, all of it from
+    // a properly saturated color on.
     const strength = Math.min(1, C / 0.12)
 
     // Dark cards 0.19–0.26 and light 0.93–0.985 (OKLCH L): body and muted
@@ -132,13 +132,13 @@ export default class extends Controller {
     return Math.min(smooth((minutes - NIGHT_UNTIL) / 10), 1 - smooth((minutes - NIGHT_FROM) / 10))
   }
 
-  // The current member's colour, gliding to the next. Mixed in OKLab: a
+  // The current member's color, gliding to the next. Mixed in OKLab: a
   // glide between far-apart hues softens on the way rather than sweeping
   // through every hue in between.
-  colour(now) {
-    const step = Math.floor(now / COLOUR_HOLD)
-    const into = (now % COLOUR_HOLD) / COLOUR_HOLD
-    const at = (n) => this.colours[((n % this.colours.length) + this.colours.length) % this.colours.length]
+  color(now) {
+    const step = Math.floor(now / COLOR_HOLD)
+    const into = (now % COLOR_HOLD) / COLOR_HOLD
+    const at = (n) => this.colors[((n % this.colors.length) + this.colors.length) % this.colors.length]
     const from = at(step)
     const to = at(step + 1)
     const t = smooth((into - 0.75) / 0.25)

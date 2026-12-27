@@ -28,7 +28,7 @@ class PwaController < ActionController::Base
 
   # Android paints an installed app's system bars (the gesture bar at the
   # bottom too) in the manifest's theme_color, not the page's, so it carries
-  # the colours you see: your theme, in the scheme your device is in (the
+  # the colors you see: your theme, in the scheme your device is in (the
   # "scheme" cookie, set by application.js; the layout links the manifest
   # with credentials so the cookie comes along). Varies with who asks, so
   # never cached.

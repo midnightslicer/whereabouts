@@ -136,7 +136,7 @@ Before you rely on it:
 - **Make a backup** (below) once you've set up, and before upgrades.
 
 What to expect: anyone with an account stays signed in (30 days on a
-device they ticked "Keep me signed in" on), so a wall tablet never
+device they checked "Keep me signed in" on), so a wall tablet never
 times out. Too many sign-in tries from one address are slowed down;
 accounts are never locked. Admins are admins of the whole server: run
 one per family.
@@ -221,7 +221,7 @@ There are two ways to restore:
   replaced, the server saves a backup of what's there now as
   `storage/backups/before-restore-<name>-<time>.zip`, so a mistaken restore
   can be undone by restoring that file. The zip is checked first; if it isn't
-  a backup the app can read, nothing changes. You're signed out afterwards and
+  a backup the app can read, nothing changes. You're signed out afterward and
   sign in with the accounts from the backup.
 
 Either way, backups from an older version of the app are brought up to date

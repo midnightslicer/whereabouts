@@ -3,7 +3,7 @@ require "test_helper"
 # Backup zips (Admin > Backup) and restoring one on a fresh server's setup
 # page. A restore replaces the whole database, which can't happen inside a
 # test transaction: these tests commit, wipe the data to stand in for a
-# fresh server, and put the fixtures back afterwards.
+# fresh server, and put the fixtures back afterward.
 class BackupTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 

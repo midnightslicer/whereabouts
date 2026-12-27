@@ -42,7 +42,7 @@ module PetsHelper
     pet.photo_saved? ? photo_tag(pet.photo, size: ApplicationHelper::PHOTO_SIZES[:face], **options) : icon(:paw)
   end
 
-  # Pets have no colour of their own; their discs use the accent.
+  # Pets have no color of their own; their discs use the accent.
   PET_DISC_STYLE = "--user-color: var(--accent); --user-fg: var(--accent-fg)".freeze
 
   # "3 years", "1 year, 4 months", "7 months", "5 weeks", "newborn".

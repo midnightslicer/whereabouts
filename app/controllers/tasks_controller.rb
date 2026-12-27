@@ -119,7 +119,7 @@ class TasksController < ApplicationController
     transition(@task.pause!, "Paused #{@task.title}.")
   end
 
-  # POST /tasks/:id/complete: ticked off (+ next repeat)
+  # POST /tasks/:id/complete: checked off (+ next repeat)
   def complete
     transition(@task.complete!, "Done: #{@task.title}.")
   end
@@ -129,7 +129,7 @@ class TasksController < ApplicationController
     transition(@task.cancel!, skipped_notice)
   end
 
-  # POST /tasks/:id/reopen: ticked off (or skipped) by mistake: back on the list.
+  # POST /tasks/:id/reopen: checked off (or skipped) by mistake: back on the list.
   def reopen
     transition(@task.reopen!, "#{@task.title} is back on the list.")
   end
@@ -193,7 +193,7 @@ class TasksController < ApplicationController
 
   # Only whoever it's for starts, finishes, skips or brings it back
   # (anyone, if it's for anyone): adding it for someone doesn't let you
-  # tick it off for them.
+  # check it off for them.
   def require_doer
     return if @task.doable_by?(current_user)
 
@@ -212,7 +212,7 @@ class TasksController < ApplicationController
   end
 
   # Who it's for, from the "Who" chips (a blank entry marks the field as
-  # sent, so ticking nobody means "anyone"). Missing entirely: yourself.
+  # sent, so checking nobody means "anyone"). Missing entirely: yourself.
   def assignee_ids
     ids = params.dig(:task, :assignee_ids)
     ids.nil? ? [ current_user.id ] : Array(ids).compact_blank.map(&:to_i)

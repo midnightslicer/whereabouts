@@ -204,7 +204,7 @@ textarea {
 }
 
 input:focus, textarea:focus, select:focus {
-  /* Transparent, not none: forced colours drop the box-shadow ring but
+  /* Transparent, not none: forced colors drop the box-shadow ring but
      paint this outline, so a focused field still shows. */
   outline: 2px solid transparent;
 }
@@ -230,7 +230,7 @@ td select { min-width: 10rem; }
 .person-card:hover::before { width: 8px; }
 .person-card:hover .person-avatar { transform: scale(1.08) rotate(-6deg); }
 /* Someone who's busy gets a soft ring pulsing out of their avatar: a disc
-   of their colour behind it (isolation keeps it above the card), growing
+   of their color behind it (isolation keeps it above the card), growing
    and fading. Only scale and opacity animate, so it stays on the
    compositor, wall included. With reduced motion it's a still halo. */
 .person-card.is-busy .person-avatar { position: relative; isolation: isolate; }
@@ -262,7 +262,7 @@ td select { min-width: 10rem; }
 /* ---------- Status chips ---------- */
 /* "Doing" has no icon: a live dot that breathes instead. The ring it
    breathes out is ::after, absolutely placed with no offsets, so it sits at
-   its static spot: the start of the chip, centred, right over the dot. It
+   its static spot: the start of the chip, centered, right over the dot. It
    and the dot animate only scale and opacity, and both keep still with
    reduced motion. */
 .status-chip.status-in_progress::before,
@@ -899,7 +899,7 @@ html.is-moving-pets::view-transition-group(*) {
 .person-next .icon { color: var(--status-planned); width: 0.9375rem; height: 0.9375rem; }
 .person-card.is-busy::before { width: 8px; }
 
-/* The form's availability choice: neutral until picked, then its colour. */
+/* The form's availability choice: neutral until picked, then its color. */
 .avail-options .kind-option:not(:has(input:checked)) { color: var(--text-muted); background: var(--surface); border-color: var(--border-strong); }
 .avail-options .kind-option:has(input:checked) { border-width: 1.5px; }
 .avail-options .kind-option.avail-free:has(input:checked) { color: var(--status-completed);   background: var(--status-completed-bg);   border-color: var(--status-completed); }
@@ -1337,14 +1337,14 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 .where-chip:active { transform: scale(0.95); }
 .where-chip.is-current { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
 /* "I'm" free / text only / do not disturb: each chip's icon in its own
-   colour, and the one in force filled with it. */
+   color, and the one in force filled with it. */
 .status-bar .where-chip.avail-free .icon { color: var(--status-completed); }
 .status-bar .where-chip.avail-text .icon { color: var(--status-in_progress); }
 .status-bar .where-chip.avail-busy .icon { color: var(--danger); }
 .status-bar .where-chip.avail-free.is-current { color: var(--status-completed); background: var(--status-completed-bg); border-color: var(--status-completed); }
 .status-bar .where-chip.avail-text.is-current { color: var(--status-in_progress); background: var(--status-in_progress-bg); border-color: var(--status-in_progress); }
 .status-bar .where-chip.avail-busy.is-current { color: var(--danger); background: var(--danger-bg); border-color: var(--danger); }
-/* None set: the one your schedule gives you, outlined in its colour. */
+/* None set: the one your schedule gives you, outlined in its color. */
 .status-bar .where-chip.is-auto { border-style: dashed; }
 .status-bar .where-chip.avail-free.is-auto { color: var(--status-completed); border-color: var(--status-completed); }
 .status-bar .where-chip.avail-text.is-auto { color: var(--status-in_progress); border-color: var(--status-in_progress); }
@@ -1357,7 +1357,7 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 
 /* ---------- Icons & motion ----------
  * Icons come from IconsHelper as inline SVG stroked in currentColor, so they
- * take the colour of whatever text they sit in. Sized in em so they scale
+ * take the color of whatever text they sit in. Sized in em so they scale
  * with the text (the kiosk's bigger chips get bigger icons for free). */
 .nav-brand:hover .icon { transform: rotate(-10deg) scale(1.12); }
 .nav-links a:hover .icon { transform: translateY(-1px) scale(1.12); }
@@ -1456,7 +1456,7 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
   :is(.pet-card, .place-card, .pick-tile, .where-chip, .sched-check):is(:hover, :active),
   :is(.btn, .nav-brand, .nav-links a, .pick-add):hover .icon,
   :is(.person-card, .pet-identity):hover .person-avatar { transform: none; }
-  .pick-check { transform: none; } /* the tick fades in, no spring */
+  .pick-check { transform: none; } /* the check mark fades in, no spring */
 }
 
 /* A card that's one big tap target: its main link (card-link) stretches
@@ -1510,7 +1510,7 @@ ul.sched-list.panel { padding: 0.25rem clamp(1.125rem, 3vw, 1.5rem); }
 .confirm-dialog .form-actions { margin-top: 1.25rem; justify-content: flex-end; }
 
 /* Every modal: scrolling inside it or over its backdrop stays there instead
-   of scrolling the page behind (where the browser honours it; the page is
+   of scrolling the page behind (where the browser honors it; the page is
    never locked by hand). */
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
@@ -1630,12 +1630,12 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
   80% { rotate: 1deg; }
 }
 
-/* ---------- Forced colours ----------
- * Windows High Contrast and the like replace our colours with the system's
+/* ---------- Forced colors ----------
+ * Windows High Contrast and the like replace our colors with the system's
  * and drop box-shadows and backgrounds. --accent becomes Highlight (system
- * colours survive), so accent borders and rings still show. Checkboxes and
- * radios go back to the system's own, since a drawn tick on a forced
- * background can vanish. A selected chip or tile whose own colours are
+ * colors survive), so accent borders and rings still show. Checkboxes and
+ * radios go back to the system's own, since a drawn check mark on a forced
+ * background can vanish. A selected chip or tile whose own colors are
  * forced away gets an inner Highlight ring; the focus ring stays outside. */
 @media (forced-colors: active) {
   :root:root { --accent: Highlight; --accent-fg: HighlightText; }

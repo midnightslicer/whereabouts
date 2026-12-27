@@ -27,7 +27,7 @@ class DaysOffController < ApplicationController
     redirect_back_or_to edit_work_schedule_path(**managed_person_param), **message, status: :see_other, allow_other_host: false
   end
 
-  # DELETE /days_off/:id: "I'm working after all", or a cancelled holiday.
+  # DELETE /days_off/:id: "I'm working after all", or a canceled holiday.
   def destroy
     day_off = managed_person.days_off.find_by(id: params[:id]) or return not_found
     day_off.destroy

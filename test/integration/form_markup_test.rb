@@ -46,7 +46,7 @@ class FormMarkupTest < ActionDispatch::IntegrationTest
     assert_select "input[name='calendar_feed[url]'][autocapitalize=none][autocorrect=off][spellcheck=false]"
   end
 
-  test "admin identifier fields aren't capitalised or corrected, and the SMTP password isn't offered to a manager" do
+  test "admin identifier fields aren't capitalized or corrected, and the SMTP password isn't offered to a manager" do
     sign_in @admin
     get admin_settings_path
     %w[smtp_host smtp_user smtp_from].each do |field|

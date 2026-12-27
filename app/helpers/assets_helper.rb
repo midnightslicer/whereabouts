@@ -5,7 +5,7 @@
 module AssetsHelper
   Pieces = Data.define(:read_at, :always, :on_demand)
 
-  # application.js and what it imports straight away, fetched together
+  # application.js and what it imports right away, fetched together
   # rather than one after the other. The Link headers this sends name only
   # public files, the same for everyone, so Cloudflare may use them as Early
   # Hints.

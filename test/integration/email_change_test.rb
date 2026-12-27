@@ -8,7 +8,7 @@ class EmailChangeTest < ActionDispatch::IntegrationTest
     sign_in @member
   end
 
-  test "without email set up, it changes straight away with your password" do
+  test "without email set up, it changes right away with your password" do
     get account_root_path
     assert_select "form[action='#{account_email_path}'] input[name='email_change[email]']"
     assert_select "#email", 1, "one email section, the gem's"

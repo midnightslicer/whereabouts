@@ -5,7 +5,7 @@ class PushSubscriptionsController < ApplicationController
   before_action :authenticate_user!, except: :renew
   # The service worker has no CSRF token. `renew` doesn't act on the session
   # at all: knowing the old endpoint, a secret only that browser and we
-  # hold, is what authorises it.
+  # hold, is what authorizes it.
   skip_forgery_protection only: :renew
   rate_limit to: 20, within: 1.minute, only: [ :create, :test, :unsubscribe, :renew ], with: -> { rate_limited_json }
 
@@ -57,7 +57,7 @@ class PushSubscriptionsController < ApplicationController
   def destroy
     subscription = current_user.push_subscriptions.find_by(id: params[:id]) or return head(:not_found)
     subscription.destroy
-    redirect_back_or_to account_root_path, notice: "Removed #{subscription.device_name}. It won't get notifications any more.",
+    redirect_back_or_to account_root_path, notice: "Removed #{subscription.device_name}. It won't get notifications anymore.",
                                            status: :see_other, allow_other_host: false
   end
 

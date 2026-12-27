@@ -65,7 +65,7 @@ module Ical
           location = response["location"] or raise Error, "#{uri.host} sent the calendar somewhere without saying where."
           uri = URI.parse(normalize(URI.join(uri, location).to_s) || raise(Error, "#{uri.host} sent the calendar somewhere this can't follow."))
         when Net::HTTPUnauthorized, Net::HTTPForbidden, Net::HTTPNotFound, Net::HTTPGone
-          raise Error, "#{uri.host} says that calendar link doesn't work (any more?). Copy a fresh one from your calendar's settings."
+          raise Error, "#{uri.host} says that calendar link doesn't work, or no longer does. Copy a fresh one from your calendar's settings."
         else
           raise Error, "#{uri.host} didn't send the calendar (it answered #{response.code})."
         end

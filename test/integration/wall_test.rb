@@ -37,12 +37,12 @@ class WallTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the wall drifts through the family's colours" do
+  test "the wall drifts through the family's colors" do
     @member.update!(color: @admin.color)
     wall
     assert_select "body.kiosk[data-controller='wall-drift']"
-    colours = JSON.parse(css_select("body").first["data-wall-drift-colors-value"])
-    assert_equal [ @admin.color ], colours # each colour once
+    colors = JSON.parse(css_select("body").first["data-wall-drift-colors-value"])
+    assert_equal [ @admin.color ], colors # each color once
   end
 
   test "a pet's inside, outside or penned up shows as a chip" do

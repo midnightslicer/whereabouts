@@ -64,7 +64,7 @@ class CalendarSeriesController < ApplicationController
   def saved_notice
     every = @series.repeats? ? "every date of #{@series.title}" : @series.title
     if @series.hidden?
-      "#{@series.title} won't show here any more."
+      "#{@series.title} won't show here anymore."
     else
       label = ScheduleHelper::AVAILABILITY.fetch(@series.availability || @series.calendar_feed.availability).first
       spot = @series.place_label(@locations) if @series.location || @series.place

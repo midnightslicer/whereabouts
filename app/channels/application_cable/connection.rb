@@ -1,7 +1,7 @@
 module ApplicationCable
   # Websocket connection for Turbo Stream broadcasts. Everything in the app,
   # the wall included, needs a signed-in person, so anonymous connections are
-  # refused. Streams are still authorised by their signed names.
+  # refused. Streams are still authorized by their signed names.
   class Connection < ActionCable::Connection::Base
     identified_by :current_user
 

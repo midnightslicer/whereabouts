@@ -6,7 +6,7 @@
  *
  * Goal: readable from across the room on a wall-mounted tablet — large type,
  * cards that fill the viewport with no scrolling — and safe to leave on for
- * years: wall_drift_controller.js keeps colour, tone and position slowly
+ * years: wall_drift_controller.js keeps color, tone and position slowly
  * moving so nothing burns in. Status and availability chips read the
  * --status-* / --danger tokens set here, per tone.
  */
@@ -15,7 +15,7 @@ body.kiosk {
   color-scheme: dark;
 
   /* The surfaces follow wall_drift_controller.js (--drift-* on <html>):
-     tinted with each member's colour in turn, easing between dark and light.
+     tinted with each member's color in turn, easing between dark and light.
      The fallbacks are the dark board it starts as. */
   --bg: var(--drift-bg, #0d1117);
   --surface: var(--drift-surface, #161b22);
@@ -46,7 +46,7 @@ body.kiosk {
   --danger-bg: rgba(220, 38, 38, 0.18);
   --danger-border: rgba(248, 113, 113, 0.4);
   --wall-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  /* Colours move with the drift's tick, linearly, so its steps join into
+  /* Colors move with the drift's tick, linearly, so its steps join into
      one continuous change; a tone switch shortens the tick to a quick fade
      (wall_drift_controller.js). Text uses the same timing as the surfaces
      behind it, so the two can never pass each other mid-fade. */
@@ -55,7 +55,7 @@ body.kiosk {
 
   margin: 0;
   min-height: 100vh;
-  /* Two soft glows in the family's colours wander behind the board. */
+  /* Two soft glows in the family's colors wander behind the board. */
   background:
     radial-gradient(ellipse 70vmax 55vmax at var(--drift-glow-x, 25%) var(--drift-glow-y, 20%), var(--drift-glow, transparent), transparent 70%),
     radial-gradient(ellipse 60vmax 50vmax at var(--drift-glow-2-x, 76%) var(--drift-glow-2-y, 80%), var(--drift-glow-2, transparent), transparent 70%),
@@ -89,7 +89,7 @@ html[data-wall-tone="light"] body.kiosk {
   --wall-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
-/* Once the drift is running, every colour change eases instead of
+/* Once the drift is running, every color change eases instead of
    snapping (not before, so opening the wall doesn't fade in). */
 html.wall-drift body.kiosk,
 html.wall-drift body.kiosk * {
@@ -142,8 +142,8 @@ body.kiosk .status-chip::before,
 body.kiosk .status-chip::after { width: 0.625rem; height: 0.625rem; } /* the live dot and its ring */
 
 /* Names link to profiles in the app; the wall is read-only, so they're inert
-   here. They take the text colour as is, without a fade of their own: a
-   visited link's colour transition can stall on its old value, which left
+   here. They take the text color as is, without a fade of their own: a
+   visited link's color transition can stall on its old value, which left
    names dark on dark cards. */
 body.kiosk .person-card a,
 body.kiosk .person-card a:visited { pointer-events: none; color: inherit; }
@@ -196,7 +196,7 @@ body.kiosk .wall-cards {
    section names the place, so the card drops its place line (keeping any
    note).
    People and pets share one shape so a column reads as a tidy list: the
-   photo with the name centred beside it, then chips and a detail line
+   photo with the name centered beside it, then chips and a detail line
    across the card's full width beneath. Both cards' wrappers become
    `display: contents` so their children sit straight on this grid. */
 body.kiosk .wall-place .person-card,
@@ -244,4 +244,4 @@ body.kiosk .wall-pet-where small { font-size: 0.9375rem; font-weight: 500; color
 
 /* Inside / outside / penned up (.spot-chip) is styled in application.css,
    shared with the dashboard; in the drifting accent here, so it follows the
-   board's colour and tone. */
+   board's color and tone. */

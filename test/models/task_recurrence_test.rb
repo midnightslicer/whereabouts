@@ -101,11 +101,11 @@ class TaskRecurrenceTest < ActiveSupport::TestCase
     assert task.cancel!
     assert task.undone?
     assert_not task.complete!          # undone → completed forbidden
-    assert task.start!                 # cancelled one-off can be restarted
+    assert task.start!                 # canceled one-off can be restarted
     assert task.in_progress?
   end
 
-  test "a cancelled recurring task cannot be restarted" do
+  test "a canceled recurring task cannot be restarted" do
     task = Task.create!(household: @household, title: "Chores", recurrence_interval: "weekly")
     task.start!
     task.cancel!

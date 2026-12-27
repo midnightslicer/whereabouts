@@ -1,7 +1,7 @@
 require "test_helper"
 require "turbo/broadcastable/test_helper"
 
-# Only whoever a to-do is for can tick it off (or start, skip or bring it
+# Only whoever a to-do is for can check it off (or start, skip or bring it
 # back). Whoever added it for them can edit or delete it, not do it.
 class TodoOwnershipTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
@@ -11,7 +11,7 @@ class TodoOwnershipTest < ActionDispatch::IntegrationTest
     @smiths = households(:smiths)
   end
 
-  test "someone else's to-do can't be ticked off, started or skipped" do
+  test "someone else's to-do can't be checked off, started or skipped" do
     task = Task.create!(household: @smiths, title: "Sweep", assigned_to: @admin, created_by: @admin)
     sign_in @member
     get tasks_path(person: @admin.id)
@@ -74,7 +74,7 @@ class TodoOwnershipTest < ActionDispatch::IntegrationTest
     assert task.reload.completed?
   end
 
-  test "ticked off by mistake? bring it back" do
+  test "checked off by mistake? bring it back" do
     task = Task.create!(household: @smiths, title: "Pay the bill", assigned_to: @member, created_by: @member)
     sign_in @member
     post complete_task_path(task)

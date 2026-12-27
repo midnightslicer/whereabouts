@@ -56,7 +56,7 @@ class Location < ApplicationRecord
   end
 
   # "Remove": gone from the app, kept for history. Nobody lives or sleeps
-  # there any more (the history of that is in Residence).
+  # there anymore (the history of that is in Residence).
   def archive!
     transaction do
       update!(archived_at: Time.current)

@@ -10,7 +10,7 @@ class InvitationJoinTest < ActionDispatch::IntegrationTest
     Invitation.create!(email: email, household: @household, invited_by: @admin)
   end
 
-  test "joining with a password creates the account and membership, with the colour picked" do
+  test "joining with a password creates the account and membership, with the color picked" do
     invitation = invite
     get invitation_path(invitation.raw_token)
     assert_response :success

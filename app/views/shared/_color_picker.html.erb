@@ -2,7 +2,7 @@
     Locals: form (a FormBuilder with a `color` field).
     Only the swatches post user[color]; the custom box posts
     user[custom_color] and wins when it's filled in (see User#custom_color).
-    The color-picker controller keeps the two in step and recolours any
+    The color-picker controller keeps the two in step and recolors any
     [data-color-preview] in the same form. %>
 <% current = form.object.color.presence || User::PALETTE.first
    in_palette = User::PALETTE.include?(current) %>

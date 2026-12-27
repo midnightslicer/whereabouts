@@ -29,7 +29,7 @@ module Ical
       self["SEQUENCE"]&.value.to_i
     end
 
-    def cancelled?
+    def canceled?
       self["STATUS"]&.value.to_s.strip.casecmp?("CANCELLED")
     end
 

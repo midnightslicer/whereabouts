@@ -67,7 +67,7 @@ class ReminderJobTest < ActiveJob::TestCase
     assert_not ReminderSent.exists?(task: other)
   end
 
-  test "changing the lead time afterwards doesn't repeat a reminder" do
+  test "changing the lead time afterward doesn't repeat a reminder" do
     event(at(2026, 11, 29, 10, 0))
     sent { ReminderJob.perform_now(at(2026, 11, 29, 9, 45)) }
     @member.update!(reminder_lead_minutes: 5)

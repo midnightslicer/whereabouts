@@ -70,7 +70,7 @@ class PetsFlowTest < ActionDispatch::IntegrationTest
     assert_select zone.(@house, "inside", 0), text: /Inside/
     assert_select zone.(@house, "outside", 0), text: /Outside/
     assert_select "#{zone.(@house, "outside", 1)} ##{dom_id(@rex, :move)}"
-    # A zone is a labelled group holding one real button, not a button
+    # A zone is a labeled group holding one real button, not a button
     # wrapped round the pets' buttons.
     assert_select "[data-move-board-target=zone][role=button]", count: 0
     inside = css_select(zone.(@house, "inside", 0)).first

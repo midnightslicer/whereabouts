@@ -6,7 +6,7 @@
 # come off; anything before today is history and stays.
 #
 # Not copied: all-day events (birthdays, holidays, "vacation" blocks would
-# mark someone busy all day), cancelled dates, and hidden series. Copies
+# mark someone busy all day), canceled dates, and hidden series. Copies
 # don't notify anyone, don't send event reminders (their calendar app does
 # that) and don't repeat on their own: each date is its own copy.
 #

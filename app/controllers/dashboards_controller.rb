@@ -36,7 +36,7 @@ class DashboardsController < ApplicationController
     redirect_back_or_to root_path, status: :see_other
   end
 
-  # POST /getting_started/wall_link: ticks off the wall step and shows the link.
+  # POST /getting_started/wall_link: checks off the wall step and shows the link.
   def open_wall_link
     return not_found unless current_user.admin? && current_household
 

@@ -56,7 +56,7 @@ class ScheduleFlowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "ticking off a to-do needs no start first" do
+  test "checking off a to-do needs no start first" do
     task = Task.create!(household: @smiths, title: "Dishes", assigned_to: @member)
     post complete_task_path(task)
     assert task.reload.completed?

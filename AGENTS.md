@@ -91,7 +91,7 @@ server; see `Backup` below).
   `pending` when it clashed with their schedule, or `declined`; several
   people can share one item, and none means "for anyone";
   `conflicts_for(task, user, viewer:)` checks their events and work hours,
-  labelled as the viewer may see them: `TaskAssigner` passes the saver, so
+  labeled as the viewer may see them: `TaskAssigner` passes the saver, so
   someone's private event reads "Busy"), `TaskAssigner`
   (places people on save, notifies them, and writes the flash that says
   what happened), `PersonSchedule` (one person's now / to-dos / today /
@@ -136,7 +136,7 @@ server; see `Backup` below).
   an event for its owner, found again by series and `tasks.calendar_key`,
   the date first planned for (0 for a one-off, so moving it moves the
   copy), so statuses survive; dates the calendar dropped come off, earlier
-  days stay as history; all-day and cancelled dates aren't copied; no
+  days stay as history; all-day and canceled dates aren't copied; no
   notifications or event reminders, since the calendar app reminds;
   while one at a typed place, not a location, is on, `ScheduleTickJob` reports
   its owner off property with the place as the note until it's over (the
@@ -199,7 +199,7 @@ server; see `Backup` below).
   by TZID name: IANA, Rails or the common Windows names, else the feed's
   X-WR-TIMEZONE, else the household's; not from VTIMEZONE rules),
   `Occurrences` (repeat rules by the `rrule` gem, EXDATE, RDATE, moved
-  and cancelled dates by RECURRENCE-ID; more often than daily, or a rule
+  and canceled dates by RECURRENCE-ID; more often than daily, or a rule
   rrule can't read, shows its first date only and is counted in
   `unrepeatable`) and `Fetch` (http(s) and webcal only, no userinfo; the
   host resolved once, refused unless every address is public, the
@@ -337,7 +337,7 @@ server; see `Backup` below).
     menu (`Pet.kinds_for`: defaults plus the household's own, "New type…"),
     and house choices on the pet and profile forms are `shared/_location_picker`
     tiles (`blank_label` adds a "Not set" tile). The "I'm at" bar's note is
-    `where-note`; a to-do someone else must tick off has a `sched-check
+    `where-note`; a to-do someone else must check off has a `sched-check
     is-locked`. "Off property" is a `LocationReport` with no location
     (people from the "I'm at" chips, pets from the Where board). A pet
     card's Seen button is `pet-seen`. Partials: `shared/_photo_picker`,
@@ -380,32 +380,32 @@ server; see `Backup` below).
   `button_to` renders a `<form>`; inside a flex row the wrapping form is set
   to `display: contents` so the button itself lays out. Add new action rows to
   that selector list.
-- **Theming is tokens only.** Every colour a component uses comes from a
+- **Theming is tokens only.** Every color a component uses comes from a
   custom property on `:root`; light and dark differ solely in the values.
   `@media (prefers-color-scheme: dark)` redefines that token set and nothing
-  else — never put a colour rule inside it, and never hard-code a hex outside
+  else — never put a color rule inside it, and never hard-code a hex outside
   the token block, or one theme will be wrong. `:root` also declares
   `color-scheme: light dark` so the UA-drawn parts follow (scrollbars, the
   datetime picker, checkbox glyphs).
-- **Each person's colour themes the app for them.** `ColorTheme` (OKLCH
-  maths, `ColorTheme::Oklch`) turns `current_user.color` into the accent
+- **Each person's color themes the app for them.** `ColorTheme` (OKLCH
+  math, `ColorTheme::Oklch`) turns `current_user.color` into the accent
   tokens (their hue, lightness moved until it reads at 4.5:1 or better)
-  and faintly tinted neutrals, light and dark (cached per colour, so a
+  and faintly tinted neutrals, light and dark (cached per color, so a
   `ColorTheme` is immutable); `ThemeHelper#theme_tokens_tag`
   prints them as a `<style id="theme-tokens">` token block after the
   stylesheet, and `theme_surface` feeds the `theme-color` metas. Signed-out
   pages keep hearth.css's defaults. It's still tokens only: never
-  style a component by the user's colour outside `--user-color` and these.
+  style a component by the user's color outside `--user-color` and these.
 - **The wall never stands still** (burn-in): `wall_drift_controller.js` on
   the wall's `<body>` writes `--drift-*` tokens and `data-wall-tone` to
   `<html>` (Turbo's morph refreshes leave `<html>` alone) every 10s, all
   computed from the clock (`app/javascript/lib/oklch.js`): surfaces tinted
-  with each member's colour in turn (20 min each, gliding), a dark⇄light
-  switch every hour as a quick 3s fade, never resting mid-grey where text
+  with each member's color in turn (20 min each, gliding), a dark⇄light
+  switch every hour as a quick 3s fade, never resting mid-gray where text
   can't read (dark 21:00–07:00), text and chips switching token sets
   with the tone, two wandering background glows, and the board orbiting
   ±8px. kiosk.css reads them with dark fallbacks; transitions as long as
-  the tick make it continuous. New wall colours go in kiosk.css's two tone
+  the tick make it continuous. New wall colors go in kiosk.css's two tone
   token sets (`body.kiosk`, `html[data-wall-tone="light"] body.kiosk`),
   never as fixed hexes on a component.
 - Installable app (PWA): `PwaController` (inherits `ActionController::Base`
@@ -431,7 +431,7 @@ server; see `Backup` below).
   only for a signed-in member (the wall layout links it with
   `crossorigin="use-credentials"`), else the app; it never looks a slug up
   for anyone else. The wall gets no push metas, push-sync or toasts.
-  The manifest colours, the wall's starting `theme-color` and `offline.html` repeat a
+  The manifest colors, the wall's starting `theme-color` and `offline.html` repeat a
   few token hexes because they can't read CSS: change them with the tokens.
 - Notifications: `Notifier.notify(user, category:, title:, body:, path:,
   household:, tag:, urgent:)` is the only way to tell someone something
@@ -495,7 +495,7 @@ server; see `Backup` below).
   fallback, iPhone via the Home Screen app. The service
   worker always shows a push (generic text if the payload is unreadable),
   only opens same-origin paths, never takes over a wall tab, and re-posts
-  a replaced subscription to `POST /push_subscriptions/renew`, authorised
+  a replaced subscription to `POST /push_subscriptions/renew`, authorized
   by the old endpoint (no session, no CSRF token in a worker).
 - App icons: `public/icon.svg` is the source; `icon.png`, `icon-192.png`,
   `icon-512.png`, `icon-maskable-512.png` (glyph inside the 80% safe zone,
@@ -566,7 +566,7 @@ server; see `Backup` below).
   `PersonProfilesController` is the admin's "Manage profile" page; the
   profile form (`shared/_profile_form`) and its save (`ProfileUpdate`) are
   shared with the account page. Sign-in security is never managed this way.
-- **Checkboxes and radios are drawn by CSS** (`appearance: none`, tick and
+- **Checkboxes and radios are drawn by CSS** (`appearance: none`, check mark and
   dot as clip-paths in the tokens); toggles that should read as chips put
   the input inside a label with `opacity: 0` (`who-chip`,
   `follow-up-check`, `kind-option`, `pick-tile`).
@@ -707,7 +707,7 @@ server; see `Backup` below).
   route); `/users/two_factor` (only with a pending password or link step);
   passkey sign-in;
   `/invitations/:token`; `/notifications/unsubscribe/:token`; `POST
-  /push_subscriptions/renew` (authorised by the old endpoint). Everything
+  /push_subscriptions/renew` (authorized by the old endpoint). Everything
   else, `/h/:slug`, Action Cable and Active Storage included, needs sign-in.
 - Sessions: `User#authenticatable_salt` adds `session_token` to the
   password salt, so `sign_out_everywhere!` (rotates it, clears the
@@ -750,10 +750,10 @@ server; see `Backup` below).
 
 ## Gotchas
 
-- The colour picker's swatches post `user[color]`; the custom hex box posts
+- The color picker's swatches post `user[color]`; the custom hex box posts
   `user[custom_color]`, which wins when filled. Never give the box the name
   `color` again: as the later field it overrode the swatch, so picked
-  colours silently didn't save.
+  colors silently didn't save.
 - Photos (`User#avatar`, `Pet#photo`, `Location#photo`, Active Storage on
   the `:local` disk service under `storage/`) all go through
   `shared/_photo_picker`: cropped in a `<dialog>` (drag, pinch, zoom, arrow keys;
@@ -835,7 +835,7 @@ docker compose up --build   # smoke: setup page on localhost:3000, code in the l
 queries that doesn't grow with the family or its history.
 
 Tests live in `test/models`, `test/integration`, `test/channels` (stream
-authorisation), `test/jobs`, `test/mailers` and `test/lib` (web push, ical). Helpers in
+authorization), `test/jobs`, `test/mailers` and `test/lib` (web push, ical). Helpers in
 `test_helper.rb`: `push_keys` (a browser's `p256dh`/`auth`, every test);
 `FakePushService` (push HTTP, through `PushSubscription.transport`); and
 for integration tests `card(user)` (the selector for someone's person

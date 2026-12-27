@@ -35,8 +35,8 @@
     <%= script_preload_tag("src") %>
   </head>
 
-  <%# wall-drift: the slow colour, tone and position drift that keeps the
-      screen from burning in, tinted with each member's profile colour. %>
+  <%# wall-drift: the slow color, tone and position drift that keeps the
+      screen from burning in, tinted with each member's profile color. %>
   <body class="kiosk" data-controller="wall-drift"
         data-wall-drift-colors-value="<%= (@members || []).map(&:color).uniq.to_json %>">
     <main>

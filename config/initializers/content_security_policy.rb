@@ -3,8 +3,8 @@
 # rendered on the server. Inline *scripts* are never allowed.
 #
 # style-src keeps 'unsafe-inline' because person cards and swatches carry
-# their colour as an inline custom property (style="--user-color: ...").
-# Values are validated hex colours, and CSS can't run script.
+# their color as an inline custom property (style="--user-color: ...").
+# Values are validated hex colors, and CSS can't run script.
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self

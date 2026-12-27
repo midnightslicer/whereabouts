@@ -1,5 +1,5 @@
 # The "getting started" list: the few things that make the board useful,
-# ticked off from real state. On the dashboard until dismissed or done; at
+# checked off from real state. On the dashboard until dismissed or done; at
 # the bottom of the account page until done.
 class GettingStarted
   # `skip_label`: the step can be skipped, with a button saying this.
