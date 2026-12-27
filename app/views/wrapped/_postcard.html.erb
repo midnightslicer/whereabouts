@@ -10,7 +10,7 @@
     <path class="road" d="M62 152q30 22 90 24t130 34"/>
   </svg>
   <p class="wr-greeting">Greetings from</p>
-  <p class="wr-place" style="<%= wr_fit(top.name, width: 72, max: top.name.length > 16 ? 12 : 15) %>"><%= top.name %></p>
+  <p class="wr-place" style="<%= wr_fit(top.name, width: 76, height: 40, max: 15) %>"><%= top.name %></p>
   <span class="wr-days"><strong><%= wr_number(top.days) %></strong> <%= "day".pluralize(top.days) %></span>
 </div>
 <% if rest.any? %>

@@ -10,10 +10,10 @@
     <% if mine.positive? %>
       <% chores = story.chores %>
       <% chores.each do |title, times| %>
-        <p class="wr-line"><span><%= title %></span><span>&times;<%= times %></span></p>
+        <p class="wr-line"><span><%= title %></span><span>&times;<%= wr_count(times) %></span></p>
       <% end %>
       <% more = mine - chores.sum(&:last) %>
-      <% if more.positive? %><p class="wr-line"><span>and more</span><span>&times;<%= more %></span></p><% end %>
+      <% if more.positive? %><p class="wr-line"><span>and more</span><span>&times;<%= wr_count(more) %></span></p><% end %>
       <hr>
       <p class="wr-line wr-total"><span>Total</span><strong><%= wr_number(mine) %></strong></p>
       <% if (weekday = story.todo_weekday) && mine > 2 %><p class="wr-line"><span>Busiest on</span><span><%= weekday %>s</span></p><% end %>
@@ -29,7 +29,7 @@
 </div>
 <%= wr_family do %>
   <p>
-    <strong><%= pluralize(wrapped.household_todos, "to-do") %></strong> done<% if mine.positive? %>, <%= (100.0 * mine / wrapped.household_todos).round %>% by <%= @mine ? "you" : story.first_name %><% end %>.
+    <strong><%= wr_count(wrapped.household_todos) %> <%= "to-do".pluralize(wrapped.household_todos) %></strong> done<% if mine.positive? %>, <%= (100.0 * mine / wrapped.household_todos).round %>% by <%= @mine ? "you" : story.first_name %><% end %>.
     <% if leader %>Employee of the year: <strong><%= wr_name(leader) %></strong><%= ", with #{wr_count(most)}" unless leader == story.person %>.<% end %>
   </p>
 <% end %>

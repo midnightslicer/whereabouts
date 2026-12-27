@@ -10,7 +10,7 @@
   </svg>
   <%= wr_face(story.person, class: "wr-face-big") %>
 </div>
-<h2 class="wr-role" style="<%= wr_fit(role.title, width: 86, max: 13) %>"><%= role.title %></h2>
+<h2 class="wr-role" style="<%= wr_fit(role.title, width: 86, height: 25, max: 12) %>"><%= role.title %></h2>
 <p class="wr-role-line"><strong><%= story.first_name %></strong> &middot; <%= role.line %></p>
 <% if story.results.any? %>
   <%= wr_family("Placed in the family") do %>

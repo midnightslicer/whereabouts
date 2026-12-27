@@ -2,14 +2,14 @@
 <% haunt = story.haunt_of(pet) %>
 <div class="wr-bill">
   <p class="wr-have">Have you seen</p>
-  <h2 class="wr-pet-name" style="<%= wr_fit(pet.name, width: 66, max: 17) %>"><%= pet.name %>?</h2>
+  <h2 class="wr-pet-name" style="<%= wr_fit("#{pet.name}?", width: 66, height: 22, max: 17) %>"><%= pet.name %>?</h2>
   <div class="wr-mug">
     <% if pet.photo.attached? %><%= pet_avatar_content(pet, eager: true) %><% else %><%= icon(:paw) %><% end %>
     <span class="wr-seen"><%= mine ? "Yes! #{times == 1 ? 'Once' : "×#{wr_count(times)}"}" : "Not yet" %></span>
   </div>
   <p class="wr-last">
     <% if mine %><%= wr_whose %> most-spotted pet: <strong><%= wr_times(times) %></strong>.<% else %>The family did, <strong><%= wr_times(times) %></strong>.<% end %>
-    <% if haunt %>Usually found at <strong><%= haunt %></strong>.<% end %>
+    <% if haunt %>Usually found at <strong><%= haunt.truncate(28) %></strong>.<% end %>
   </p>
 </div>
 <% favorite, family_times = story.family_pet %>

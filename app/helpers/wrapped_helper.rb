@@ -44,11 +44,31 @@ module WrappedHelper
              style: "--user-color: #{user.color}; --user-fg: #{contrast_color(user.color)}")
   end
 
-  # Type sized to fit `width` (in --u, hundredths of the page) whatever the
-  # name: the longest word decides, up to `max`.
-  def wr_fit(text, width:, max:)
-    longest = text.split(/\s+/).map(&:length).max.to_i.clamp(1, 60)
-    "font-size: calc(var(--u) * #{[ max, width / (longest * 0.66) ].min.round(2)})"
+  # Type sized to fit a box (in --u, hundredths of the page's width) whatever
+  # the name: up to `max`, smaller until its words, wrapped, fit both ways.
+  def wr_fit(text, width:, height:, max:)
+    size = max.step(3, -0.5).find do |candidate|
+      room = width / (candidate * 0.68) # characters to a line
+      wr_lines(text, room)&.then { |lines| lines * candidate <= height }
+    end
+    "font-size: calc(var(--u) * #{size || 3})"
+  end
+
+  # The same for a number, on one line: a busy year has more digits.
+  def wr_fit_number(number, width:, max:)
+    "font-size: calc(var(--u) * #{[ max, (width / (wr_count(number).length * 0.58)).round(1) ].min})"
+  end
+
+  # How many lines `text` takes at `room` characters each; nil if a word won't fit.
+  def wr_lines(text, room)
+    used = Float::INFINITY
+    text.split.inject(0) do |lines, word|
+      return if word.length > room
+
+      fits = used + 1 + word.length <= room
+      used = fits ? used + 1 + word.length : word.length
+      fits ? lines : lines + 1
+    end
   end
 
   # "level with Mandi" / "12 behind Blake" / "303 ahead of Blake".

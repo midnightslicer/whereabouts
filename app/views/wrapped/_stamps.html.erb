@@ -14,7 +14,7 @@
       <li class="wr-stamp" style="--i: <%= index %>">
         <span class="wr-stamp-face">
           <%= icon(icon_name) %>
-          <strong><%= wr_number(number) %></strong>
+          <strong style="<%= wr_fit_number(number, width: 25, max: 9) %>"><%= wr_number(number) %></strong>
           <span><%= [ noun.pluralize(number), rest ].compact.join(" ") %></span>
         </span>
       </li>
