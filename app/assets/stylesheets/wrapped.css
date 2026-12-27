@@ -322,6 +322,8 @@
 .wr-boxes .is-ready small { font-weight: 700; text-decoration: underline; }
 .wr-boxes li:not(.is-ready) .wr-face { filter: grayscale(1); }
 .wr-done { display: grid; place-items: center; min-height: 44px; padding: 0 calc(var(--u) * 8); font-weight: 750; color: var(--wr-paper); background: var(--wr-ink); border-radius: 6px; }
+.wr-keep { font-size: calc(var(--u) * 3.6); font-weight: 600; }
+.wr-keep a { color: inherit; text-decoration: underline; }
 
 /* ---------- Motion ----------
  * Each page's entrance runs when the page is shown (it's display: none

@@ -26,7 +26,7 @@ class WrappedController < ApplicationController
   # The banner was dismissed. It's still on the account page.
   def hidden
     WrappedView.mark!(current_user, current_household, @year, :hidden)
-    redirect_to root_path, status: :see_other
+    redirect_to root_path, notice: "Your #{@year} Wrapped is on your account page whenever you want it.", status: :see_other
   end
 
   # Reached the last page: answers with the mailboxes, now that they open.

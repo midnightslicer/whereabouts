@@ -51,6 +51,7 @@ class WrappedTest < ActionDispatch::IntegrationTest
     post hidden_wrapped_path(2026)
     assert_redirected_to root_path
     follow_redirect!
+    assert_select "#flash", text: /on your account page/
     assert_select "#wrapped_banner", 0
 
     get account_root_path
@@ -80,6 +81,7 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_select ".wr-boxes a", 0
 
     post viewed_wrapped_path(2026)
+    assert_select ".wr-keep a[href=?]", account_root_path(anchor: "wrapped")
     assert_select ".wr-boxes a[href=?]", person_wrapped_path(2026, @admin)
     get person_wrapped_path(2026, @admin)
     assert_response :success
