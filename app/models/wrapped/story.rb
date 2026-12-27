@@ -5,7 +5,7 @@ class Wrapped
     Role = Data.define(:title, :line)
     # { metric => [title, what they did] }; %s is the count.
     ROLES = {
-      todos: [ "The Closer", "to-do", "ticked off" ],
+      todos: [ "The Closer", "to-do", "checked off" ],
       meals: [ "Head Chef", "meal", "served to the pets" ],
       sightings: [ "Pet Detective", "pet sighting", "reported" ],
       events: [ "The Planner", "event", "on the calendar" ],

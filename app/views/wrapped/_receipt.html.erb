@@ -19,7 +19,7 @@
       <p class="wr-line"><span>Share of the family's</span><span><%= (100.0 * mine / wrapped.household_todos).round %>%</span></p>
       <% if (weekday = story.todo_weekday) && mine > 2 %><p class="wr-line"><span>Busiest on</span><span><%= weekday %>s</span></p><% end %>
     <% else %>
-      <p class="wr-line"><span>To-dos ticked off</span><span>&times;0</span></p>
+      <p class="wr-line"><span>To-dos checked off</span><span>&times;0</span></p>
       <p class="wr-line"><span>Family's total</span><span>&times;<%= wrapped.household_todos %></span></p>
       <hr>
       <p class="wr-line wr-total"><span>Owed</span><strong>1</strong></p>

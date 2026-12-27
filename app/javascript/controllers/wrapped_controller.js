@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // over each time. Numbers with data-count count up. Reaching the last page
 // of your own says you've watched it, and the answer is the mailboxes with
 // everyone's that you may now open.
-const UNTIE = 1500 // the parcel opening, before the next page
+const UNTIE = 1500 // the package opening, before the next page
 const LEAVE = 420
 
 export default class extends Controller {

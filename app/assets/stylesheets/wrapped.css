@@ -1,5 +1,5 @@
 /*
- * Whereabouts Wrapped: things out of a parcel, one to a page. Only its own
+ * Whereabouts Wrapped: things out of a package, one to a page. Only its own
  * layout links this. Colors are the --wr-* tokens in application.css.
  *
  * A page is a poster: everything on it is sized in --u, a hundredth of the
@@ -97,11 +97,11 @@
 }
 .wr-face img { width: 100%; height: 100%; object-fit: cover; }
 
-/* 1. The parcel */
+/* 1. The package */
 .wr-cover { background: var(--wr-spruce); color: var(--wr-paper); gap: calc(var(--u) * 5); }
 .wr-cover .wr-kicker { margin-bottom: calc(var(--u) * -3); }
 .wr-cover .wr-title { font-size: calc(var(--u) * 10); }
-.wr-cover .wr-parcel { margin-top: calc(var(--u) * -12); }
+.wr-cover .wr-package { margin-top: calc(var(--u) * -12); }
 
 /* 2. A sheet of stamps */
 .wr-stamps { background: var(--wr-mustard); }
@@ -335,7 +335,7 @@
   .wr-title, .wr-kicker { animation: wr-rise 480ms var(--ease-out) 120ms backwards; }
   .wr-note, .wr-sub, .wr-role-line { animation: wr-rise 480ms var(--ease-out) 900ms backwards; }
 
-  .wr-cover .wr-parcel { animation: wr-land 800ms var(--ease-out) 150ms backwards; }
+  .wr-cover .wr-package { animation: wr-land 800ms var(--ease-out) 150ms backwards; }
   .wr-cover:not(.is-open) .bow { animation: wr-tug 2600ms ease-in-out 1600ms infinite; transform-origin: 150px 112px; }
   .is-open :is(.wr-title, .wr-kicker, .wr-hint) { opacity: 0; transition: opacity 300ms; }
   .is-open .twine { animation: wr-untie 520ms ease-in forwards; }

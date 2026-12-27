@@ -178,7 +178,7 @@ server; see `Backup` below).
   both watched your own, else 404. Its pages (`views/wrapped/_<page>`) have
   their own layout, `wrapped.css` (everything sized in `--u` so a page always
   fits; `wr-*` classes; `--wr-*` tokens, the same in light and dark, in
-  application.css with the parcel and the banner) and the `wrapped` and
+  application.css with the package and the banner) and the `wrapped` and
   `wrapped-popup` controllers (`bundles/wrapped`).
 - Sign-in is the `hearth_auth` gem (pinned to a tag in the `Gemfile`; its
   README says how to update it): `hearth_auth_routes` in `config/routes.rb`

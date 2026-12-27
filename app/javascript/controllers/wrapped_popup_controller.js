@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// "There's a parcel at the door" on the home page (wrapped/_invitation).
+// "There's a package at the door" on the home page (wrapped/_invitation).
 // Opens by itself until it's closed, which is saved, and leaves the banner
 // behind it. Following "Open it" doesn't close it, so it counts only once
 // someone has really turned it down.

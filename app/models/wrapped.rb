@@ -113,7 +113,7 @@ class Wrapped
     end
   end
 
-  # [person, title, finished at] for each to-do ticked off.
+  # [person, title, finished at] for each to-do checked off.
   def todos
     @todos ||= household.tasks.completed.untimed.where(private: false, finished_at: range)
                         .pluck(:finished_by_id, :title, :finished_at)

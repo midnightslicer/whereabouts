@@ -1517,7 +1517,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .app-version { margin: 2rem 0 0; text-align: center; }
 
 /* ---------- Whereabouts Wrapped ----------
- * The parcel at the door: the home page's popup and banner, and the parcel
+ * The package at the door: the home page's popup and banner, and the package
  * itself, which is also the first page (wrapped.css has the rest). Paper,
  * twine and paint are the same day and night, so these tokens have no dark
  * version. Sizes are in --u, a hundredth of the page's width there. */
@@ -1577,27 +1577,27 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .wrapped-popup::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
 .wrapped-popup h1 { font-size: 1.5rem; margin: 0; text-wrap: balance; }
 .wrapped-popup > p { margin-top: 1.5rem; text-wrap: pretty; }
-.wrapped-popup .wr-parcel { margin-top: -1.75rem; }
+.wrapped-popup .wr-package { margin-top: -1.75rem; }
 .wrapped-popup .wrapped-popup-keep { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--text-muted); }
 .wrapped-popup .form-actions { flex-direction: column; align-items: stretch; margin-top: 1rem; }
 .wrapped-popup .form-actions .btn { width: 100%; justify-content: center; }
 
-.wr-parcel { position: relative; width: calc(var(--u) * 82); margin: 0 auto; }
-.wr-parcel svg { display: block; width: 100%; overflow: visible; }
-.wr-parcel .front { fill: var(--wr-kraft); }
-.wr-parcel .crease { fill: none; stroke: var(--wr-kraft-dark); stroke-width: 2; }
-.wr-parcel .inside { fill: var(--wr-kraft-deep); }
-.wr-parcel :is(.flap-front, .flap-back) { fill: var(--wr-kraft-light); stroke: var(--wr-kraft-dark); stroke-width: 1.5; }
-.wr-parcel .flap-front { transform-origin: 150px 140px; }
-.wr-parcel .flap-back { transform-origin: 150px 84px; }
-.wr-parcel .twine { fill: none; stroke: var(--wr-ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-.wr-parcel .twine path { stroke: var(--me, var(--accent)); stroke-width: 6; }
-.wr-parcel .treats { visibility: hidden; }
-.wr-parcel .treat { stroke: var(--wr-ink); stroke-width: 2.5; fill: var(--wr-paper); transform-box: fill-box; transform-origin: center; }
-.wr-parcel .t1 .ink { fill: var(--wr-blue); }
-.wr-parcel .t2 { fill: var(--wr-mustard); }
-.wr-parcel .t2 .ink { fill: var(--wr-tomato); }
-.wr-parcel .t3 .ink { fill: var(--me, var(--accent)); }
+.wr-package { position: relative; width: calc(var(--u) * 82); margin: 0 auto; }
+.wr-package svg { display: block; width: 100%; overflow: visible; }
+.wr-package .front { fill: var(--wr-kraft); }
+.wr-package .crease { fill: none; stroke: var(--wr-kraft-dark); stroke-width: 2; }
+.wr-package .inside { fill: var(--wr-kraft-deep); }
+.wr-package :is(.flap-front, .flap-back) { fill: var(--wr-kraft-light); stroke: var(--wr-kraft-dark); stroke-width: 1.5; }
+.wr-package .flap-front { transform-origin: 150px 140px; }
+.wr-package .flap-back { transform-origin: 150px 84px; }
+.wr-package .twine { fill: none; stroke: var(--wr-ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.wr-package .twine path { stroke: var(--me, var(--accent)); stroke-width: 6; }
+.wr-package .treats { visibility: hidden; }
+.wr-package .treat { stroke: var(--wr-ink); stroke-width: 2.5; fill: var(--wr-paper); transform-box: fill-box; transform-origin: center; }
+.wr-package .t1 .ink { fill: var(--wr-blue); }
+.wr-package .t2 { fill: var(--wr-mustard); }
+.wr-package .t2 .ink { fill: var(--wr-tomato); }
+.wr-package .t3 .ink { fill: var(--me, var(--accent)); }
 .wr-label {
   position: absolute;
   left: 54%;
@@ -1620,7 +1620,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .wr-label small { font-size: 1em; color: inherit; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wrapped-popup .wr-parcel { animation: wr-knock 900ms var(--ease-out) 350ms backwards; }
+  .wrapped-popup .wr-package { animation: wr-knock 900ms var(--ease-out) 350ms backwards; }
 }
 @keyframes wr-knock {
   0%, 100% { rotate: 0deg; }

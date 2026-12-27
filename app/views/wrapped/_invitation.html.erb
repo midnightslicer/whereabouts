@@ -11,8 +11,8 @@
   <dialog id="wrapped_popup" class="wrapped-popup" aria-labelledby="wrapped_popup_title" closedby="any"
           data-controller="wrapped-popup" data-wrapped-popup-url-value="<%= closed_wrapped_path(year) %>"
           data-action="close->wrapped-popup#closed">
-    <h1 id="wrapped_popup_title">There's a parcel at the door</h1>
-    <div style="--me: <%= current_user.color %>"><%= render "wrapped/parcel", label: current_user.display_name, line: current_household.name, year: year %></div>
+    <h1 id="wrapped_popup_title">There's a package at the door</h1>
+    <div style="--me: <%= current_user.color %>"><%= render "wrapped/package", label: current_user.display_name, line: current_household.name, year: year %></div>
     <p>Your <%= year %>, wrapped: where you were, what you got done, and who fed the pets the most.</p>
     <div class="form-actions">
       <%= link_to "Open it", wrapped_path(year), class: "btn btn-primary", autofocus: true %>

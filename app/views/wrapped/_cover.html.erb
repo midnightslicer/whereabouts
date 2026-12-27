@@ -1,4 +1,4 @@
 <p class="wr-kicker"><%= @mine ? "Special delivery" : "You've opened" %></p>
-<h2 class="wr-title"><%= @mine ? "A parcel for #{story.first_name}" : "#{story.first_name}'s parcel" %></h2>
-<%= render "wrapped/parcel", label: story.person.display_name, line: wrapped.household.name, year: wrapped.year %>
+<h2 class="wr-title"><%= @mine ? "A package for #{story.first_name}" : "#{story.first_name}'s package" %></h2>
+<%= render "wrapped/package", label: story.person.display_name, line: wrapped.household.name, year: wrapped.year %>
 <p class="wr-hint"><%= wr_dates(wrapped) %><br><strong>Tap to untie it</strong></p>
