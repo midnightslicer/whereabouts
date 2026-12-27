@@ -134,6 +134,41 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_no_match(/surprise|Secret|Clinic/, response.body)
   end
 
+  test "a calendar event counts as a status and as planning, synced or not" do
+    travel_to zone.local(2026, 12, 11, 12)
+    feed = CalendarFeed.new(household: @smiths, user: @member, url: "https://example.com/a.ics", availability: "busy")
+    feed.save!(validate: false)
+    series = CalendarSeries.create!(calendar_feed: feed, uid: "church")
+    [ series, nil ].each_with_index do |from, hour|
+      event = @smiths.tasks.create!(title: "Church", availability: "busy", starts_at: hour.hours.from_now, ends_at: (hour + 1).hours.from_now,
+                                    calendar_series: from, calendar_key: (0 if from))
+      event.assignments.create!(user: @member, status: "accepted")
+    end
+    StatusUpdate.create!(user: @member, availability: "busy")
+    travel_to zone.local(2027, 1, 1, 9)
+
+    wrapped = Wrapped.new(@smiths, 2026)
+    assert_equal({ "busy" => 3 }, wrapped.story(@member).statuses)
+    assert_equal 3, wrapped.count(:quiet, @member)
+    assert_equal 2, wrapped.count(:events, @member)
+    get wrapped_path(2026)
+    assert_select ".wr-sign-card", text: /Do not disturb\s+3 times/
+  end
+
+  test "each day's work hours count as a status, by the schedule they had then, days off aside" do
+    weekdays = ->(days) { days.map { |day| { weekday: day, from_time: "09:00", until_time: "17:00", place: "Office" } } }
+    # Mondays and Tuesdays from Dec 14; only Mondays, text only, from Dec 28.
+    WorkScheduleVersion.create!(user: @member, effective_at: zone.local(2026, 12, 14, 8), availability: "busy", shifts: weekdays.([ 1, 2 ]))
+    WorkScheduleVersion.create!(user: @member, effective_at: zone.local(2026, 12, 28, 8), availability: "text", shifts: weekdays.([ 1 ]))
+    @member.days_off.create!(starts_on: "2026-12-22", ends_on: "2026-12-22")
+
+    story = Wrapped.new(@smiths, 2026).story(@member)
+    assert_equal({ "busy" => 3, "text" => 1 }, story.statuses) # 14, 15, 21; 28
+    assert_equal 4, story.places.find { |place| place.name == "Office" }.days
+    early = Wrapped.new(@smiths, 2026, now: zone.local(2026, 12, 14, 8, 30)).story(@member)
+    assert_empty early.statuses, "not before the day's work starts"
+  end
+
   test "places count the days the board had them there, within the year" do
     place = Wrapped.new(@smiths, 2026).story(@member).places.first
     assert_equal 22, place.days # Dec 10 to 31

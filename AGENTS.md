@@ -166,7 +166,8 @@ server; see `Backup` below).
   (`small_photo :avatar`) is the one way to give a model a photo.
 - Whereabouts Wrapped (`/wrapped/:year`): `Wrapped` adds up a household's
   year from the history the app keeps (nothing is stored; private items are
-  never counted, synced calendar events don't count toward planning),
+  never counted; a status counts whether set by hand, by an event (synced ones
+  included) or by a day's work hours),
   `Wrapped::Story` is one person's pages and leaves out any with nothing to
   say, and `WrappedView` is where someone is with a year (`closed_at` the
   popup, `hidden_at` the home page banner, `viewed_at` the last page). A year

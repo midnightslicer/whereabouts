@@ -101,8 +101,16 @@ class Wrapped
                             .pluck(:reported_by_id, :subject_id, :location_id, :created_at)
   end
 
+  # { [user_id, "busy"] => times }: set by hand, by an event on their
+  # schedule, synced ones included (keeping a calendar right is work too),
+  # or by a day's work hours.
   def statuses
-    @statuses ||= StatusUpdate.where(user_id: members.map(&:id), created_at: range).group(:user_id, :availability).count
+    @statuses ||= begin
+      by_hand = StatusUpdate.where(user_id: members.map(&:id), created_at: range).group(:user_id, :availability).count
+      by_event = events.flat_map { |event| event.fourth.map { |id| [ id, event.fifth ] } }.tally
+      by_work = shifts_worked.map { |id, _, _, status| [ id, status ] }.tally
+      [ by_event, by_work ].reduce(by_hand) { |all, more| all.merge(more) { |_, a, b| a + b } }
+    end
   end
 
   # [person, title, finished at] for each to-do ticked off.
@@ -153,7 +161,7 @@ class Wrapped
       todos: todos.map(&:first).tally,
       places: places.transform_values(&:size),
       checkins: checkins.map(&:first).tally,
-      events: events.reject(&:fifth).flat_map(&:fourth).tally, # a synced calendar plans itself
+      events: events.flat_map(&:fourth).tally,
       quiet: statuses.each_with_object(Hash.new(0)) { |((id, kind), n), sum| sum[id] += n if kind == "busy" }
     }.transform_values { |tally| tally.except(nil) }
   end
@@ -164,11 +172,11 @@ class Wrapped
                            .pluck(:subject_id, :location_id, :created_at)
   end
 
-  # Events that weren't skipped: [starts at, location, typed place, [people], synced?].
+  # Events that weren't skipped: [starts at, location, typed place, [people], status].
   def events
     @events ||= household.tasks.timed.where(private: false, starts_at: range).where.not(status: :undone)
                          .includes(:assignments)
-                         .map { |task| [ task.starts_at, task.location_id, task.place, task.assignments.select(&:accepted?).map(&:user_id), task.calendar_series_id.present? ] }
+                         .map { |task| [ task.starts_at, task.location_id, task.place, task.assignments.select(&:accepted?).map(&:user_id), task.availability ] }
   end
 
   def activity_dates
@@ -206,18 +214,30 @@ class Wrapped
     end
   end
 
-  # Work hours at a place, by the schedule they had on each day.
+  # Work hours at a place.
   def add_work_days(days)
-    versions = WorkScheduleVersion.where(user_id: members.map(&:id), effective_at: ...range.end).order(:effective_at, :id).group_by(&:user_id)
-    off = DayOff.where(user_id: versions.keys).group_by(&:user_id)
-    versions.each do |id, all|
-      (all.first.effective_at.in_time_zone(zone).to_date.clamp(range.begin.to_date, nil)..last_day).each do |date|
-        next if off[id]&.any? { |day| day.covers?(date) }
+    shifts_worked.each do |id, date, place, _|
+      key = typed_place(place)
+      days[id][key] << date if key
+    end
+  end
 
-        version = all.reverse_each.find { |candidate| candidate.effective_at.in_time_zone(zone).to_date <= date }
-        shift = version&.shifts&.find { |candidate| candidate["weekday"] == date.wday }
-        key = shift && typed_place(shift["place"])
-        days[id][key] << date if key
+  # Each day's work hours that have begun, days off aside, by the schedule
+  # they had on that day: [person, date, place, status].
+  def shifts_worked
+    @shifts_worked ||= begin
+      versions = WorkScheduleVersion.where(user_id: members.map(&:id), effective_at: ...range.end).order(:effective_at, :id).group_by(&:user_id)
+      off = DayOff.where(user_id: versions.keys).group_by(&:user_id)
+      versions.flat_map do |id, all|
+        (all.first.effective_at.in_time_zone(zone).to_date.clamp(range.begin.to_date, nil)..last_day).filter_map do |date|
+          next if off[id]&.any? { |day| day.covers?(date) }
+
+          version = all.reverse_each.find { |candidate| candidate.effective_at.in_time_zone(zone).to_date <= date }
+          shift = version.shifts.find { |candidate| candidate["weekday"] == date.wday }
+          next unless shift && zone.parse("#{date.iso8601} #{shift['from_time']}") < range.end
+
+          [ id, date, shift["place"], version.availability ]
+        end
       end
     end
   end

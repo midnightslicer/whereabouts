@@ -15,6 +15,7 @@
   <% end %>
 </ul>
 <p class="wr-note">
+  Set by hand, calendar or work hours.
   <% if leader == story.person %>Nobody hung up Do not disturb more often.
   <% elsif leader %>Quietest door in the family: <strong><%= Wrapped::Story.first_name(leader) %></strong>, Do not disturb <%= wr_times(most) %>.
   <% else %>Nobody in the family needed Do not disturb.<% end %>
