@@ -1,17 +1,9 @@
 <% role = story.role %>
 <div class="wr-bunting" aria-hidden="true"><% 9.times do |i| %><i style="--i: <%= i %>"></i><% end %></div>
-<p class="wr-kicker">And the ribbon goes to</p>
-<div class="wr-rosette">
-  <svg viewBox="0 0 200 250" aria-hidden="true">
-    <g class="tails"><path d="M74 130 44 244l28-14 18 18 22-110Z"/><path d="M126 130l30 114-28-14-18 18-22-110Z"/></g>
-    <g class="ruffle"><% 24.times do |i| %><ellipse cx="100" cy="22" rx="14" ry="20" transform="rotate(<%= i * 15 %> 100 100)"/><% end %></g>
-    <circle class="ring" cx="100" cy="100" r="70"/>
-    <circle class="disc" cx="100" cy="100" r="62"/>
-  </svg>
-  <%= wr_face(story.person, class: "wr-face-big") %>
-</div>
-<h2 class="wr-role" style="<%= wr_fit(role.title, width: 86, height: 25, max: 12) %>"><%= role.title %></h2>
-<p class="wr-role-line"><strong><%= story.first_name %></strong> &middot; <%= role.line %></p>
+<p class="wr-kicker">And the award goes to</p>
+<%= render "wrapped/rosette", person: story.person, role: role %>
+<h2 class="wr-role wr-sash" style="<%= wr_fit(role.title, width: 74, height: 20, max: 10) %>"><%= role.title %></h2>
+<p class="wr-role-line"><strong><%= story.first_name %></strong> &middot; <%= wrapped.year %></p>
 <% if story.results.any? %>
   <%= wr_family("Placed in the family") do %>
     <ul class="wr-results">

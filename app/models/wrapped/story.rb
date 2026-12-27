@@ -2,18 +2,18 @@ class Wrapped
   # One person's Wrapped: what each page says about them, against the rest
   # of the household. Pages with nothing to say are left out.
   class Story
-    Role = Data.define(:title, :line)
-    # { metric => [title, what they did] }; %s is the count.
+    Role = Data.define(:title, :emblem)
+    # { metric => [title, the icon on its medal] }
     ROLES = {
-      todos: [ "The Closer", "to-do", "checked off" ],
-      meals: [ "Head Chef", "meal", "served to the pets" ],
-      sightings: [ "Pet Detective", "pet sighting", "reported" ],
-      events: [ "The Planner", "event", "on the calendar" ],
-      checkins: [ "Town Crier", "“I'm at” update", "for the family" ],
-      places: [ "The Explorer", "place", "visited" ],
-      quiet: [ "Keeper of the Peace", "Do not disturb sign", "hung up" ]
+      todos: [ "The Closer", :check ],
+      meals: [ "Head Chef", :chef_hat ],
+      sightings: [ "Pet Detective", :search ],
+      events: [ "The Planner", :calendar ],
+      checkins: [ "Town Crier", :megaphone ],
+      places: [ "The Explorer", :compass ],
+      quiet: [ "Keeper of the Peace", :moon ]
     }.freeze
-    FAMILY_PAGES = %i[stamps cans].freeze
+    FAMILY_PAGES = %i[stamps cans awards].freeze
     PERSON_PAGES = %i[postcard receipt poster hanger ribbon].freeze
     # Contests on the ribbon page.
     EVENTS = { meals: "Pet feeding", sightings: "Pet spotting", todos: "To-dos", places: "Getting around" }.freeze
@@ -26,7 +26,7 @@ class Wrapped
       @wrapped, @person = wrapped, person
     end
 
-    # The family's first, then this person's own.
+    # The family's first, then this person's own, then everyone's awards.
     def pages
       [
         :cover, :stamps,
@@ -35,7 +35,9 @@ class Wrapped
         (:receipt if wrapped.household_todos.positive?),
         (:poster if poster_pet),
         (:hanger if statuses.any?),
-        :ribbon, :mailboxes
+        :ribbon,
+        (:awards if wrapped.members.many?),
+        :mailboxes
       ].compact
     end
 
@@ -107,12 +109,14 @@ class Wrapped
 
     def top_status = statuses.max_by { |kind, n| [ n, kind == "busy" ? 1 : 0 ] }&.first
 
+    # Their award. It's theirs whatever place they came, so nothing by it
+    # says how it was won (Wrapped#roles).
     def role
       metric = wrapped.roles[person.id]
-      return pet_role || Role.new("Rookie of the Year", "Just getting started. Next year is wide open.") unless metric
-
-      title, noun, rest = ROLES.fetch(metric)
-      Role.new(title, "#{ActiveSupport::NumberHelper.number_to_delimited(count(metric))} #{noun.pluralize(count(metric))} #{rest}")
+      if metric then Role.new(*ROLES.fetch(metric))
+      elsif poster_pet&.last then Role.new("#{poster_pet.first.name}'s Lookout", :paw)
+      else Role.new("Rookie of the Year", :sparkles)
+      end
     end
 
     # [[contest, place, how many took part], ...] where they have a score.
@@ -123,11 +127,6 @@ class Wrapped
     end
 
     private
-
-    def pet_role
-      pet, times, mine = poster_pet
-      Role.new("#{pet.name}'s Lookout", "Kept an eye on #{pet.name} #{times == 1 ? 'once' : "#{times} times"}") if mine
-    end
 
     def mine_from(rows) = rows.select { |row| row.first == person.id }
 

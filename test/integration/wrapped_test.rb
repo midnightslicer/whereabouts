@@ -107,14 +107,15 @@ class WrappedTest < ActionDispatch::IntegrationTest
 
   test "every page renders for someone busy and for someone who did nothing" do
     get wrapped_path(2026)
-    assert_select ".wr-page", 8 # no status set, so no door sign
+    assert_select ".wr-page", 9 # no status set, so no door sign
     assert_select ".wr-slip", text: /Sweep the barn/
     assert_select ".wr-pet-name", text: "Rex?"
     assert_select ".wr-last", text: /Your most-spotted pet: once/
     assert_select ".wr-family-pet", text: /Rex, once/
     # The family's pages first, then their own, each saying which it is.
-    assert_equal %w[cover stamps cans postcard receipt poster ribbon mailboxes], css_select(".wr-page").map { |page| page["data-page"] }
-    assert_select ".wr-badge.is-family", 2
+    assert_equal %w[cover stamps cans postcard receipt poster ribbon awards mailboxes], css_select(".wr-page").map { |page| page["data-page"] }
+    assert_select ".wr-badge.is-family", 3
+    assert_select ".wr-honors li .wr-medal svg", css_select(".wr-boxes li").size
     assert_select ".wr-badge:not(.is-family)", text: /Just you/, count: 4
     assert_select ".wr-receipt .wr-family", text: /1 to-do done, 100% by you/
     sign_in @admin
