@@ -8,9 +8,13 @@
     <span class="wr-seen"><%= mine ? "Yes! #{times == 1 ? 'Once' : "×#{wr_count(times)}"}" : "Not yet" %></span>
   </div>
   <p class="wr-last">
-    <% if mine %><%= wr_who %> reported <%= pet.name %> <strong><%= wr_times(times) %></strong>.<% else %>The family did, <strong><%= wr_times(times) %></strong>.<% end %>
+    <% if mine %><%= wr_whose %> most-spotted pet: <strong><%= wr_times(times) %></strong>.<% else %>The family did, <strong><%= wr_times(times) %></strong>.<% end %>
     <% if haunt %>Usually found at <strong><%= haunt %></strong>.<% end %>
   </p>
+  <% if mine %>
+    <% favorite, family_times = story.family_pet %>
+    <p class="wr-family-pet">The family's most spotted: <strong><%= favorite == pet ? "#{pet.name} too" : favorite.name %></strong>, <%= wr_times(family_times) %></p>
+  <% end %>
 </div>
 <ol class="wr-tips" aria-label="Most pet sightings">
   <% story.standings(:sightings, 3).each_with_index do |(user, count), index| %>

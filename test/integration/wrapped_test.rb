@@ -108,6 +108,8 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_select ".wr-page", 8 # no status set, so no door sign
     assert_select ".wr-slip", text: /Sweep the barn/
     assert_select ".wr-pet-name", text: "Rex?"
+    assert_select ".wr-last", text: /Your most-spotted pet: once/
+    assert_select ".wr-family-pet", text: /Rex too, once/
     sign_in @admin
     get wrapped_path(2026)
     assert_response :success

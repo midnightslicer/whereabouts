@@ -244,7 +244,8 @@
 .wr-mug img { width: 100%; height: 100%; object-fit: cover; }
 .wr-mug .icon { width: 50%; height: 50%; }
 .wr-seen { position: absolute; right: calc(var(--u) * -9); bottom: calc(var(--u) * -3); padding: calc(var(--u) * 0.6) calc(var(--u) * 2.6); font-size: calc(var(--u) * 8); font-weight: 900; line-height: 1.1; white-space: nowrap; color: var(--wr-paper); background: var(--wr-tomato); border: calc(var(--u) * 0.8) solid var(--wr-paper); outline: calc(var(--u) * 0.6) solid var(--wr-tomato); rotate: -10deg; }
-.wr-last { text-wrap: balance; }
+.wr-last { margin-top: calc(var(--u) * 2.5) !important; text-wrap: balance; }
+.wr-family-pet { text-wrap: balance; font-size: calc(var(--u) * 3.5); }
 .wr-tips { display: flex; gap: calc(var(--u) * 2); }
 .wr-tips li { display: grid; width: calc(var(--u) * 26); padding: calc(var(--u) * 1.6); line-height: 1.15; background: var(--wr-paper); font-size: calc(var(--u) * 3.3); }
 .wr-tips strong { font-size: calc(var(--u) * 6.6); font-weight: 850; }

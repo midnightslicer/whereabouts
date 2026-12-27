@@ -84,9 +84,12 @@ class Wrapped
       return @poster_pet if defined?(@poster_pet)
 
       mine = favorite(mine_from(wrapped.sightings).map(&:second))
-      theirs = mine || favorite(wrapped.sightings.map(&:second))
+      theirs = mine || family_pet
       @poster_pet = theirs && [ *theirs, mine.present? ]
     end
+
+    # The pet the whole household reported most: [pet, times].
+    def family_pet = favorite(wrapped.sightings.map(&:second))
 
     # Where that pet was most often seen, by anyone.
     def haunt_of(pet)
