@@ -7,7 +7,6 @@
       <%= render "wrapped/rosette", person: person, role: role %>
       <strong class="wr-sash"><%= role.title.truncate(26) %></strong>
       <span><%= person == current_user ? "You" : Wrapped::Story.first_name(person) %></span>
-      <small><%= role.reason %></small>
     </li>
   <% end %>
 </ul>

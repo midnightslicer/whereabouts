@@ -9,7 +9,7 @@ class Wrapped
       meals: [ "Head Chef", :chef_hat, "for feeding the pets" ],
       sightings: [ "Pet Detective", :search, "for tracking down the pets" ],
       events: [ "The Planner", :calendar, "for filling the calendar" ],
-      checkins: [ "The Broadcaster", :megaphone, "for keeping everyone posted" ],
+      checkins: [ "Town Crier", :megaphone, "for keeping everyone posted" ],
       places: [ "The Explorer", :compass, "for getting out and about" ],
       quiet: [ "Keeper of the Peace", :moon, "for guarding the quiet" ]
     }.freeze
