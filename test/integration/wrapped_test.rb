@@ -123,6 +123,7 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".wr-receipt .wr-title", text: "No charge this year"
     assert_select ".wr-role", text: "Rookie of the Year"
+    assert_select ".wr-role-line", text: /, for just getting started/
   end
 
   test "private items aren't shown or counted" do

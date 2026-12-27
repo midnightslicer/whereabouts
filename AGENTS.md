@@ -171,8 +171,8 @@ server; see `Backup` below).
   `Wrapped::Story` is one person's pages, the family's first and then their
   own (`FAMILY_PAGES`, `PERSON_PAGES`: a badge says which, and on their own
   pages the family goes in a `wr_family` box) and everyone's awards, leaving
-  out any with nothing to say (an award is for fun: the page never says how it
-  was won), and `WrappedView` is where someone is with a year (`closed_at` the
+  out any with nothing to say (an award is for fun: it says what it's
+  for, never how it was won), and `WrappedView` is where someone is with a year (`closed_at` the
   popup, `hidden_at` the home page banner, `viewed_at` the last page). A year
   is out from January 1 of the next on the household's clock
   (`Wrapped.latest_year`), for whoever had joined by then; development shows

@@ -352,11 +352,13 @@
 .wr-awards { --page: var(--wr-spruce); background: var(--page); color: var(--wr-paper); }
 .wr-honors { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 2.4) calc(var(--u) * 1); width: calc(var(--u) * 92); }
 .wr-honors li { display: grid; justify-items: center; align-content: start; width: calc(var(--u) * 30); font-size: calc(var(--u) * 3.4); line-height: 1.1; }
-.wr-honors .wr-rosette { width: calc(var(--u) * 23); }
+.wr-honors .wr-rosette { width: calc(var(--u) * 21); }
 .wr-honors .wr-face-big { font-size: calc(var(--u) * 5.5); }
 .wr-honors .wr-medal { border-width: calc(var(--u) * 0.5); }
 .wr-honors .wr-sash { display: grid; place-items: center; margin-top: calc(var(--u) * -6); min-height: 2.7em; max-width: 100%; font-weight: 800; text-wrap: balance; }
 .wr-honors li > span { margin-top: calc(var(--u) * 0.8); font-weight: 650; }
+.wr-honors small { max-width: calc(var(--u) * 25); font-size: calc(var(--u) * 2.9); text-wrap: balance; }
+.wr-honors.is-many small { display: none; } /* no room; their own page says it */
 .wr-honors.is-many li { width: calc(var(--u) * 22); font-size: calc(var(--u) * 2.7); }
 .wr-honors.is-many .wr-rosette { width: calc(var(--u) * 17); }
 

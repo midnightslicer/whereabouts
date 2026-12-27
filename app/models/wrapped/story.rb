@@ -2,16 +2,16 @@ class Wrapped
   # One person's Wrapped: what each page says about them, against the rest
   # of the household. Pages with nothing to say are left out.
   class Story
-    Role = Data.define(:title, :emblem)
-    # { metric => [title, the icon on its medal] }
+    Role = Data.define(:title, :emblem, :reason)
+    # { metric => [title, the icon on its medal, what it's for] }
     ROLES = {
-      todos: [ "The Closer", :check ],
-      meals: [ "Head Chef", :chef_hat ],
-      sightings: [ "Pet Detective", :search ],
-      events: [ "The Planner", :calendar ],
-      checkins: [ "Town Crier", :megaphone ],
-      places: [ "The Explorer", :compass ],
-      quiet: [ "Keeper of the Peace", :moon ]
+      todos: [ "The Closer", :check, "for getting things done" ],
+      meals: [ "Head Chef", :chef_hat, "for feeding the pets" ],
+      sightings: [ "Pet Detective", :search, "for tracking down the pets" ],
+      events: [ "The Planner", :calendar, "for filling the calendar" ],
+      checkins: [ "The Broadcaster", :megaphone, "for keeping everyone posted" ],
+      places: [ "The Explorer", :compass, "for getting out and about" ],
+      quiet: [ "Keeper of the Peace", :moon, "for guarding the quiet" ]
     }.freeze
     FAMILY_PAGES = %i[stamps cans awards].freeze
     PERSON_PAGES = %i[postcard receipt poster hanger ribbon].freeze
@@ -109,13 +109,13 @@ class Wrapped
 
     def top_status = statuses.max_by { |kind, n| [ n, kind == "busy" ? 1 : 0 ] }&.first
 
-    # Their award. It's theirs whatever place they came, so nothing by it
-    # says how it was won (Wrapped#roles).
+    # Their award. It's theirs whatever place they came, so it says
+    # what it's for, never how it was won (Wrapped#roles).
     def role
       metric = wrapped.roles[person.id]
       if metric then Role.new(*ROLES.fetch(metric))
-      elsif poster_pet&.last then Role.new("#{poster_pet.first.name}'s Lookout", :paw)
-      else Role.new("Rookie of the Year", :sparkles)
+      elsif poster_pet&.last then Role.new("#{poster_pet.first.name}'s Lookout", :paw, "for watching over #{poster_pet.first.name}")
+      else Role.new("Rookie of the Year", :sparkles, "for just getting started")
       end
     end
 

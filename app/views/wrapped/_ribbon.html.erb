@@ -3,7 +3,7 @@
 <p class="wr-kicker">And the award goes to</p>
 <%= render "wrapped/rosette", person: story.person, role: role %>
 <h2 class="wr-role wr-sash" style="<%= wr_fit(role.title, width: 74, height: 20, max: 10) %>"><%= role.title %></h2>
-<p class="wr-role-line"><strong><%= story.first_name %></strong> &middot; <%= wrapped.year %></p>
+<p class="wr-role-line"><strong><%= story.first_name %></strong>, <%= role.reason %></p>
 <% if story.results.any? %>
   <%= wr_family("Placed in the family") do %>
     <ul class="wr-results">
