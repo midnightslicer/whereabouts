@@ -1,0 +1,158 @@
+require "test_helper"
+
+# Whereabouts Wrapped: when it arrives, the popup and banner, whose you may
+# see, and that private things stay out of it.
+class WrappedTest < ActionDispatch::IntegrationTest
+  setup do
+    @smiths = households(:smiths)
+    @smiths.update!(time_zone: "Central Time (US & Canada)")
+    @admin, @member = users(:admin), users(:member)
+    HouseholdMembership.update_all(created_at: Time.utc(2026, 11, 1))
+    User.update_all(last_seen_version: AppVersion::CURRENT)
+    @barn = @smiths.all_locations.create!(name: "Barn")
+    @rex = @smiths.all_pets.create!(name: "Rex")
+    travel_to zone.local(2026, 12, 10, 12)
+    3.times { @smiths.feedings.create!(pet: @rex, fed_by: @member) }
+    @smiths.location_reports.create!(subject: @rex, location: @barn, reported_by: @member)
+    @smiths.location_reports.create!(subject: @member, location: @barn, reported_by: @member)
+    todo("Sweep the barn", @member)
+    travel_to zone.local(2027, 1, 1, 9)
+    sign_in @member.reload
+  end
+
+  test "it arrives January 1 on the household's clock" do
+    assert_equal 2025, Wrapped.latest_year(@smiths, zone.local(2026, 12, 31, 23, 59))
+    assert_equal 2026, Wrapped.latest_year(@smiths, zone.local(2027, 1, 1))
+
+    travel_to zone.local(2026, 12, 31, 23, 59)
+    get root_path
+    assert_select "#wrapped_popup, #wrapped_banner", 0
+    get wrapped_path(2026)
+    assert_response :not_found
+  end
+
+  test "someone who joined afterwards has none for that year" do
+    @member.household_memberships.update_all(created_at: zone.local(2027, 1, 1, 1))
+    get root_path
+    assert_select "#wrapped_banner", 0
+    get wrapped_path(2026)
+    assert_response :not_found
+  end
+
+  test "a popup until it's closed, then a banner until it's dismissed, and always on the account page" do
+    get root_path
+    assert_select "dialog#wrapped_popup"
+    post closed_wrapped_path(2026)
+    assert_response :no_content
+
+    get root_path
+    assert_select "#wrapped_popup", 0
+    assert_select "#wrapped_banner a[href=?]", wrapped_path(2026)
+    post hidden_wrapped_path(2026)
+    assert_redirected_to root_path
+    follow_redirect!
+    assert_select "#wrapped_banner", 0
+
+    get account_root_path
+    assert_select "#wrapped a[href=?]", wrapped_path(2026)
+  end
+
+  test "watching it to the end puts the banner away, even after closing the popup" do
+    post closed_wrapped_path(2026)
+    post viewed_wrapped_path(2026)
+    assert_response :success
+    first = WrappedView.find_by(user: @member).viewed_at
+    travel 1.hour
+    post viewed_wrapped_path(2026)
+    assert_equal first, WrappedView.find_by(user: @member).viewed_at
+    get root_path
+    assert_select "#wrapped_popup, #wrapped_banner", 0
+  end
+
+  test "someone else's opens only once you've both watched your own" do
+    get person_wrapped_path(2026, @admin)
+    assert_response :not_found
+
+    WrappedView.mark!(@admin, @smiths, 2026, :viewed)
+    get person_wrapped_path(2026, @admin)
+    assert_response :not_found, "not before watching your own"
+    get wrapped_path(2026)
+    assert_select ".wr-boxes a", 0
+
+    post viewed_wrapped_path(2026)
+    assert_select ".wr-boxes a[href=?]", person_wrapped_path(2026, @admin)
+    get person_wrapped_path(2026, @admin)
+    assert_response :success
+
+    WrappedView.where(user: @admin).delete_all
+    get person_wrapped_path(2026, @admin)
+    assert_response :not_found, "not before they've watched theirs"
+    post viewed_wrapped_path(2026)
+    assert_select ".wr-boxes li:not(.is-ready)", text: /Not opened yet/
+  end
+
+  test "another household's people and years are never shown" do
+    other = User.create!(email: "other@example.test", password: "password123456", display_name: "Other")
+    WrappedView.mark!(@member, @smiths, 2026, :viewed)
+    get person_wrapped_path(2026, other)
+    assert_response :not_found
+    get wrapped_path(2031)
+    assert_response :not_found
+    sign_out @member
+    get wrapped_path(2026)
+    assert_response :redirect
+  end
+
+  test "every page renders for someone busy and for someone who did nothing" do
+    get wrapped_path(2026)
+    assert_select ".wr-page", 8 # no status set, so no door sign
+    assert_select ".wr-slip", text: /Sweep the barn/
+    assert_select ".wr-pet-name", text: "Rex?"
+    sign_in @admin
+    get wrapped_path(2026)
+    assert_response :success
+    assert_select ".wr-receipt .wr-title", text: "No charge this year"
+    assert_select ".wr-role", text: "Rookie of the Year"
+  end
+
+  test "private items aren't shown or counted" do
+    travel_to zone.local(2026, 12, 11, 12)
+    todo("Buy the surprise", @member, private: true)
+    dentist = @smiths.tasks.create!(title: "Secret", private: true, place: "Clinic", starts_at: Time.current, ends_at: 1.hour.from_now)
+    dentist.assignments.create!(user: @member, status: "accepted")
+    travel_to zone.local(2027, 1, 1, 9)
+
+    wrapped = Wrapped.new(@smiths, 2026)
+    assert_equal 1, wrapped.household_todos
+    assert_equal 0, wrapped.household_events
+    assert_equal [ "Barn" ], wrapped.story(@member).places.map(&:name)
+    get wrapped_path(2026)
+    assert_no_match(/surprise|Secret|Clinic/, response.body)
+  end
+
+  test "places count the days the board had them there, within the year" do
+    place = Wrapped.new(@smiths, 2026).story(@member).places.first
+    assert_equal 22, place.days # Dec 10 to 31
+    assert_equal 31 + 28, Wrapped.new(@smiths, 2027, now: zone.local(2027, 2, 28, 12)).story(@member).places.first.days
+  end
+
+  test "only things from that year count" do
+    @smiths.feedings.create!(pet: @rex, fed_by: @member)
+    assert_equal 3, Wrapped.new(@smiths, 2026).count(:meals, @member)
+  end
+
+  test "titles go to whoever leads or comes close, one each" do
+    wrapped = Wrapped.new(@smiths, 2026)
+    assert_equal wrapped.roles.values.uniq, wrapped.roles.values
+    assert_nil wrapped.roles[@admin.id]
+    assert_equal [ 1, 2 ], [ @member, @admin ].map { |user| wrapped.rank(:meals, user) }
+  end
+
+  private
+
+  def zone = ActiveSupport::TimeZone["Central Time (US & Canada)"]
+
+  def todo(title, user, **options)
+    @smiths.tasks.create!(title: title, status: :completed, finished_at: Time.current, finished_by: user, created_by: user, **options)
+  end
+end

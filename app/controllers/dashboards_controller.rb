@@ -14,6 +14,7 @@ class DashboardsController < ApplicationController
     # Where everyone is, with where you are on top.
     @sections = Whereabouts.new(places, members: @members, statuses: @statuses, pets: @pets, pet_statuses: @pet_statuses)
                            .sections(first: current_user)
+    @wrapped = Wrapped.invitation_for(current_user, @household)
   end
 
   # POST /getting_started/dismiss

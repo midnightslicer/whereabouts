@@ -1,0 +1,21 @@
+<% words, icon_name = WrappedHelper::WR_SIGNS.fetch(story.top_status) %>
+<% leader, most = story.leader(:quiet) %>
+<h2 class="wr-title">The sign on <%= @mine ? "your" : "#{story.first_name}'s" %> door</h2>
+<div class="wr-door">
+  <span class="wr-knob" aria-hidden="true"></span>
+  <div class="wr-sign-card is-<%= story.top_status %>">
+    <%= icon(icon_name) %>
+    <strong><%= words %></strong>
+    <span><%= wr_times(story.statuses[story.top_status]).upcase_first %></span>
+  </div>
+</div>
+<ul class="wr-tally">
+  <% WrappedHelper::WR_SIGNS.each do |kind, (label, kind_icon)| %>
+    <li><%= icon(kind_icon) %><strong><%= story.statuses.fetch(kind, 0) %></strong><span><%= label %></span></li>
+  <% end %>
+</ul>
+<p class="wr-note">
+  <% if leader == story.person %>Nobody hung up Do not disturb more often.
+  <% elsif leader %>Quietest door in the family: <strong><%= Wrapped::Story.first_name(leader) %></strong>, Do not disturb <%= wr_times(most) %>.
+  <% else %>Nobody in the family needed Do not disturb.<% end %>
+</p>

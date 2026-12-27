@@ -1,0 +1,61 @@
+# Whereabouts Wrapped (Wrapped): your own year, or someone else's once you
+# have both watched your own. Anyone else's, or a year that isn't out, is a
+# 404, so an address never says more than the mailboxes page does.
+class WrappedController < ApplicationController
+  include HouseholdScoped
+
+  before_action :require_year
+
+  layout "wrapped"
+
+  def show
+    person = params[:person_id] ? current_household.users.find_by(id: params[:person_id]) : current_user
+    return not_found unless person && may_see?(person)
+
+    @mine = person == current_user
+    @story = Wrapped.new(current_household, @year).story(person)
+    @mailboxes = mailboxes
+  end
+
+  # The popup was closed: the banner takes over.
+  def closed
+    WrappedView.mark!(current_user, current_household, @year, :closed)
+    head :no_content
+  end
+
+  # The banner was dismissed. It's still on the account page.
+  def hidden
+    WrappedView.mark!(current_user, current_household, @year, :hidden)
+    redirect_to root_path, status: :see_other
+  end
+
+  # Reached the last page: answers with the mailboxes, now that they open.
+  def viewed
+    WrappedView.mark!(current_user, current_household, @year, :viewed)
+    render partial: "wrapped/mailboxes", locals: { mailboxes: mailboxes, year: @year }
+  end
+
+  private
+
+  def require_year
+    @year = params[:year].to_i
+    not_found unless Wrapped.years_for(current_user, current_household).include?(@year)
+  end
+
+  def may_see?(person)
+    return true if person == current_user
+
+    [ current_user, person ].all? { |user| WrappedView.viewed?(user, current_household, @year) } &&
+      Wrapped.years_for(person, current_household).include?(@year)
+  end
+
+  # Everyone who has one this year: [person, watched theirs?].
+  def mailboxes
+    viewed = WrappedView.where(household: current_household, year: @year).where.not(viewed_at: nil).pluck(:user_id).to_set
+    joined = current_household.household_memberships.pluck(:user_id, :created_at).to_h
+    zone = current_household.zone || Time.zone
+    current_household.users.with_attached_avatar.order(:display_name)
+                     .select { |person| joined[person.id].in_time_zone(zone).year <= @year }
+                     .map { |person| [ person, viewed.include?(person.id) ] }
+  end
+end

@@ -35,6 +35,7 @@ class User < ApplicationRecord
   has_many :reminders_sent, class_name: "ReminderSent", dependent: :delete_all
   has_many :task_assignments, dependent: :delete_all
   has_many :residences, dependent: :delete_all
+  has_many :wrapped_views, dependent: :delete_all
   has_many :status_updates, dependent: :delete_all
   has_many :work_schedule_versions, dependent: :delete_all
   has_many :finished_tasks, class_name: "Task", foreign_key: :finished_by_id, dependent: :nullify

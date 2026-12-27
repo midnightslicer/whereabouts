@@ -19,6 +19,10 @@ const GROUPS = [
   {
     names: ["wall-fit", "wall-drift"],
     load: () => import("../bundles/wall")
+  },
+  {
+    names: ["wrapped", "wrapped-popup"],
+    load: () => import("../bundles/wrapped")
   }
 ]
 

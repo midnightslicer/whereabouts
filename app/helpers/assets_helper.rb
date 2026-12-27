@@ -17,7 +17,7 @@ module AssetsHelper
   end
 
   # For a page that will need one of app/javascript/bundles soon: "account",
-  # "board", "photo" or "wall"; or "src", @rails/actioncable's own piece,
+  # "board", "photo", "wall" or "wrapped"; or "src", @rails/actioncable's own piece,
   # which Turbo asks for when a page subscribes to live updates.
   def script_preload_tag(bundle)
     file = AssetsHelper.pieces.on_demand.find { |name| name.start_with?("#{bundle}-") }

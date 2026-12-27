@@ -1,0 +1,21 @@
+<% role = story.role %>
+<div class="wr-bunting" aria-hidden="true"><% 9.times do |i| %><i style="--i: <%= i %>"></i><% end %></div>
+<p class="wr-kicker">And the ribbon goes to</p>
+<div class="wr-rosette">
+  <svg viewBox="0 0 200 250" aria-hidden="true">
+    <g class="tails"><path d="M74 130 44 244l28-14 18 18 22-110Z"/><path d="M126 130l30 114-28-14-18 18-22-110Z"/></g>
+    <g class="ruffle"><% 24.times do |i| %><ellipse cx="100" cy="22" rx="14" ry="20" transform="rotate(<%= i * 15 %> 100 100)"/><% end %></g>
+    <circle class="ring" cx="100" cy="100" r="70"/>
+    <circle class="disc" cx="100" cy="100" r="62"/>
+  </svg>
+  <%= wr_face(story.person, class: "wr-face-big") %>
+</div>
+<h2 class="wr-role" style="<%= wr_fit(role.title, width: 86, max: 13) %>"><%= role.title %></h2>
+<p class="wr-role-line"><strong><%= story.first_name %></strong> &middot; <%= role.line %></p>
+<% if story.results.any? %>
+  <ul class="wr-results">
+    <% story.results.each_with_index do |(contest, place, entrants), index| %>
+      <li class="is-<%= place %>" style="--i: <%= index %>"><strong><%= place.ordinalize %></strong><span><%= contest %></span><small>of <%= entrants %></small></li>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,0 +1,30 @@
+<% day, things = wrapped.busiest_day %>
+<% stamps = [
+     [ wrapped.household_meals, "pet meal", "served", :utensils ],
+     [ wrapped.household_sightings, "pet sighting", nil, :paw ],
+     [ wrapped.household_todos, "to-do", "done", :check ],
+     [ wrapped.household_events, "event", nil, :calendar ],
+     [ wrapped.total(:checkins), "“I'm at” update", nil, :map_pin ],
+     [ wrapped.pets.size, "pet", "looked after", :house ]
+   ].select { |number, *| number.positive? } %>
+<h2 class="wr-title">Everyone at <%= wrapped.household.name %> added up to&hellip;</h2>
+<% if stamps.any? %>
+  <ul class="wr-sheet">
+    <% stamps.each_with_index do |(number, noun, rest, icon_name), index| %>
+      <li class="wr-stamp" style="--i: <%= index %>">
+        <span class="wr-stamp-face">
+          <%= icon(icon_name) %>
+          <strong><%= wr_number(number) %></strong>
+          <span><%= [ noun.pluralize(number), rest ].compact.join(" ") %></span>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<% if day %>
+  <div class="wr-postmark" style="--i: 7">
+    <svg viewBox="0 0 230 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38"/><path d="M104 26q15-10 30 0t30 0 30 0 30 0M104 42q15-10 30 0t30 0 30 0 30 0M104 58q15-10 30 0t30 0 30 0 30 0M104 74q15-10 30 0t30 0 30 0 30 0"/></svg>
+    <span><b><%= day.strftime("%b") %></b><strong><%= day.day %></strong></span>
+  </div>
+  <p class="wr-note"><%= day.strftime("%A, %B %-d") %> was the big one: <strong><%= wr_count(things) %> things</strong> in one day.</p>
+<% end %>

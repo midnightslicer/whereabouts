@@ -76,6 +76,16 @@ Rails.application.routes.draw do
   post "people/me/location", to: "people#locate", as: :locate_me
   post "people/me/status", to: "people#set_status", as: :status_me
 
+  # Whereabouts Wrapped: a year in review, yours (or, once you've both
+  # watched your own, someone else's), and where you are with it.
+  scope "wrapped/:year", constraints: { year: /\d{4}/ } do
+    get  "/", to: "wrapped#show", as: :wrapped
+    get  "people/:person_id", to: "wrapped#show", as: :person_wrapped
+    post "closed", to: "wrapped#closed", as: :closed_wrapped
+    post "hidden", to: "wrapped#hidden", as: :hidden_wrapped
+    post "viewed", to: "wrapped#viewed", as: :viewed_wrapped
+  end
+
   # Devices that get push notifications (always the signed-in person's own).
   resources :push_subscriptions, only: [ :create, :destroy ] do
     collection do

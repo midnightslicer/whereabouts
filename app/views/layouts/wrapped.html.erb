@@ -1,0 +1,27 @@
+<%# Whereabouts Wrapped: the whole screen, no nav (wrapped.css). %>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title><%= safe_join([content_for(:title), app_name].compact, " · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%# --wr-spruce, the first page's color (wrapped.css); a meta can't read
+        CSS. wrapped_controller.js keeps it in step with the page showing. %>
+    <meta name="theme-color" content="#123f3b">
+    <%# Never kept: whose mailbox opens can change by the minute. %>
+    <meta name="turbo-cache-control" content="no-cache">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+    <%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "wrapped", "data-turbo-track": "reload" %>
+    <%= app_script_tags %>
+    <%= script_preload_tag("wrapped") %>
+  </head>
+  <body class="wrapped-body">
+    <%= yield %>
+  </body>
+</html>

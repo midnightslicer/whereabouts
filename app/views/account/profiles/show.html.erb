@@ -22,6 +22,18 @@
   </section>
 <% end %>
 
+<% if @wrapped_years.any? %>
+  <section class="account-section" id="wrapped">
+    <h2>Wrapped</h2>
+    <p class="page-intro">Your year in <%= current_household.name %>, added up. A new one arrives every January 1.</p>
+    <div class="wrapped-years">
+      <% @wrapped_years.each do |year| %>
+        <%= link_to wrapped_path(year), class: "btn" do %><%= icon_label(:package, year.to_s) %><% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <section class="account-section" id="notification-settings">
   <h2>Notifications</h2>
   <p class="page-intro">Choose which devices buzz when something needs you, and what you hear about.</p>

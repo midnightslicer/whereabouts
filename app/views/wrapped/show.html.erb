@@ -1,0 +1,32 @@
+<% wrapped = @story.wrapped %>
+<% content_for :title, "#{wr_whose} #{wrapped.year} Wrapped" %>
+<%# One page at a time; tapping anywhere goes on, the left edge goes back.
+    Nothing moves on by itself, so there's time for a screenshot. %>
+<main class="wr-stage" data-controller="wrapped"
+      data-wrapped-url-value="<%= viewed_wrapped_path(wrapped.year) if @mine %>"
+      data-action="click->wrapped#tap keydown@window->wrapped#key touchstart->wrapped#touch:passive touchend->wrapped#swipe"
+      style="--me: <%= @story.person.color %>; --me-fg: <%= contrast_color(@story.person.color) %>; --stops: <%= @story.pages.size %>">
+  <h1 class="visually-hidden"><%= wr_whose %> <%= wrapped.year %> Wrapped</h1>
+
+  <%# How far along: a pin on a route, a stop per page. %>
+  <header class="wr-top">
+    <div class="wr-route" aria-hidden="true">
+      <% @story.pages.each do %><i data-wrapped-target="stop"></i><% end %>
+      <span class="wr-pin"><svg viewBox="0 0 20 26"><path d="M10 25C4 17 1 13.500 1 9.500a9 9 0 0 1 18 0C19 13.500 16 17 10 25Z"/><circle cx="10" cy="9.500" r="3.400"/></svg></span>
+    </div>
+    <%= link_to root_path, class: "wr-close", "aria-label": "Close" do %><%= icon(:x) %><% end %>
+  </header>
+
+  <% @story.pages.each_with_index do |page, index| %>
+    <section class="wr-page wr-<%= page %>" data-wrapped-target="page" data-page="<%= page %>" tabindex="-1"
+             aria-label="Page <%= index + 1 %> of <%= @story.pages.size %>" <%= "hidden" unless index.zero? %>>
+      <%= render "wrapped/#{page}", story: @story, wrapped: wrapped %>
+    </section>
+  <% end %>
+
+  <footer class="wr-foot">
+    <button type="button" class="wr-step" data-action="wrapped#back" data-wrapped-target="back" aria-label="Back" hidden><%= icon(:arrow_right) %></button>
+    <span class="wr-sign"><%= app_name == wrapped.household.name ? AppSettings::DEFAULT_APP_NAME : app_name %> · <%= wrapped.household.name %> · <%= wrapped.year %></span>
+    <button type="button" class="wr-step" data-action="wrapped#next" data-wrapped-target="next" aria-label="Next"><%= icon(:arrow_right) %></button>
+  </footer>
+</main>

@@ -164,6 +164,21 @@ server; see `Backup` below).
   both batch flows ("Report where" and "Feed": pick pets, maybe a place,
   comment) which also notifies followers. `concerns/small_photo.rb`
   (`small_photo :avatar`) is the one way to give a model a photo.
+- Whereabouts Wrapped (`/wrapped/:year`): `Wrapped` adds up a household's
+  year from the history the app keeps (nothing is stored; private items are
+  never counted, synced calendar events don't count toward planning),
+  `Wrapped::Story` is one person's pages and leaves out any with nothing to
+  say, and `WrappedView` is where someone is with a year (`closed_at` the
+  popup, `hidden_at` the home page banner, `viewed_at` the last page). A year
+  is out from January 1 of the next on the household's clock
+  (`Wrapped.latest_year`), for whoever had joined by then; development shows
+  the year still going (`config.x.wrapped_preview`), and `bin/rails
+  wrapped:reset` makes it pop up again. Someone else's opens only once you've
+  both watched your own, else 404. Its pages (`views/wrapped/_<page>`) have
+  their own layout, `wrapped.css` (everything sized in `--u` so a page always
+  fits; `wr-*` classes; `--wr-*` tokens, the same in light and dark, in
+  application.css with the parcel and the banner) and the `wrapped` and
+  `wrapped-popup` controllers (`bundles/wrapped`).
 - Sign-in is the `hearth_auth` gem (pinned to a tag in the `Gemfile`; its
   README says how to update it): `hearth_auth_routes` in `config/routes.rb`
   draws sign-in (`/users/sign_in` offers passkey, emailed link or password),

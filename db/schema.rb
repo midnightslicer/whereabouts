@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -401,6 +401,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
     t.index ["user_id", "weekday"], name: "index_work_shifts_on_user_id_and_weekday", unique: true
   end
 
+  create_table "wrapped_views", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "household_id", null: false
+    t.integer "year", null: false
+    t.datetime "closed_at"
+    t.datetime "hidden_at"
+    t.datetime "viewed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_wrapped_views_on_household_id"
+    t.index ["user_id", "household_id", "year"], name: "index_wrapped_views_on_user_id_and_household_id_and_year", unique: true
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "calendar_feeds", "households"
@@ -450,4 +463,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
   add_foreign_key "tasks", "users", column: "finished_by_id"
   add_foreign_key "work_schedule_versions", "users"
   add_foreign_key "work_shifts", "users"
+  add_foreign_key "wrapped_views", "households", on_delete: :cascade
+  add_foreign_key "wrapped_views", "users", on_delete: :cascade
 end

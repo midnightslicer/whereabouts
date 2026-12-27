@@ -1,0 +1,26 @@
+<%# The parcel: drawn back to front, so what's inside can rise out of it.
+    `.is-open` on it (or the page) unties the twine and lifts the flaps. %>
+<div class="wr-parcel">
+  <svg viewBox="0 0 300 300" aria-hidden="true">
+    <polygon class="inside" points="10,140 290,140 252,84 48,84"/>
+    <polygon class="flap-back" points="34,112 266,112 252,84 48,84"/>
+    <g class="treats">
+      <g class="treat t1"><rect x="62" y="112" width="52" height="64" rx="2"/><rect class="ink" x="70" y="120" width="36" height="36"/></g>
+      <g class="treat t2"><circle cx="150" cy="140" r="30"/><circle class="ink" cx="150" cy="140" r="17"/></g>
+      <g class="treat t3"><rect x="188" y="110" width="44" height="70" rx="8"/><rect class="ink" x="188" y="128" width="44" height="28"/></g>
+    </g>
+    <polygon class="front" points="10,140 290,140 280,288 20,288"/>
+    <path class="crease" d="M10 140 20 288M290 140 280 288"/>
+    <polygon class="flap-front" points="10,140 290,140 266,112 34,112"/>
+    <g class="twine">
+      <path d="M150 84V288M12 214H288"/>
+      <path class="bow" d="M150 112c-16-34-58-40-60-20s36 24 60 20c24 4 62 0 60-20s-44-14-60 20l-26 34M150 112l28 32"/>
+    </g>
+  </svg>
+  <div class="wr-label">
+    <small>To</small>
+    <strong><%= label %></strong>
+    <span><%= line %></span>
+    <b><%= year %></b>
+  </div>
+</div>

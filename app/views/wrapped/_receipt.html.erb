@@ -1,0 +1,34 @@
+<% mine = story.count(:todos) %>
+<% leader, most = story.leader(:todos) %>
+<h2 class="wr-title"><%= mine.positive? ? "Here's #{@mine ? 'your' : 'the'} receipt" : "No charge this year" %></h2>
+<div class="wr-printer" aria-hidden="true"></div>
+<div class="wr-roll">
+  <div class="wr-slip">
+    <p class="wr-shop"><strong><%= wrapped.household.name %></strong><span>To-dos, done &middot; <%= wrapped.year %></span></p>
+    <p class="wr-line"><span>Served by</span><span><%= story.first_name %></span></p>
+    <hr>
+    <% if mine.positive? %>
+      <% chores = story.chores %>
+      <% chores.each do |title, times| %>
+        <p class="wr-line"><span><%= title %></span><span>&times;<%= times %></span></p>
+      <% end %>
+      <% more = mine - chores.sum(&:last) %>
+      <% if more.positive? %><p class="wr-line"><span>and more</span><span>&times;<%= more %></span></p><% end %>
+      <hr>
+      <p class="wr-line wr-total"><span>Total</span><strong><%= wr_number(mine) %></strong></p>
+      <p class="wr-line"><span>Share of the family's</span><span><%= (100.0 * mine / wrapped.household_todos).round %>%</span></p>
+      <% if (weekday = story.todo_weekday) && mine > 2 %><p class="wr-line"><span>Busiest on</span><span><%= weekday %>s</span></p><% end %>
+    <% else %>
+      <p class="wr-line"><span>To-dos ticked off</span><span>&times;0</span></p>
+      <p class="wr-line"><span>Family's total</span><span>&times;<%= wrapped.household_todos %></span></p>
+      <hr>
+      <p class="wr-line wr-total"><span>Owed</span><strong>1</strong></p>
+      <p class="wr-line"><span>Due by</span><span>Dec 31, <%= wrapped.year + 1 %></span></p>
+    <% end %>
+    <p class="wr-barcode" aria-hidden="true"></p>
+    <p class="wr-thanks">
+      <% if leader && leader != story.person %>Employee of the year:<br><%= Wrapped::Story.first_name(leader) %>, with <%= wr_count(most) %>
+      <% elsif leader %>Employee of the year.<br>Thank you, come again!<% end %>
+    </p>
+  </div>
+</div>

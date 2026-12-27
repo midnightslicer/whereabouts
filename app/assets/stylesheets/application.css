@@ -1516,6 +1516,119 @@ dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .app-version { margin: 2rem 0 0; text-align: center; }
 
+/* ---------- Whereabouts Wrapped ----------
+ * The parcel at the door: the home page's popup and banner, and the parcel
+ * itself, which is also the first page (wrapped.css has the rest). Paper,
+ * twine and paint are the same day and night, so these tokens have no dark
+ * version. Sizes are in --u, a hundredth of the page's width there. */
+:root {
+  --wr-ink: #1d1a16;
+  --wr-paper: #fffdf6;
+  --wr-paper-shade: #ebe4d3;
+  --wr-kraft: #cf9f68;
+  --wr-kraft-light: #deb581;
+  --wr-kraft-dark: #a87843;
+  --wr-kraft-deep: #6d4a26;
+  --wr-spruce: #123f3b;
+  --wr-mustard: #f0b429;
+  --wr-tomato: #dd4f32;
+  --wr-blue: #1f5fa6;
+  --wr-pink: #f6bcb0;
+  --wr-fence: #3d7a5c;
+  --wr-plum: #5b3478;
+  --wr-navy: #14284b;
+  --wr-sky: #a5d8e8;
+  --wr-grass: #5f9e4f;
+}
+.wrapped-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  color: var(--wr-ink);
+  background: var(--wr-kraft-light);
+  border: 1px solid var(--wr-kraft-dark);
+  border-radius: var(--radius);
+}
+.wrapped-banner p { flex: 1; min-width: 0; margin: 0; line-height: 1.3; }
+.wrapped-banner .btn { flex: none; }
+@media (max-width: 479px) { .wrapped-banner p span { display: none; } }
+.wrapped-banner-icon { display: grid; }
+.wrapped-banner-icon .icon { width: 1.75rem; height: 1.75rem; }
+.wrapped-banner form { display: contents; }
+.wrapped-banner .btn-quiet { color: var(--wr-ink); }
+.wrapped-years { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.wrapped-popup {
+  --u: 2.5px;
+  width: min(25rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-x: hidden;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.wrapped-popup[open] { animation: pop 320ms var(--ease-spring); }
+.wrapped-popup::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
+.wrapped-popup h1 { font-size: 1.5rem; margin: 0; text-wrap: balance; }
+.wrapped-popup > p { margin-top: 1.5rem; text-wrap: pretty; }
+.wrapped-popup .wr-parcel { margin-top: -1.75rem; }
+.wrapped-popup .form-actions { flex-direction: column; align-items: stretch; margin-top: 1rem; }
+.wrapped-popup .form-actions .btn { width: 100%; justify-content: center; }
+
+.wr-parcel { position: relative; width: calc(var(--u) * 82); margin: 0 auto; }
+.wr-parcel svg { display: block; width: 100%; overflow: visible; }
+.wr-parcel .front { fill: var(--wr-kraft); }
+.wr-parcel .crease { fill: none; stroke: var(--wr-kraft-dark); stroke-width: 2; }
+.wr-parcel .inside { fill: var(--wr-kraft-deep); }
+.wr-parcel :is(.flap-front, .flap-back) { fill: var(--wr-kraft-light); stroke: var(--wr-kraft-dark); stroke-width: 1.5; }
+.wr-parcel .flap-front { transform-origin: 150px 140px; }
+.wr-parcel .flap-back { transform-origin: 150px 84px; }
+.wr-parcel .twine { fill: none; stroke: var(--wr-ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.wr-parcel .twine path { stroke: var(--me, var(--accent)); stroke-width: 6; }
+.wr-parcel .treats { visibility: hidden; }
+.wr-parcel .treat { stroke: var(--wr-ink); stroke-width: 2.5; fill: var(--wr-paper); transform-box: fill-box; transform-origin: center; }
+.wr-parcel .t1 .ink { fill: var(--wr-blue); }
+.wr-parcel .t2 { fill: var(--wr-mustard); }
+.wr-parcel .t2 .ink { fill: var(--wr-tomato); }
+.wr-parcel .t3 .ink { fill: var(--me, var(--accent)); }
+.wr-label {
+  position: absolute;
+  left: 54%;
+  top: 76%;
+  width: 42%;
+  display: grid;
+  gap: 0.1em;
+  padding: 0.7em 0.8em;
+  font-family: "American Typewriter", "Courier Prime", "Courier New", var(--font-mono);
+  font-size: calc(var(--u) * 2.9);
+  line-height: 1.2;
+  text-align: left;
+  color: var(--wr-ink);
+  background: var(--wr-paper);
+  box-shadow: 0 1px 3px var(--backdrop);
+  rotate: -3deg;
+}
+.wr-label strong { font-size: 1.3em; overflow-wrap: anywhere; }
+.wr-label b { position: absolute; right: 0.6em; top: 0.5em; padding: 0 0.3em; border: 1px solid; color: var(--wr-tomato); rotate: 6deg; }
+.wr-label small { font-size: 1em; color: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wrapped-popup .wr-parcel { animation: wr-knock 900ms var(--ease-out) 350ms backwards; }
+}
+@keyframes wr-knock {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -5deg; }
+  40% { rotate: 4deg; }
+  60% { rotate: -2deg; }
+  80% { rotate: 1deg; }
+}
+
 /* ---------- Forced colours ----------
  * Windows High Contrast and the like replace our colours with the system's
  * and drop box-shadows and backgrounds. --accent becomes Highlight (system

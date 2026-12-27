@@ -1,0 +1,32 @@
+<%# View others: flag up and it opens, flag down and they haven't watched
+    their own yet. Before you've finished yours (`mailboxes` still loading
+    its answer from WrappedController#viewed) none of them open. %>
+<% mailboxes ||= @mailboxes %>
+<% year ||= @year %>
+<% unlocked = mailboxes.any? { |person, viewed| person == current_user && viewed } %>
+<h2 class="wr-title">View others</h2>
+<p class="wr-sub">Flag up, it's ready to read. Flag down, they haven't opened their own yet.</p>
+<ul class="wr-boxes <%= "is-many" if mailboxes.size > 8 %>">
+  <% mailboxes.each_with_index do |(person, viewed), index| %>
+    <% ready = unlocked && viewed %>
+    <% first = Wrapped::Story.first_name(person) %>
+    <li class="<%= "is-ready" if ready %>" style="--user-color: <%= person.color %>; --i: <%= index %>">
+      <% body = capture do %>
+        <svg viewBox="0 0 120 92" aria-hidden="true">
+          <path class="post" d="M54 74h12v18H54Z"/>
+          <path class="box" d="M12 76V42a24 24 0 0 1 24-24h48a24 24 0 0 1 24 24v34Z"/>
+          <path class="mouth" d="M12 76V42a24 24 0 0 1 48 0v34Z"/>
+          <path class="letter" d="M20 48h32v20H20ZM20 48l16 12 16-12"/>
+          <path class="flag" d="M97 58V20h20v15h-14v23Z"/>
+        </svg>
+        <%= wr_face(person) %>
+        <strong><%= person == current_user ? "You" : first %></strong>
+        <small><%= ready ? (person == current_user ? "Watch again" : "Open") : "Not opened yet" %></small>
+      <% end %>
+      <% if ready %>
+        <%= link_to body, (person == current_user ? wrapped_path(year) : person_wrapped_path(year, person)), "aria-label": (person == current_user ? "Watch yours again" : "Open #{first}'s") %>
+      <% else %><div><%= body %></div><% end %>
+    </li>
+  <% end %>
+</ul>
+<%= link_to "Done", root_path, class: "wr-done" %>
