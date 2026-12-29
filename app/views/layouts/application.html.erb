@@ -40,6 +40,9 @@
     <%= stylesheet_link_tag "hearth_auth", "data-turbo-track": "reload" %>
     <%# Their profile color, as accent and tint tokens (after the stylesheet, so it wins). %>
     <%= theme_tokens_tag %>
+    <%# A page's own stylesheet, after the app's so it wins (a frozen Wrapped
+        year's colors, on the home page's teaser). %>
+    <%= yield :head_assets %>
     <%= app_script_tags %>
     <%# Signed in, live updates' Action Cable client ("src"); signed out, passkeys. %>
     <%= script_preload_tag(user_signed_in? ? "src" : "account") %>

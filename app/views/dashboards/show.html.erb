@@ -7,7 +7,13 @@
 <%# No visible title: the nav's brand and household switcher say where you are. %>
 <h1 class="visually-hidden"><%= @household.name %></h1>
 
-<%= render "wrapped/invitation", year: @wrapped.first, popup: @wrapped.last == :popup && !AppVersion.unseen_by?(current_user) if @wrapped %>
+<%# A frozen year's teaser keeps the look it arrived in (Wrapped.visuals): its
+    own stylesheet, linked after the app's so it wins. %>
+<% if @wrapped %>
+  <% visuals = Wrapped.visuals(@wrapped.first) %>
+  <% content_for :head_assets, stylesheet_link_tag(visuals[:stylesheet], "data-turbo-track": "reload") if visuals %>
+  <%= render "wrapped/#{(visuals ? visuals[:dir] + "/" : "")}invitation", year: @wrapped.first, popup: @wrapped.last == :popup && !AppVersion.unseen_by?(current_user) %>
+<% end %>
 <%= render "dashboards/checklist", checklist: @checklist if @checklist.visible? %>
 <%= render "shared/notifications_banner" %>
 

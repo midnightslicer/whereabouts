@@ -13,6 +13,18 @@
 #   wrapped.story(user).pages    # => [:cover, :stamps, ...]
 class Wrapped
   METRICS = %i[meals sightings todos places checkins events quiet].freeze
+
+  # A year keeps the look it arrived in: the templates it renders from
+  # (views/wrapped/<dir>) and the stylesheet with its colors and pages
+  # (<stylesheet>.css, holding its own copy of the --wr-* tokens). Never
+  # edit a frozen set; a year not here uses the current set (views/wrapped,
+  # wrapped.css, the --wr-* tokens in application.css), and gets an entry
+  # here when its turn comes to freeze.
+  VISUALS = {
+    2026 => { dir: "2026", stylesheet: "wrapped-2026" }
+  }.freeze
+
+  def self.visuals(year) = VISUALS[year]
   # A work place that isn't somewhere to send a postcard from.
   NOWHERE = /\A(remote|wfh|work(ing)? from home|home|online|virtual|zoom|teams|phone)\b/i
 

@@ -8,8 +8,9 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <%# --wr-spruce, the first page's color (wrapped.css); a meta can't read
-        CSS. wrapped_controller.js keeps it in step with the page showing. %>
+    <%# --wr-spruce, the first page's color (the year's stylesheet); a meta
+        can't read CSS. wrapped_controller.js keeps it in step with the page
+        showing. %>
     <meta name="theme-color" content="#123f3b">
     <%# Never kept: whose mailbox opens can change by the minute. %>
     <meta name="turbo-cache-control" content="no-cache">
@@ -17,7 +18,9 @@
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
     <%= stylesheet_link_tag "hearth", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "application", "wrapped", "data-turbo-track": "reload" %>
+    <%# The look the year arrived in (WrappedController#require_year), after
+        application.css, so a frozen year's tokens win over the current. %>
+    <%= stylesheet_link_tag "application", @wrapped_stylesheet, "data-turbo-track": "reload" %>
     <%= app_script_tags %>
     <%= script_preload_tag("wrapped") %>
   </head>

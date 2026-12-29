@@ -39,6 +39,23 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a frozen year keeps the look it arrived in" do
+    # The teaser, on the home page, in the year's own stylesheet, after the
+    # app's, so a changed current design can't reach it.
+    get root_path
+    assert_select "#wrapped_popup"
+    assert_select "link[href*='wrapped-2026']"
+    assert_select "link[href*='.css']", count: 4 # hearth, application, hearth_auth, wrapped-2026
+    assert response.body.index("wrapped-2026") > response.body.index("hearth_auth")
+
+    # And the pages themselves.
+    get wrapped_path(2026)
+    assert_select "link[href*='wrapped-2026']"
+    assert_select "link[href*='.css']", count: 3 # hearth, application, wrapped-2026
+    assert response.body.index("wrapped-2026") > response.body.index("/assets/application")
+    assert_select ".wr-page"
+  end
+
   test "a popup until it's closed, then a banner until it's dismissed, and always on the account page" do
     get root_path
     assert_select "dialog#wrapped_popup"

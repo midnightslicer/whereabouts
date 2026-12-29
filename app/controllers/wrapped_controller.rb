@@ -15,6 +15,8 @@ class WrappedController < ApplicationController
     @mine = person == current_user
     @story = Wrapped.new(current_household, @year).story(person)
     @mailboxes = mailboxes
+    # A frozen year renders from its own templates; the rest from the current set.
+    render template: "wrapped/#{@visuals[:dir]}/show" if @visuals
   end
 
   # The popup was closed: the banner takes over.
@@ -32,7 +34,7 @@ class WrappedController < ApplicationController
   # Reached the last page: answers with the mailboxes, now that they open.
   def viewed
     WrappedView.mark!(current_user, current_household, @year, :viewed)
-    render partial: "wrapped/mailboxes", locals: { mailboxes: mailboxes, year: @year }
+    render partial: "wrapped/#{visual_dir}mailboxes", locals: { mailboxes: mailboxes, year: @year }
   end
 
   private
@@ -40,7 +42,13 @@ class WrappedController < ApplicationController
   def require_year
     @year = params[:year].to_i
     not_found unless Wrapped.years_for(current_user, current_household).include?(@year)
+    # The look the year arrived in (Wrapped.visuals): its own templates and
+    # stylesheet (the layout links it), or the current set.
+    @visuals = Wrapped.visuals(@year)
+    @wrapped_stylesheet = @visuals ? @visuals[:stylesheet] : "wrapped"
   end
+
+  def visual_dir = @visuals ? "#{@visuals[:dir]}/" : ""
 
   def may_see?(person)
     return true if person == current_user

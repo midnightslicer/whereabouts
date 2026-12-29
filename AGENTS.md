@@ -182,7 +182,14 @@ server; see `Backup` below).
   their own layout, `wrapped.css` (everything sized in `--u` so a page always
   fits; `wr-*` classes; `--wr-*` tokens, the same in light and dark, in
   application.css with the package and the banner) and the `wrapped` and
-  `wrapped-popup` controllers (`bundles/wrapped`).
+  `wrapped-popup` controllers (`bundles/wrapped`). A year keeps the look it
+  arrived in (`Wrapped::VISUALS`): a frozen year renders from its own
+  templates (`views/wrapped/<year>/`) and stylesheet (`wrapped-<year>.css`,
+  carrying that year's copy of the `--wr-*` tokens and the package at the
+  door; linked by the pages and by the home page's teaser), and its partials
+  point at their own directory. Never edit a frozen set; new years use the
+  current set (`views/wrapped`, `wrapped.css`, application.css's tokens) and
+  get their own freeze when the next Wrapped is out.
 - Sign-in is the `hearth_auth` gem (pinned to a tag in the `Gemfile`; its
   README says how to update it): `hearth_auth_routes` in `config/routes.rb`
   draws sign-in (`/users/sign_in` offers passkey, emailed link or password),
