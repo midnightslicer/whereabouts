@@ -1,0 +1,12 @@
+<%# Everyone's award, together. %>
+<h2 class="wr-title">The <%= wrapped.year %> family awards</h2>
+<ul class="wr-honors <%= "is-many" if wrapped.members.size > 9 %>">
+  <% wrapped.members.each_with_index do |person, index| %>
+    <% role = wrapped.story(person).role %>
+    <li class="<%= "is-me" if person == story.person %>" style="--me: <%= person.color %>; --i: <%= index %>">
+      <%= render "wrapped/2026/rosette", person: person, role: role %>
+      <strong class="wr-sash"><%= role.title.truncate(26) %></strong>
+      <span><%= person == current_user ? "You" : Wrapped::Story.first_name(person) %></span>
+    </li>
+  <% end %>
+</ul>

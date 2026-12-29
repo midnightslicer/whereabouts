@@ -1,0 +1,15 @@
+<% role = story.role %>
+<div class="wr-bunting" aria-hidden="true"><% 9.times do |i| %><i style="--i: <%= i %>"></i><% end %></div>
+<p class="wr-kicker">And the award goes to</p>
+<%= render "wrapped/2026/rosette", person: story.person, role: role %>
+<h2 class="wr-role wr-sash" style="<%= wr_fit(role.title, width: 74, height: 20, max: 10) %>"><%= role.title %></h2>
+<p class="wr-role-line"><strong><%= story.first_name %></strong>, <%= role.reason %></p>
+<% if story.results.any? %>
+  <%= wr_family("Placed in the family") do %>
+    <ul class="wr-results">
+      <% story.results.each_with_index do |(contest, place, entrants), index| %>
+        <li class="is-<%= place %>" style="--i: <%= index %>"><strong><%= place.ordinalize %></strong><span><%= contest %></span><small>of <%= entrants %></small></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

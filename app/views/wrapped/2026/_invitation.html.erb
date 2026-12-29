@@ -1,0 +1,23 @@
+<%# On the home page once a year's Wrapped is out: a popup until it's closed,
+    and this banner until it's watched or dismissed (WrappedView.invitation).
+    The banner is there behind the popup, so closing one leaves the other. %>
+<div class="wrapped-banner" id="wrapped_banner">
+  <span class="wrapped-banner-icon"><%= icon(:package) %></span>
+  <p><strong>Your <%= year %> Wrapped is here.</strong> <span>See how your year added up.</span></p>
+  <%= link_to "Open it", wrapped_path(year), class: "btn btn-primary btn-small" %>
+  <%= button_to hidden_wrapped_path(year), class: "btn btn-quiet btn-icon", title: "Dismiss", "aria-label": "Dismiss your #{year} Wrapped" do %><%= icon(:x) %><% end %>
+</div>
+<% if popup %>
+  <dialog id="wrapped_popup" class="wrapped-popup" aria-labelledby="wrapped_popup_title" closedby="any"
+          data-controller="wrapped-popup" data-wrapped-popup-url-value="<%= closed_wrapped_path(year) %>"
+          data-action="close->wrapped-popup#closed">
+    <h1 id="wrapped_popup_title">There's a package at the door</h1>
+    <div style="--me: <%= current_user.color %>"><%= render "wrapped/2026/package", label: current_user.display_name, line: current_household.name, year: year %></div>
+    <p>Your <%= year %>, wrapped: where you were, what you got done, and who fed the pets the most.</p>
+    <div class="form-actions">
+      <%= link_to "Open it", wrapped_path(year), class: "btn btn-primary", autofocus: true %>
+      <form method="dialog"><button type="submit" class="btn btn-quiet">Leave it for later</button></form>
+    </div>
+    <p class="wrapped-popup-keep">It's always on your account page, too.</p>
+  </dialog>
+<% end %>

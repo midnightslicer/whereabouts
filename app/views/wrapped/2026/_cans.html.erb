@@ -1,0 +1,21 @@
+<% board = story.standings(:meals, 7) %>
+<% most = board.first.last %>
+<% per_can = [ (most / 9.0).ceil, 1 ].max %>
+<% pet, meals = story.best_customer %>
+<h2 class="wr-title">The family served <%= wr_number(wrapped.household_meals) %> pet <%= "meal".pluralize(wrapped.household_meals) %></h2>
+<p class="wr-sub">
+  <% if story.count(:meals).positive? %>
+    <strong><%= wr_who %>: <%= wr_count(story.count(:meals)) %></strong><% if (gap = wr_rivalry(:meals)) %>, <%= gap %><% end %>.
+    <% if pet %>Best customer: <strong><%= pet.name %></strong>, <%= wr_times(meals) %>.<% end %>
+  <% else %><strong><%= wr_who %>: none yet.</strong> The pantry is that way.<% end %>
+</p>
+<ol class="wr-shelf" style="--n: <%= board.size %>">
+  <% board.each_with_index do |(user, count), index| %>
+    <li class="<%= "is-me" if user == story.person %>" style="--user-color: <%= user.color %>; --i: <%= index %>">
+      <strong><%= wr_count(count) %></strong>
+      <span class="wr-stack" aria-hidden="true"><% (count.fdiv(per_can)).ceil.times do |can| %><i style="--c: <%= can %>"></i><% end %></span>
+      <span class="wr-shelf-name"><%= wr_face(user) %><%= Wrapped::Story.first_name(user) %></span>
+    </li>
+  <% end %>
+</ol>
+<% if per_can > 1 %><p class="wr-note">One can is about <%= per_can %> meals.</p><% end %>

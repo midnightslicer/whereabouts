@@ -1,0 +1,28 @@
+<% top, *rest = story.places %>
+<h2 class="wr-title"><%= wr_who %> mostly wrote home from&hellip;</h2>
+<div class="wr-card">
+  <svg class="wr-scene" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect class="sky" width="320" height="210"/>
+    <circle class="sun" cx="258" cy="52" r="26"/>
+    <path class="hill-1" d="M0 140q70-50 150-18t170-22v110H0Z"/>
+    <path class="hill-2" d="M0 176q90-46 180-14t140-10v58H0Z"/>
+    <g class="home"><path d="M38 150v-26l22-18 22 18v26Z"/><path class="roof" d="M32 127l28-24 28 24"/><rect class="door" x="55" y="134" width="10" height="16"/></g>
+    <path class="road" d="M62 152q30 22 90 24t130 34"/>
+  </svg>
+  <p class="wr-greeting">Greetings from</p>
+  <p class="wr-place" style="<%= wr_fit(top.name, width: 76, height: 40, max: 15) %>"><%= top.name %></p>
+  <span class="wr-days"><strong><%= wr_number(top.days) %></strong> <%= "day".pluralize(top.days) %></span>
+</div>
+<% if rest.any? %>
+  <ul class="wr-stickers">
+    <% rest.first(3).each_with_index do |place, index| %>
+      <li style="--i: <%= index %>"><b><%= place.name.truncate(28) %></b> <%= pluralize(place.days, "day") %></li>
+    <% end %>
+  </ul>
+<% end %>
+<% mine = story.count(:places) %>
+<p class="wr-note"><strong><%= pluralize(mine, "place") %></strong> in all.</p>
+<% leader, most = story.leader(:places) %>
+<%= wr_family do %>
+  <p><% if most == mine %>Nobody got around more<%= " than #{@mine ? 'you' : story.first_name}" %>.<% else %><strong><%= wr_name(leader).upcase_first %></strong> got around the most: <%= pluralize(most, "place") %>.<% end %></p>
+<% end %>

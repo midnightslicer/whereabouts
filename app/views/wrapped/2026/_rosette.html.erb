@@ -1,0 +1,12 @@
+<%# Someone's award: a rosette in their color, their face, and a medal with
+    their title's emblem. %>
+<div class="wr-rosette">
+  <svg viewBox="0 0 200 250" aria-hidden="true">
+    <g class="tails"><path d="M74 130 44 244l28-14 18 18 22-110Z"/><path d="M126 130l30 114-28-14-18 18-22-110Z"/></g>
+    <g class="ruffle"><% 24.times do |i| %><ellipse cx="100" cy="22" rx="14" ry="20" transform="rotate(<%= i * 15 %> 100 100)"/><% end %></g>
+    <circle class="ring" cx="100" cy="100" r="70"/>
+    <circle class="disc" cx="100" cy="100" r="62"/>
+  </svg>
+  <%= wr_face(person, class: "wr-face-big") %>
+  <span class="wr-medal"><%= icon(role.emblem) %></span>
+</div>
