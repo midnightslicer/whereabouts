@@ -121,6 +121,7 @@
   40% { rotate: 4deg; }
   60% { rotate: -2deg; }
   80% { rotate: 1deg; }
+}
 
 /*
  * Whereabouts Wrapped: things out of a package, one to a page. Only its own
