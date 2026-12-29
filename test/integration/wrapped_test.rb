@@ -44,7 +44,8 @@ class WrappedTest < ActionDispatch::IntegrationTest
     # app's, so a changed current design can't reach it.
     get root_path
     assert_select "#wrapped_popup"
-    assert_select "link[href*='wrapped-2026']"
+    # "dynamic": a "reload" asset only this page has makes Turbo reload in full.
+    assert_select "link[href*='wrapped-2026'][data-turbo-track=dynamic]"
     assert_select "link[href*='.css']", count: 4 # hearth, application, hearth_auth, wrapped-2026
     assert response.body.index("wrapped-2026") > response.body.index("hearth_auth")
 
@@ -54,6 +55,22 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_select "link[href*='.css']", count: 3 # hearth, application, wrapped-2026
     assert response.body.index("wrapped-2026") > response.body.index("/assets/application")
     assert_select ".wr-page"
+  end
+
+  test "a year that isn't frozen uses the current set" do
+    year = Wrapped::VISUALS.keys.max + 1
+    travel_to zone.local(year + 1, 1, 1, 9)
+    sign_in @member.reload
+    get root_path
+    assert_select "#wrapped_popup"
+    assert_select "link[rel=stylesheet][href*='/wrapped-']", 0 # application.css has the teaser
+
+    get wrapped_path(year)
+    assert_select ".wr-page"
+    assert_select "link[rel=stylesheet][href*='/wrapped-']", 1
+    assert_select "link[href=?]", ApplicationController.helpers.stylesheet_path("wrapped")
+    post viewed_wrapped_path(year)
+    assert_select ".wr-boxes"
   end
 
   test "a popup until it's closed, then a banner until it's dismissed, and always on the account page" do

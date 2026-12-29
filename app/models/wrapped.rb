@@ -25,6 +25,7 @@ class Wrapped
   }.freeze
 
   def self.visuals(year) = VISUALS[year]
+
   # A work place that isn't somewhere to send a postcard from.
   NOWHERE = /\A(remote|wfh|work(ing)? from home|home|online|virtual|zoom|teams|phone)\b/i
 
