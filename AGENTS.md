@@ -443,6 +443,24 @@ server; see `Backup` below).
   for anyone else. The wall gets no push metas, push-sync or toasts.
   The manifest colors, the wall's starting `theme-color` and `offline.html` repeat a
   few token hexes because they can't read CSS: change them with the tokens.
+- Agents & API: `Api::V1::*` is the JSON API people's own agents use, under
+  `/api/v1` with an `ApiKey` (`Authorization: Bearer wa_…`) that reaches one
+  household as the person who made it (`can_change` gates every write). The
+  Agents page (`AgentsController`, `ApiKeysController`, in the account menu)
+  makes and turns off keys and downloads the skill; `AgentSkill` renders
+  `app/views/agents/skill/*.text.erb` (SKILL.md + `reference/api.md`) as a zip
+  or via `GET /api/v1/skill`, versioned by a digest of the templates and sent
+  on every API answer (`X-Skill-Version`). The API reuses the pages' models
+  (so `PetCheckIn`, `TaskAssigner`, `doable_by?`/`editable_by?`/`visible_to?`
+  all apply); people report only themselves (`/people/me/*`), and it never
+  reaches invitations, accounts, calendars or work hours. The skill's
+  description triggers on everyday phrasing ("my dog is home", "fed Bella")
+  and instructs the agent to read `GET /api/v1` and ask which pet/place the
+  user means when several match — deciding "my dog / my home" is the agent's
+  job, not the app's. **When you add or change an API route, update
+  `api.text.erb` (and `skill.text.erb` if how an agent should work changes)
+  in the same change.** Leaving a household deletes that person's keys
+  (`HouseholdMembership#after_destroy`).
 - Notifications: `Notifier.notify(user, category:, title:, body:, path:,
   household:, tag:, urgent:)` is the only way to tell someone something
   happened (`TaskAssigner`, `Task#notify_people`, `TasksController`

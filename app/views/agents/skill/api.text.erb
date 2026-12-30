@@ -1,0 +1,348 @@
+# Whereabouts API reference (v1)
+
+Base: `<%= api_url %>`
+Every request: `Authorization: Bearer $WHEREABOUTS_API_KEY`. Bodies are JSON
+(`Content-Type: application/json`). Responses are JSON.
+
+- A key reaches one household, as the person who made it. Everything is
+  looked up through that household: another household's ids are 404s.
+- A change returns `message`, one sentence saying what happened, plus the
+  record as it is now. An error returns `{"error": "…"}` (and
+  `errors: [...]` for validations). Nothing is saved on an error.
+- Writes need a key that can change the household (403 otherwise).
+- At most 600 requests in 10 minutes per key (429 after that).
+- Every response has an `X-Skill-Version` header: the current version of
+  the skill (see `GET /skill`).
+- Times are ISO 8601 (`2026-12-24T17:00:00`) on the household's clock,
+  dates `YYYY-MM-DD`. "Today" means the household's today.
+- People report only themselves: `POST /people/me/location` and
+  `POST /people/me/status` act as the key's person. There is no route to
+  move or re-status someone else.
+
+---
+
+## Overview
+
+### GET /
+
+The place to start. The household, who the key acts as, and every person,
+pet and place with ids and what they are doing now.
+
+```json
+{
+  "household": {"id": 1, "name": "The Smiths", "time_zone": "America/Chicago", "today": "2026-12-24", "slug": "the-smiths"},
+  "key": {"name": "Hermes", "can_change": true, "acts_as": "Dana"},
+  "skill": {"version": "3f9a1c2b7d4e", "url": "<%= api_url %>/skill"},
+  "people": [{"id": 1, "name": "Dana", "admin": true, "home_id": 1,
+              "availability_now": {"availability": "free", "source": "default"},
+              "now": null, "next": null, "off_today": false,
+              "where": {"id": 9, "subject_type": "user", "subject_id": 1, "location_id": 1, "location": "Little house", "off_property": false, "spot": "inside", "penned": false, "comment": null, "reported_by_id": 1, "reported_by": "Dana", "reported_at": "2026-12-24T09:00:00Z"},
+              "at_location_id": null, "away": false}],
+  "pets": [{"id": 3, "name": "Rex", "species": "Dog", "birthday": "2023-04-02", "meals_per_day": 2, "feeding_notes": null,
+            "home_id": 1, "visitor": false, "away": false, "on_where_page": true, "on_wall": true,
+            "where": {"id": 11, "subject_type": "pet", "subject_id": 3, "location_id": 1, "location": "Little house", "off_property": false, "spot": "inside", "penned": false, "comment": null, "reported_by_id": 1, "reported_by": "Dana", "reported_at": "2026-12-24T08:30:00Z"},
+            "fed_today": 1, "last_feeding_at": "2026-12-24T08:00:00Z", "fed_state": "partly"}],
+  "locations": [{"id": 1, "name": "Little house", "kind": "house", "house": true},
+                {"id": 2, "name": "Yard", "kind": "yard", "house": false}]
+}
+```
+
+- `key.name` is your name in the app: what you do shows as "by Hermes".
+- `key.acts_as` is the person whose key it is: "I" and "my" in the user's
+  words mean this person, and only this person can be moved or re-stated.
+- A person's `where` is their last "I'm at" report (or null); `at_location_id`
+  is where their current event or work puts them. `availability_now.source`
+  is `set` (they set it by hand, with `until`), `schedule` (from their
+  event or work) or `default` (free).
+- A pet's `where` is its last report (or null). `fed_state` is
+  `hungry`, `partly` or `fed` for today, and only appears when the pet
+  tracks meals (`meals_per_day` above zero).
+
+### GET /skill
+
+The skill itself, current version. Any key can fetch it, read-only ones
+too.
+
+```json
+{"name": "whereabouts", "version": "3f9a1c2b7d4e", "instructions": "…",
+ "files": {"SKILL.md": "…", "reference/api.md": "…"}}
+```
+
+---
+
+## People
+
+### GET /people
+
+Every member, as in the overview's `people`, with `now` and `next` as Task
+objects (below).
+
+### GET /people/{id}
+
+One person's day, as the Schedule shows it.
+
+```json
+{
+  "person": Person,
+  "now": Task | null, "todos": [Task], "today": [Task],
+  "later": [Task], "later_count": 0, "done": [Task],
+  "waiting": [Task], "following": [Task],
+  "work_today": {"title": "Work", "starts_at": "…", "ends_at": "…", "place": "Office", "location_id": null} | null,
+  "off_today": {"starts_on": "2026-12-24", "ends_on": "2026-12-24", "note": null} | null,
+  "days_off": [{"starts_on": "2026-12-25", "ends_on": "2026-12-25", "note": null}]
+}
+```
+
+Private to-dos of other people are left out; their private events show
+as "Busy". `waiting` is items awaiting this person's OK.
+
+### POST /people/me/location
+
+Report where the key's person is. Only yourself.
+
+| Field | |
+|---|---|
+| `location_id` | A household location's id. Omit with `off_property` or `comment` alone. |
+| `off_property` | `true`: a walk, the vet — no place. |
+| `comment` | Optional note, up to 140 characters. Alone, it leaves a note at where you already are. |
+
+Returns `message` and `report`. A house can take `spot` (`inside` or
+`outside`) and `penned` (outside at a house only) — send them with the
+location, as `POST /reports` does.
+
+### POST /people/me/status
+
+Set how reachable the key's person is, for 12 hours.
+
+Body: `{"availability": "free" | "text" | "busy"}` or
+`{"availability": "clear"}` to go back to what the schedule says.
+Returns `message`.
+
+---
+
+## Pets
+
+### GET /pets
+
+Every pet that is here (`pets`), each with its `where`, `fed_today`,
+`last_feeding_at` and `fed_state`, plus `away`: pets we sit that are
+marked away, with no live status.
+
+### GET /pets/{id}
+
+One pet as above, plus `history`: the 15 newest reports and meals,
+newest first. Reports have `subject_type: "pet"`; meals are Feeding
+objects (below).
+
+### POST /pets
+
+| Field | |
+|---|---|
+| `name` | Required, up to 40 characters. |
+| `species` | e.g. `Dog`, `Cat`. |
+| `birthday` | `YYYY-MM-DD`, not in the future. |
+| `meals_per_day` | 0–8. 0 means the pet isn't meal-tracked. |
+| `feeding_notes` | Optional. |
+| `home_id` | A household location's id, where it sleeps. |
+| `visitor` | `true` for a pet you sit (comes and goes). |
+
+Returns 201 with `message` and `pet`. `PATCH /pets/{id}` changes only
+what is sent.
+
+### DELETE /pets/{id}
+
+Removes (archives) the pet: gone from the boards, history kept. Only who
+added it or an admin. Returns `message`.
+
+### POST /pets/{id}/away, POST /pets/{id}/back
+
+`away`: a visitor pet is not here for now. `back`: it is here again.
+Both return `message`. Non-visitor pets can't be marked away.
+
+### POST /pets/{id}/seen
+
+Still where it was last reported: repeats the last report (minus its
+note), so it looks fresh again. Returns `message` and `report`.
+
+### POST /pets/{id}/reports
+
+Report one pet where it is. Same fields as `POST /reports` below, plus
+`pet_ids` is implied by the id. Returns `message` and the new `report`.
+
+---
+
+## Places (locations)
+
+### GET /locations, GET /locations/{id}
+
+Every place in display order (houses first), each with `here`:
+`{"people": [{"id": …, "name": …}], "pets": [{"id": …, "name": …}]}` —
+who is there right now.
+
+### POST /locations, PATCH /locations/{id}
+
+`name` (required, unique in the household) and `kind`
+(`house`, `yard`, `pasture`, `pool` or `other`). Returns `message` and
+`location` (201 on POST).
+
+### DELETE /locations/{id}
+
+Removes (archives) the place. Reports and events keep pointing at it.
+Only who added it or an admin. Returns `message`.
+
+---
+
+## Reporting where (pets)
+
+### POST /reports
+
+Report several pets where they are, in one go — the Where board's flow.
+
+| Field | |
+|---|---|
+| `pet_ids` | Required: one or more pet ids. Pets in another household, or marked away, are ignored. |
+| `location_id` | A household location's id. Omit with `off_property: true`. |
+| `off_property` | `true`: no place at all. |
+| `spot` | `inside` or `outside` (houses only). |
+| `penned` | `true` only outside at a house. |
+| `comment` | Optional note, up to 140 characters, shared by the batch. |
+
+Returns `message` and `reports` (one per pet). Followers of the pets are
+told, as from a tap.
+
+### DELETE /reports/{id}
+
+Take back a report made by mistake; the one before it becomes current
+again. Only who made it or an admin. Returns `message`.
+
+---
+
+## Feeding
+
+### GET /feedings
+
+The 50 newest meals, newest first.
+
+```json
+{"feedings": [{"id": 4, "pet_id": 3, "comment": null, "fed_by_id": 1, "fed_by": "Dana", "fed_at": "2026-12-24T08:00:00Z"}]}
+```
+
+### POST /feedings
+
+| Field | |
+|---|---|
+| `pet_ids` | Required: one or more pet ids. |
+| `comment` | Optional, up to 140 characters. |
+
+Returns 201 with `message` and `feedings`. Followers of the pets are
+told, as from a tap.
+
+### DELETE /feedings/{id}
+
+Take back a meal recorded by mistake. Only who recorded it or an admin.
+Returns `message`.
+
+---
+
+## Tasks
+
+A Task:
+
+```json
+{
+  "id": 12, "title": "Water the plants", "private": false, "status": "planned", "timed": false,
+  "starts_at": null, "ends_at": null, "due_on": "2026-12-24", "place": null, "location_id": null,
+  "description": null, "availability": "text", "follow_up": false, "recurrence_interval": null,
+  "started_at": null, "finished_at": null, "created_by_id": 1, "calendar": false,
+  "people": [{"id": 1, "name": "Dana", "status": "accepted"}]
+}
+```
+
+- `status` is `planned`, `in_progress`, `undone` (skipped) or `completed`.
+- `availability` (`free`, `text`, `busy`) says how reachable whoever it
+  is for is while an event is on.
+- `place` is the location's current name when `location_id` is set, else
+  what was typed.
+- `people` are whoever it is for (accepted and waiting); declined people
+  are left out. An empty list means it is for anyone.
+- Private items show `title: "Busy"` to anyone but their people and
+  creator.
+
+### GET /tasks
+
+Newest in schedule order (by start, then id), up to 200. All parameters
+are optional:
+
+| Param | Meaning |
+|---|---|
+| `person` | A member's id: only items they are on. |
+| `status` | `planned`, `in_progress`, `undone` or `completed`. |
+| `search` | Title contains this text (case ignored). |
+| `from`, `to` | Dates, inclusive, by start / end. |
+
+Private to-dos of other people are left out; their private events show
+as "Busy".
+
+### GET /tasks/{id}
+
+Returns one Task. A private item you may not see is a 404.
+
+### POST /tasks
+
+| Field | |
+|---|---|
+| `title` | Required, up to 120 characters. |
+| `description` | Optional. |
+| `starts_at` | ISO 8601: makes it an event. |
+| `ends_at` | ISO 8601; one hour after `starts_at` when left out. |
+| `due_on` | `YYYY-MM-DD`: a to-do held for that day. No time means a running to-do. |
+| `place` | A location's name (links to it) or a typed place. |
+| `location_id` | A household location's id, instead of `place`. |
+| `availability` | `free`, `text` or `busy`. |
+| `private` | `true`: only its people and creator see the details. |
+| `follow_up` | `true`: the creator hears about its status changes. |
+| `recurrence_interval` | `daily`, `weekly`, `biweekly`, `monthly` or `none`. |
+| `person_ids` | Who it is for. Omitted: just you. Empty list: anyone. |
+
+Returns 201 with `message` and `task`. The message says whether someone
+is waiting for their OK because it clashes with their day.
+
+### PATCH /tasks/{id}
+
+Only what is sent changes, as on the pages: whoever added it, whoever it
+is for, or an admin. `PATCH` with `starts_at` re-checks clashes for the
+others on it.
+
+### DELETE /tasks/{id}
+
+Same people as PATCH. Calendar copies cannot be edited or deleted here.
+
+### POST /tasks/{id}/start, /pause, /complete, /cancel, /reopen, /accept, /decline
+
+- `start`: planned → doing now. `pause`: doing → planned.
+- `complete`: to-dos only → done (events just end).
+- `cancel`: skip it. `reopen`: a done or skipped to-do back on the list.
+- `accept` / `decline`: answer an item that is waiting for your OK.
+
+Only whoever it is for (anyone, if it is for anyone) can start, finish,
+skip or bring it back; `accept`/`decline` are for whoever it waits on.
+All return `message` and `task`.
+
+---
+
+## Days off
+
+### GET /days_off, POST /days_off, DELETE /days_off/{id}
+
+Upcoming days off, for you — or, for an admin, `user_id` names another
+member (anyone else naming another person gets a 404). POST takes
+`starts_on` and `ends_on` (`YYYY-MM-DD`, defaulting to today / the start)
+and an optional `note`. Returns `message` and `day_off` (201 on POST).
+
+---
+
+## People, pets and places in one place
+
+The overview (`GET /`) is usually enough: it carries the ids every
+other route needs. Use the list routes when you need fresh state for a
+single kind, and `GET /people/{id}` for one person's day.

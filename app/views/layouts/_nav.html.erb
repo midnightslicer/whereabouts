@@ -31,6 +31,7 @@
         <div class="user-menu-header">
           <strong><%= current_user.display_name %></strong>
         </div>
+        <%= link_to icon_label(:bot, "Agents"), agents_path %>
         <%= link_to icon_label(:user, "Your account"), account_root_path %>
         <%= link_to icon_label(:bell, "Notifications"), account_notifications_path %>
         <% if current_user.admin? %>

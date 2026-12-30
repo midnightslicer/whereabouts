@@ -1,0 +1,38 @@
+# "Report where", in bulk: pick pets, then a place (or off property).
+# The same PetCheckIn the Where board uses, so a batch saves and notifies
+# followers exactly as a tap would. Single pets also have
+# POST /api/v1/pets/:id/reports; people report themselves at
+# POST /api/v1/people/me/location.
+module Api
+  module V1
+    class ReportsController < BaseController
+      before_action :require_change!
+
+      def create
+        check_in = PetCheckIn.new(report_params.merge(household: current_household, actor: current_user, kind: "location"))
+        raise Refused, check_in.errors.full_messages.to_sentence unless check_in.save
+
+        render_done(check_in.summary, reports: check_in.pets.map do |pet|
+          report_json(LocationReport.latest_for(current_household, "Pet", [ pet.id ])[pet.id])
+        end)
+      end
+
+      # DELETE /reports/:id: take back a report made by mistake; the one
+      # before it becomes current again. Only who made it, or an admin.
+      def destroy
+        report = find!(current_household.location_reports, params[:id], "report")
+        raise Refused.new("Only whoever made that report, or an admin, can take it back.", status: :forbidden) \
+          unless report.reported_by_id == current_user.id || current_user.admin?
+
+        report.destroy!
+        render_done("Removed that report.")
+      end
+
+      private
+
+      def report_params
+        params.permit(:location_id, :comment, :spot, :penned, :off_property, pet_ids: [])
+      end
+    end
+  end
+end

@@ -13,7 +13,8 @@ class NotificationPreference < ApplicationRecord
     Category.new("task_updates", "Changes to my items", "An item you're on, or following up, is started, done or skipped", true, false),
     Category.new("pets", "Pets I follow", "A pet you follow is moved or fed", true, false),
     Category.new("event_reminders", "Event reminders", "An event you've said yes to is about to start", true, false),
-    Category.new("todo_digest", "Today's to-dos", "One morning list of the to-dos due today", false, false)
+    Category.new("todo_digest", "Today's to-dos", "One morning list of the to-dos due today", false, false),
+    Category.new("household_changes", "Agents on the household", "An agent's key is made or turned off on the Agents page", true, false)
   ].index_by(&:key).freeze
 
   belongs_to :user

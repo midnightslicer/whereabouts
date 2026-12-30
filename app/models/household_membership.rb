@@ -10,6 +10,8 @@ class HouseholdMembership < ApplicationRecord
   after_save :record_residence, if: :saved_change_to_home_id?
   # Out of the household: their open pages stop hearing it at once.
   after_destroy_commit { user&.close_live_connections }
+  # And their agents' keys to this household stop working by themselves.
+  after_destroy { ApiKey.where(user_id: user_id, household_id: household_id).delete_all }
 
   private
 

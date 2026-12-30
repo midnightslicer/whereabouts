@@ -36,6 +36,55 @@ Rails.application.routes.draw do
     end
   end
 
+  # Bring your own agent: keys for the API (each reaches one household as
+  # one person on it), and the skill that teaches an agent to use it.
+  resources :api_keys, only: [ :create, :destroy ], path: "agents/keys"
+  get "agents", to: "agents#show", as: :agents
+  get "agents/skill", to: "agents#skill", as: :agent_skill
+
+  # The API an agent uses (Api::V1, a key in the Authorization header).
+  # JSON in, JSON out; the skill's reference (app/views/agents/skill)
+  # describes every route here.
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      root to: "households#show"
+      # The skill that explains all of this, for an agent to install or update itself.
+      get "skill", to: "skills#show", as: :skill
+      resources :people, only: [ :index, :show ] do
+        collection do
+          post "me/location", to: "people#locate", as: :me_location
+          post "me/status", to: "people#set_status", as: :me_status
+        end
+      end
+      resources :pets, only: [ :index, :show, :create, :update, :destroy ] do
+        member do
+          post :away
+          post :back
+          post :seen
+          post :reports
+        end
+      end
+      resources :locations, only: [ :index, :show, :create, :update, :destroy ]
+      # "Report where" for several pets at once, and taking a report back.
+      resources :reports, only: [ :create, :destroy ], path: "reports"
+      resources :feedings, only: [ :index, :create, :destroy ]
+      resources :tasks, only: [ :index, :show, :create, :update, :destroy ] do
+        member do
+          post :start
+          post :pause
+          post :complete
+          post :cancel
+          post :reopen
+          post :accept
+          post :decline
+        end
+      end
+      resources :days_off, only: [ :index, :create, :destroy ]
+      # Anything else under /api: a JSON 404, not the HTML page.
+      match "*path", to: "households#missing", via: :all
+    end
+  end
+
   # A face, pet or place's photo, by its blob's signed id (photo_tag).
   get "photos/:signed_id", to: "photos#show", as: :photo, format: false
 
