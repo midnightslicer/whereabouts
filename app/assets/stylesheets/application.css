@@ -335,6 +335,12 @@ td select { min-width: 10rem; }
 .checklist-header .task-meta { margin: 0; }
 .checklist-mark .icon { animation: pop 400ms var(--ease-spring) backwards; }
 .checklist-step.is-skipped .checklist-mark { border-color: var(--border-strong); background: var(--surface-sunken); color: var(--text-muted); }
+/* The buttons are nowrap, so on a phone two of them ("I don't have one"
+   plus the primary) would take the whole row and squeeze the text to a
+   character a line. Keep the body at a readable width and let the actions
+   wrap under it instead. */
+.checklist-step { flex-wrap: wrap; }
+.checklist-body { flex: 1 1 12rem; }
 .checklist-actions { display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---------- Pets, locations & profiles ----------
