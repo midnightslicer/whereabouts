@@ -105,3 +105,18 @@
     <p>Make a key, paste the message to your agent, and it can start: “Where's Rex?” “My dog is home.” “Fed Bella.” “Add water the plants to Sam's list.”</p>
   </div>
 <% end %>
+
+<% if @activity&.any? %>
+  <h2 class="section-title">Recent agent activity</h2>
+  <ul class="item-list">
+    <% @activity.each do |action| %>
+      <li class="item-card">
+        <div class="item-main">
+          <p class="item-name"><%= action.action %> <%= action.subject_label if action.subject_label.present? %> via <%= action.agent_name %></p>
+          <div class="item-meta"><span><%= action.user.display_name %></span><span><%= time_ago_in_words(action.created_at) %> ago</span></div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <p class="form-hint">The person named is who the key belongs to — notifications always credit them. “Via” only says the change went through their agent.</p>
+<% end %>

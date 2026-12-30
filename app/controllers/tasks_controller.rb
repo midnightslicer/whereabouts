@@ -73,6 +73,7 @@ class TasksController < ApplicationController
   end
 
   def show
+    @agent_actions = AgentAction.where(subject_type: "Task", subject_id: @task.id).recent.includes(:user)
   end
 
   def edit

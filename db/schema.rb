@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "agent_actions", force: :cascade do |t|
+    t.integer "household_id", null: false
+    t.integer "user_id", null: false
+    t.integer "api_key_id"
+    t.string "agent_name", null: false
+    t.string "action", null: false
+    t.string "subject_type"
+    t.integer "subject_id"
+    t.string "subject_label"
+    t.datetime "created_at", null: false
+    t.index ["api_key_id"], name: "index_agent_actions_on_api_key_id"
+    t.index ["household_id", "user_id", "created_at"], name: "index_agent_actions_on_household_id_and_user_id_and_created_at"
+    t.index ["household_id"], name: "index_agent_actions_on_household_id"
+    t.index ["subject_type", "subject_id"], name: "index_agent_actions_on_subject_type_and_subject_id"
+    t.index ["user_id"], name: "index_agent_actions_on_user_id"
   end
 
   create_table "api_keys", force: :cascade do |t|
@@ -431,6 +448,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "agent_actions", "api_keys"
+  add_foreign_key "agent_actions", "households"
+  add_foreign_key "agent_actions", "users"
   add_foreign_key "api_keys", "households"
   add_foreign_key "api_keys", "users"
   add_foreign_key "calendar_feeds", "households"

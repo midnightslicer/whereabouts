@@ -12,9 +12,11 @@ module Api
         check_in = PetCheckIn.new(report_params.merge(household: current_household, actor: current_user, kind: "location"))
         raise Refused, check_in.errors.full_messages.to_sentence unless check_in.save
 
-        render_done(check_in.summary, reports: check_in.pets.map do |pet|
-          report_json(LocationReport.latest_for(current_household, "Pet", [ pet.id ])[pet.id])
-        end)
+        latest = LocationReport.latest_for(current_household, "Pet", check_in.pets.map(&:id))
+        check_in.pets.each do |pet|
+          record_agent_action!("Reported where", subject_type: "LocationReport", subject_id: latest[pet.id].id, subject_label: pet.name)
+        end
+        render_done(check_in.summary, reports: check_in.pets.map { |pet| report_json(latest[pet.id]) })
       end
 
       # DELETE /reports/:id: take back a report made by mistake; the one
@@ -24,6 +26,7 @@ module Api
         raise Refused.new("Only whoever made that report, or an admin, can take it back.", status: :forbidden) \
           unless report.reported_by_id == current_user.id || current_user.admin?
 
+        record_agent_action!("Removed report", subject_type: "LocationReport", subject_id: report.id, subject_label: report.subject&.name)
         report.destroy!
         render_done("Removed that report.")
       end

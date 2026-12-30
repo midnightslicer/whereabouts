@@ -10,6 +10,7 @@ class AgentsController < ApplicationController
     @new_token = flash[:api_key_token]
     @new_key = @keys.find { _1.id == flash[:api_key_id] } if @new_token
     @key = current_household.api_keys.new(can_change: true)
+    @activity = current_household.agent_actions.includes(:user).recent.limit(15)
   end
 
   def skill

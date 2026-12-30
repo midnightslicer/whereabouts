@@ -27,6 +27,7 @@ module Api
         pet = current_household.pets.new(pet_params.merge(created_by: current_user))
         assign_home(pet)
         pet.save!
+        record_agent_action!("Added pet", subject_type: "Pet", subject_id: pet.id, subject_label: pet.name)
         render_done("Added #{pet.name}.", status: :created, pet: pet_json(pet))
       end
 
@@ -34,6 +35,7 @@ module Api
         @pet.assign_attributes(pet_params)
         assign_home(@pet)
         @pet.save!
+        record_agent_action!("Edited pet", subject_type: "Pet", subject_id: @pet.id, subject_label: @pet.name)
         render_done("Saved #{@pet.name}.", pet: pet_json(@pet))
       end
 
@@ -42,6 +44,7 @@ module Api
         raise Refused.new("Only whoever added #{@pet.name} or an admin can remove them.", status: :forbidden) \
           unless @pet.created_by_id == current_user.id || current_user.admin?
 
+        record_agent_action!("Removed pet", subject_type: "Pet", subject_id: @pet.id, subject_label: @pet.name)
         @pet.archive!
         render_done("Removed #{@pet.name}. Their history is kept.")
       end
@@ -50,6 +53,7 @@ module Api
       def away
         raise Refused, "Only pets you sit can be marked away." unless @pet.visitor?
 
+        record_agent_action!("Marked away", subject_type: "Pet", subject_id: @pet.id, subject_label: @pet.name)
         @pet.leave!
         render_done("#{@pet.name} is marked away.")
       end
@@ -57,6 +61,7 @@ module Api
       def back
         raise Refused, "#{@pet.name} is already here." unless @pet.away?
 
+        record_agent_action!("Back here", subject_type: "Pet", subject_id: @pet.id, subject_label: @pet.name)
         @pet.arrive!
         render_done("#{@pet.name} is back.")
       end
@@ -66,7 +71,8 @@ module Api
         report = @pet.status.report
         raise Refused, "Nobody's said where #{@pet.name} is yet." if report.nil? || @pet.away?
 
-        report.confirm!(current_user)
+        confirmed = report.confirm!(current_user)
+        record_agent_action!("Confirmed seen", subject_type: "LocationReport", subject_id: confirmed.id, subject_label: @pet.name)
         render_done("#{@pet.name} is still #{report.off_property? ? 'off property' : "at #{report.location.name}"}.",
                     report: report_json(report))
       end
@@ -77,7 +83,9 @@ module Api
         check_in = PetCheckIn.new(report_params.merge(household: current_household, actor: current_user, kind: "location", pet_ids: [ @pet.id ]))
         raise Refused, check_in.errors.full_messages.to_sentence unless check_in.save
 
-        render_done(check_in.summary, report: report_json(LocationReport.latest_for(current_household, "Pet", [ @pet.id ])[@pet.id]))
+        latest = LocationReport.latest_for(current_household, "Pet", [ @pet.id ])[@pet.id]
+        record_agent_action!("Reported where", subject_type: "LocationReport", subject_id: latest.id, subject_label: @pet.name)
+        render_done(check_in.summary, report: report_json(latest))
       end
 
       private

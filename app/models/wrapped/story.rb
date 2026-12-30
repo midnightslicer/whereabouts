@@ -11,7 +11,8 @@ class Wrapped
       events: [ "The Planner", :calendar, "for filling the calendar" ],
       checkins: [ "Town Crier", :megaphone, "for keeping everyone posted" ],
       places: [ "The Explorer", :compass, "for getting out and about" ],
-      quiet: [ "Keeper of the Peace", :moon, "for guarding the quiet" ]
+      quiet: [ "Keeper of the Peace", :moon, "for guarding the quiet" ],
+      agent_augmented: [ "Agent Augmented", :bot, "for getting the most done with an agent" ]
     }.freeze
     FAMILY_PAGES = %i[stamps cans awards].freeze
     PERSON_PAGES = %i[postcard receipt poster hanger ribbon].freeze

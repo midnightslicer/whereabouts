@@ -14,6 +14,9 @@ module Api
         check_in = PetCheckIn.new(feeding_params.merge(household: current_household, actor: current_user, kind: "feeding"))
         raise Refused, check_in.errors.full_messages.to_sentence unless check_in.save
 
+        check_in.pets.each do |pet|
+          record_agent_action!("Fed", subject_type: "Feeding", subject_id: Feeding.latest_for([ pet.id ]).first.id, subject_label: pet.name)
+        end
         render_done(check_in.summary, status: :created,
                     feedings: check_in.pets.map { |pet| feeding_json(Feeding.latest_for([ pet.id ]).first) })
       end
@@ -24,6 +27,7 @@ module Api
         raise Refused.new("Only whoever recorded that meal, or an admin, can take it back.", status: :forbidden) \
           unless feeding.fed_by_id == current_user.id || current_user.admin?
 
+        record_agent_action!("Removed meal", subject_type: "Feeding", subject_id: feeding.id, subject_label: feeding.pet&.name)
         feeding.destroy!
         render_done("Removed that meal.")
       end

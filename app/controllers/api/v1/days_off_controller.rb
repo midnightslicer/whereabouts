@@ -17,6 +17,7 @@ module Api
         day_off.starts_on ||= Date.current
         day_off.ends_on ||= day_off.starts_on
         day_off.save!
+        record_agent_action!("Added day off", subject_type: "DayOff", subject_id: day_off.id, subject_label: managed_person.display_name)
         render_done("Days off saved.", status: :created, day_off: day_off_json(day_off))
       end
 
@@ -24,6 +25,7 @@ module Api
         day_off = managed_person.days_off.find_by(id: params[:id])
         raise Refused.new("No day off #{params[:id]}.", status: :not_found) unless day_off
 
+        record_agent_action!("Removed day off", subject_type: "DayOff", subject_id: day_off.id, subject_label: managed_person.display_name)
         day_off.destroy!
         render_done("Day off removed.")
       end

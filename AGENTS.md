@@ -457,7 +457,12 @@ server; see `Backup` below).
   description triggers on everyday phrasing ("my dog is home", "fed Bella")
   and instructs the agent to read `GET /api/v1` and ask which pet/place the
   user means when several match — deciding "my dog / my home" is the agent's
-  job, not the app's. **When you add or change an API route, update
+  job, not the app's. Every API write logs an `AgentAction` (human owner +
+  agent name + subject snapshot): notifications and boards credit the
+  human, and history (pet history, task page, Agents page activity)
+  says "via <agent>" only. Wrapped's `agent_augmented` role ("Agent
+  Augmented") goes to whoever used an agent for the most items.
+  **When you add or change an API route, update
   `api.text.erb` (and `skill.text.erb` if how an agent should work changes)
   in the same change.** Leaving a household deletes that person's keys
   (`HouseholdMembership#after_destroy`).

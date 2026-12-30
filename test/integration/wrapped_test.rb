@@ -221,6 +221,15 @@ class WrappedTest < ActionDispatch::IntegrationTest
     assert_equal 3, Wrapped.new(@smiths, 2026).count(:meals, @member)
   end
 
+  test "Agent Augmented goes to whoever used an agent for the most items" do
+    2.times { @smiths.agent_actions.create!(user: @admin, agent_name: "Hermes", action: "Fed", subject_type: "Feeding", subject_id: 1, created_at: zone.local(2026, 12, 10)) }
+    3.times { @smiths.agent_actions.create!(user: @member, agent_name: "Hermes", action: "Fed", subject_type: "Feeding", subject_id: 1, created_at: zone.local(2026, 12, 10)) }
+    wrapped = Wrapped.new(@smiths, 2026)
+    assert_equal 3, wrapped.count(:agent_augmented, @member)
+    assert_equal :agent_augmented, wrapped.roles[@member.id]
+    assert_equal "Agent Augmented", wrapped.story(@member).role.title
+  end
+
   test "titles go to whoever leads or comes close, one each" do
     wrapped = Wrapped.new(@smiths, 2026)
     assert_equal wrapped.roles.values.uniq, wrapped.roles.values

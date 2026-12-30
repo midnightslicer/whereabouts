@@ -83,5 +83,5 @@
 <% if @history.empty? %>
   <p class="empty-hint">Nothing yet. Reports and meals show up here.</p>
 <% else %>
-  <%= render "shared/history", entries: @history %>
+  <%= render "shared/history", entries: @history, agent_actions: @agent_actions %>
 <% end %>

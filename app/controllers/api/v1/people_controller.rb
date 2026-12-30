@@ -37,6 +37,8 @@ module Api
           report.off_property = report.location.nil?
         end
         report.save!
+        record_agent_action!("Reported location", subject_type: "LocationReport", subject_id: report.id,
+                             subject_label: report.off_property? ? "Off property" : report.location.name)
         render_done(report.off_property? ? "You're off property." : "You're at #{report.location.name}.",
                     report: report_json(report.reload))
       end
@@ -56,6 +58,7 @@ module Api
 
         update = current_user.status_updates.new(availability: params[:availability])
         update.save!
+        record_agent_action!("Set status", subject_type: "StatusUpdate", subject_id: update.id, subject_label: update.availability)
         current_user.broadcast_card
         render_done("You're #{update.availability} until #{update.expires_at.strftime('%-l:%M %p')}.")
       end

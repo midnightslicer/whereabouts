@@ -1,4 +1,17 @@
 <% content_for :title, @task.title %>
 <h1><%= @task.title %></h1>
 <ul class="sched-list panel"><%= render "tasks/item", task: @task, show_day: true %></ul>
+<% if @agent_actions&.any? %>
+  <h2 class="section-title"><%= icon(:bot) %>Changed by an agent</h2>
+  <ul class="item-list">
+    <% @agent_actions.each do |action| %>
+      <li class="item-card">
+        <div class="item-main">
+          <p class="item-name"><%= action.action %> via <%= action.agent_name %></p>
+          <div class="item-meta"><span><%= action.user.display_name %></span><span><%= time_ago_in_words(action.created_at) %> ago</span></div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
 <div class="form-actions"><%= link_to icon_label(:arrow_right, "Back to the schedule"), tasks_path(person: @task.active_assignments.first&.user_id), class: "btn btn-quiet" %></div>

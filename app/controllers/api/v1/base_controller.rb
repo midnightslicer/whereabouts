@@ -79,6 +79,17 @@ module Api
         raise Refused.new("This key can only read. Make one that can change the household on the Agents page.", status: :forbidden)
       end
 
+      # History that this went through an agent: the human (`current_user`,
+      # the key's owner) did it, and `agent_name` only says how. Best
+      # effort: a failed log must never undo a saved change.
+      def record_agent_action!(action, subject_type: nil, subject_id: nil, subject_label: nil)
+        AgentAction.create!(household: current_household, user: current_user, api_key: api_key,
+                            agent_name: agent_name, action: action,
+                            subject_type: subject_type&.to_s, subject_id: subject_id, subject_label: subject_label)
+      rescue StandardError => error
+        Rails.logger.warn("Agent action log failed: #{error.class}: #{error.message}")
+      end
+
       def render_error(message, status)
         render json: { error: message }, status: status
       end

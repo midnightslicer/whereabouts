@@ -18,11 +18,13 @@ module Api
       def create
         location = current_household.locations.new(location_params.merge(created_by: current_user))
         location.save!
+        record_agent_action!("Added place", subject_type: "Location", subject_id: location.id, subject_label: location.name)
         render_done("Added #{location.name}.", status: :created, location: location_json(location))
       end
 
       def update
         @location.update!(location_params)
+        record_agent_action!("Edited place", subject_type: "Location", subject_id: @location.id, subject_label: @location.name)
         render_done("Saved #{@location.name}.", location: location_json(@location))
       end
 
@@ -30,6 +32,7 @@ module Api
         raise Refused.new("Only whoever added #{@location.name} or an admin can remove it.", status: :forbidden) \
           unless @location.created_by_id == current_user.id || current_user.admin?
 
+        record_agent_action!("Removed place", subject_type: "Location", subject_id: @location.id, subject_label: @location.name)
         @location.archive!
         render_done("Removed #{@location.name}. Reports that mention it keep it.")
       end

@@ -1,6 +1,7 @@
 class Household < ApplicationRecord
   has_many :household_memberships, dependent: :destroy
   has_many :api_keys, dependent: :destroy
+  has_many :agent_actions, dependent: :delete_all
   has_many :users, through: :household_memberships
   # Synced calendars go before tasks and locations: their series point at both.
   has_many :calendar_feeds, dependent: :destroy

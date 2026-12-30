@@ -18,6 +18,8 @@ class PetsController < ApplicationController
     @status = @pet.status
     @history = (@pet.location_reports.recent.limit(HISTORY_LIMIT) + @pet.feedings.recent.limit(HISTORY_LIMIT))
                .sort_by(&:created_at).reverse.first(HISTORY_LIMIT)
+    # Which entries went through an agent: the human's name stays, "via Hermes" says how.
+    @agent_actions = AgentAction.by_subject(%w[LocationReport Feeding], @history.map(&:id))
   end
 
   def new

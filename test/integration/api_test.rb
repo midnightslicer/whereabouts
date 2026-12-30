@@ -249,6 +249,44 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal [ "Busy" ], json["tasks"].map { _1["title"] }
   end
 
+  test "agent changes are logged under the human, with the agent's name" do
+    api :post, api_v1_reports_path, { pet_ids: [ @rex.id ], location_id: @house.id }
+    assert_response :ok
+    action = AgentAction.sole
+    assert_equal [ @member, "Hermes", "Reported where", "Rex" ],
+                 [ action.user, action.agent_name, action.action, action.subject_label ]
+    assert_equal "LocationReport", action.subject_type
+    assert_equal LocationReport.latest_for(@household, "Pet", [ @rex.id ])[@rex.id].id, action.subject_id
+
+    api :post, api_v1_tasks_path, { title: "Water the plants" }
+    assert_response :created
+    assert_equal "Created", AgentAction.where(subject_type: "Task").sole.action
+
+    # A read-only key's failed write logs nothing.
+    reader = @household.api_keys.create!(user: @member, name: "Reader", can_change: false)
+    before = AgentAction.count
+    api :post, api_v1_feedings_path, { pet_ids: [ @rex.id ] }, key: reader
+    assert_response :forbidden
+    assert_equal before, AgentAction.count
+  end
+
+  test "pet history and the task page say who did it, and via which agent" do
+    api :post, api_v1_reports_path, { pet_ids: [ @rex.id ], location_id: @house.id }
+    api :post, api_v1_tasks_path, { title: "Water the plants" }
+    task = Task.find_by!(title: "Water the plants")
+    api :post, start_api_v1_task_path(task)
+
+    sign_in @member
+    get pet_path(@rex)
+    assert_response :success
+    assert_select ".history-item", text: /Member User via Hermes/
+
+    get task_path(task)
+    assert_response :success
+    assert_select "h2", /Changed by an agent/
+    assert_select ".item-card", text: /Started via Hermes.*Member User/m
+  end
+
   test "days off: own only unless admin" do
     api :post, "/api/v1/days_off", { starts_on: Date.current.iso8601, ends_on: Date.current.iso8601 }
     assert_response :created

@@ -12,7 +12,7 @@
 #   wrapped.board(:meals)        # => [[user, 349], [user, 46], ...]
 #   wrapped.story(user).pages    # => [:cover, :stamps, ...]
 class Wrapped
-  METRICS = %i[meals sightings todos places checkins events quiet].freeze
+  METRICS = %i[meals sightings todos places checkins events quiet agent_augmented].freeze
 
   # A year keeps the look it arrived in: the templates it renders from
   # (views/wrapped/<dir>) and the stylesheet with its colors and pages
@@ -151,6 +151,11 @@ class Wrapped
 
   def roles
     @roles ||= begin
+      given = {}
+      # Agent Augmented belongs to whoever used an agent for the most items,
+      # even if they also lead another contest, so it claims first.
+      leader, most = board(:agent_augmented).first
+      given[leader.id] = :agent_augmented if most.to_i.positive?
       claims = ROLES.flat_map do |metric|
         sum = total(metric)
         next [] if sum.zero?
@@ -159,9 +164,10 @@ class Wrapped
         members.filter_map { |member| [ count(metric, member).fdiv(sum), metric, member ] if count(metric, member) >= [ most * CLOSE, 1 ].max }
       end
       claims.sort_by { |share, metric, member| [ -share, ROLES.index(metric), member.id ] }
-            .each_with_object({}) do |(_, metric, member), given|
+            .each do |(_, metric, member)|
         given[member.id] = metric unless given.key?(member.id) || given.value?(metric)
       end
+      given
     end
   end
 
@@ -175,7 +181,9 @@ class Wrapped
       places: places.transform_values(&:size),
       checkins: checkins.map(&:first).tally,
       events: events.flat_map(&:fourth).tally,
-      quiet: statuses.each_with_object(Hash.new(0)) { |((id, kind), n), sum| sum[id] += n if kind == "busy" }
+      quiet: statuses.each_with_object(Hash.new(0)) { |((id, kind), n), sum| sum[id] += n if kind == "busy" },
+      # Items changed through an agent (AgentAction), by the key's person.
+      agent_augmented: household.agent_actions.where(created_at: range).pluck(:user_id).tally
     }.transform_values { |tally| tally.except(nil) }
   end
 

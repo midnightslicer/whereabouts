@@ -42,6 +42,7 @@ module Api
         end
         raise Refused, task.errors.full_messages.to_sentence unless saved
 
+        record_agent_action!("Created", subject_type: "Task", subject_id: task.id, subject_label: task.title)
         render_done(assigner.summary, status: :created, task: task_json(task.reload))
       end
 
@@ -58,6 +59,7 @@ module Api
         end
         raise Refused, @task.errors.full_messages.to_sentence unless saved
 
+        record_agent_action!("Edited", subject_type: "Task", subject_id: @task.id, subject_label: @task.title)
         render_done(assigner.summary, task: task_json(@task.reload))
       end
 
@@ -67,15 +69,16 @@ module Api
           unless @task.editable_by?(current_user)
 
         title = @task.title_for(current_user)
+        record_agent_action!("Deleted", subject_type: "Task", subject_id: @task.id, subject_label: @task.title)
         @task.destroy!
         render_done("Deleted #{title}.")
       end
 
-      def start = transition(@task.start!, "Started #{@task.title_for(current_user)}.")
-      def pause = transition(@task.pause!, "Paused #{@task.title_for(current_user)}.")
-      def complete = transition(@task.complete!, "Done: #{@task.title_for(current_user)}.")
-      def cancel = transition(@task.cancel!, "Skipped #{@task.title_for(current_user)}.")
-      def reopen = transition(@task.reopen!, "#{@task.title_for(current_user)} is back on the list.")
+      def start = transition(@task.start!, "Started #{@task.title_for(current_user)}.", action: "Started")
+      def pause = transition(@task.pause!, "Paused #{@task.title_for(current_user)}.", action: "Paused")
+      def complete = transition(@task.complete!, "Done: #{@task.title_for(current_user)}.", action: "Finished")
+      def cancel = transition(@task.cancel!, "Skipped #{@task.title_for(current_user)}.", action: "Skipped")
+      def reopen = transition(@task.reopen!, "#{@task.title_for(current_user)} is back on the list.", action: "Brought back")
 
       def accept = respond_to_invite("accepted", "You're on #{@task.title_for(current_user)}.")
       def decline = respond_to_invite("declined", "Declined #{@task.title_for(current_user)}.")
@@ -96,11 +99,12 @@ module Api
 
       # Whoever it's for does it (anyone, if it's for anyone): adding it
       # for someone doesn't let you check it off for them.
-      def transition(changed, message)
+      def transition(changed, message, action:)
         raise Refused.new("Only the person it's for can do that.", status: :forbidden) unless @task.doable_by?(current_user)
 
         raise Refused, "#{@task.title_for(current_user)} is already #{@task.status}." unless changed
 
+        record_agent_action!(action, subject_type: "Task", subject_id: @task.id, subject_label: @task.title)
         render_done(message, task: task_json(@task.reload))
       end
 
@@ -108,6 +112,7 @@ module Api
         assignment = @task.assignment_for(current_user) or raise Refused.new("No task #{params[:id]} in this household.", status: :not_found)
 
         assignment.update!(status: status, responded_at: Time.current, conflict_note: (assignment.conflict_note if status == "pending"))
+        record_agent_action!(status == "accepted" ? "Accepted" : "Declined", subject_type: "Task", subject_id: @task.id, subject_label: @task.title)
         if (creator = @task.created_by) && creator != current_user
           Notifier.notify(creator, category: "replies", title: "#{current_user.display_name} #{status == 'accepted' ? 'accepted' : 'declined'} #{@task.title_for(creator)}",
                                        path: Rails.application.routes.url_helpers.task_path(@task),

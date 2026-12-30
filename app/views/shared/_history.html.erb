@@ -1,9 +1,12 @@
 <%# A timeline of LocationReports and Feedings, newest first. Whoever made
-    an entry (or an admin) can take it back. Locals: entries. %>
+    an entry (or an admin) can take it back. Locals: entries, and
+    agent_actions (optional): { [subject_type, id] => AgentAction } for
+    entries an agent changed, so the human's name can say "via Hermes". %>
 <ol class="history">
   <% entries.each do |entry| %>
     <% feeding = entry.is_a?(Feeding)
-       who = feeding ? entry.fed_by : entry.reported_by %>
+       who = feeding ? entry.fed_by : entry.reported_by
+       via_agent = (agent_actions || {})[[entry.class.name, entry.id]] %>
     <li class="history-item">
       <span class="history-mark"><%= feeding ? icon(:utensils) : location_icon(entry.location) %></span>
       <div class="history-body">
@@ -13,7 +16,7 @@
           <% else %>
             <% if entry.off_property? %><strong><%= PetsHelper::OFF_PROPERTY %></strong><% else %>At <strong><%= entry.location.name %></strong><%= ", #{entry.spot_words}" if entry.spot_words %><% end %>
           <% end %>
-          <small><%= time_tag_ago(entry.created_at) %><%= " · #{who.display_name}" if who %></small>
+          <small><%= time_tag_ago(entry.created_at) %><%= " · #{who.display_name}" if who %><%= " via #{via_agent.agent_name}" if via_agent %></small>
         </span>
         <% if entry.comment %><span class="report-comment"><%= icon(:message) %><span><%= entry.comment %></span></span><% end %>
       </div>
