@@ -3,8 +3,9 @@
 # changes is done in their name, and the key stops working if they leave
 # the household (or the household, or their account, goes).
 #
-# Its name is the agent's own ("Hermes"): everything it does says so, so
-# it's unique on the household.
+# Its name is the agent's own ("Hermes"): notifications and boards credit
+# the person who made the key, and the name only shows as "via Hermes" in
+# the AgentAction history, so it's unique on the household.
 #
 # The key itself ("wa_" and 40 letters and digits) is shown once, when
 # it's made; only its SHA-256 digest is kept, like an invitation's token.

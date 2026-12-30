@@ -108,9 +108,10 @@ curl -s -X POST -H "Authorization: Bearer $WHEREABOUTS_API_KEY" -H "Content-Type
    which dog and which home is yours is up to you, the agent. Once they
    answer, act, then say what you reported. The same applies to "my
    schedule", "my to-do", and "home" when several places are houses.
-2. **You act as the key's person, under your own name, and everyone on
-   the household sees it.** Your name is your key's name (`key.name`).
-   You can report where *yourself* is and how reachable *yourself* is;
+2. **You act as the key's person, and everyone on the household sees
+   that.** Notifications and the boards credit the key's person, never
+   you: history only says “via” your key's name (`key.name`). You can
+   report where *yourself* is and how reachable *yourself* is;
    the API will not move anyone else. Reporting a pet, feeding a pet and
    adding or changing tasks is done in your person's name, and the
    household's other screens update straight away. Only do what the

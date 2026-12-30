@@ -69,6 +69,14 @@ class AgentsTest < ActionDispatch::IntegrationTest
     assert_equal "Juno", @household.api_keys.newest_first.first.name
   end
 
+  test "the page credits the person, not the agent" do
+    get agents_path
+    assert_response :success
+    assert_match(/credit you, the person who\s+made the key/, response.body)
+    assert_match(/via Hermes/, response.body)
+    assert_no_match(/Hermes reported|Hermes fed/, response.body)
+  end
+
   test "the skill downloads as a zip written for this server, with no key in it" do
     @household.api_keys.create!(user: users(:member), name: "Claude")
     get agent_skill_path
