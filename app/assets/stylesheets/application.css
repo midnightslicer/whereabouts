@@ -986,6 +986,14 @@ html.is-moving-pets::view-transition-group(*) {
 .form-hint small { display: block; }
 /* "…more after that" under a list: clear of the panel, not tucked under it. */
 .sched-list + .form-hint { margin: 0.5rem 0 1rem; }
+/* Hints that follow a card list or a details, not a form field: the
+   negative margin above tucks them under the card's border. */
+.item-list + .form-hint { margin: 0.5rem 0 1rem; }
+.help-details + .form-hint { margin: 0.5rem 0 0; }
+/* The new-key panel stands alone above the profile-panels grid. */
+#new-key { margin-bottom: 1rem; }
+/* Like the input in .copy-field, so the Copy button stays beside it. */
+.copy-field textarea { flex: 1 1 16rem; }
 
 /* Now banner */
 .now-banner {
