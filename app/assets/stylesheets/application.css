@@ -992,8 +992,9 @@ html.is-moving-pets::view-transition-group(*) {
 .help-details + .form-hint { margin: 0.5rem 0 0; }
 /* The new-key panel stands alone above the profile-panels grid. */
 #new-key { margin-bottom: 1rem; }
-/* Like the input in .copy-field, so the Copy button stays beside it. */
-.copy-field textarea { flex: 1 1 16rem; }
+/* The message box is a block, its Copy button below it, not beside it
+   (the single-line input in .copy-field keeps its button beside it). */
+.copy-field textarea { flex: 1 1 100%; }
 
 /* Now banner */
 .now-banner {
