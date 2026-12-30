@@ -103,11 +103,11 @@ Report where the key's person is. Only yourself.
 | Field | |
 |---|---|
 | `location_id` | A household location's id. Omit with `off_property` or `comment` alone. |
-| `off_property` | `true`: a walk, the vet — no place. |
+| `off_property` | `true`: a walk or the vet, no place. |
 | `comment` | Optional note, up to 140 characters. Alone, it leaves a note at where you already are. |
 
 Returns `message` and `report`. A house can take `spot` (`inside` or
-`outside`) and `penned` (outside at a house only) — send them with the
+`outside`) and `penned` (outside at a house only). Send them with the
 location, as `POST /reports` does.
 
 ### POST /people/me/status
@@ -176,7 +176,7 @@ Report one pet where it is. Same fields as `POST /reports` below, plus
 ### GET /locations, GET /locations/{id}
 
 Every place in display order (houses first), each with `here`:
-`{"people": [{"id": …, "name": …}], "pets": [{"id": …, "name": …}]}` —
+`{"people": [{"id": …, "name": …}], "pets": [{"id": …, "name": …}]}`:
 who is there right now.
 
 ### POST /locations, PATCH /locations/{id}
@@ -196,7 +196,7 @@ Only who added it or an admin. Returns `message`.
 
 ### POST /reports
 
-Report several pets where they are, in one go — the Where board's flow.
+Report several pets where they are, in one go, the Where board's flow.
 
 | Field | |
 |---|---|
@@ -334,7 +334,7 @@ All return `message` and `task`.
 
 ### GET /days_off, POST /days_off, DELETE /days_off/{id}
 
-Upcoming days off, for you — or, for an admin, `user_id` names another
+Upcoming days off, for you, or, for an admin, `user_id` names another
 member (anyone else naming another person gets a 404). POST takes
 `starts_on` and `ends_on` (`YYYY-MM-DD`, defaulting to today / the start)
 and an optional `note`. Returns `message` and `day_off` (201 on POST).

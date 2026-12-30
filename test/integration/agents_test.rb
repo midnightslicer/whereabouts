@@ -100,5 +100,12 @@ class AgentsTest < ActionDispatch::IntegrationTest
     assert_match "POST /reports", files["whereabouts/reference/api.md"]
     assert_match "POST /people/me/location", files["whereabouts/reference/api.md"]
     assert_no_match(/wa_[A-Za-z0-9]{40}/, files.values.join)
+    assert_no_match(/—/, files.values.join.force_encoding(Encoding::UTF_8), "no em dashes in the skill")
+  end
+
+  test "the page shows no em dashes" do
+    get agents_path
+    assert_response :success
+    assert_no_match(/—/, response.body)
   end
 end

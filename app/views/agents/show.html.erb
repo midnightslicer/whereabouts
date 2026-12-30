@@ -42,7 +42,7 @@
         <%= f.text_field :name, required: true, maxlength: 40, placeholder: "Hermes", autocomplete: "off" %>
         <small>
           Use its name, the one you call it by. Notifications and the boards always credit you, the person who
-          made the key — the agent's name only shows as “via Hermes” in the history.
+          made the key. The agent's name only shows as “via Hermes” in the history.
         </small>
       </div>
       <label class="inline-check"><%= f.check_box :can_change %> Let it change the household (whereabouts, feeding, the schedule), not just read it</label>
@@ -118,5 +118,5 @@
       </li>
     <% end %>
   </ul>
-  <p class="form-hint">The person named is who the key belongs to — notifications always credit them. “Via” only says the change went through their agent.</p>
+  <p class="form-hint">The person named is who the key belongs to, and notifications always credit them. “Via” only says the change went through their agent.</p>
 <% end %>
