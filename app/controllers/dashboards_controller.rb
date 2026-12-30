@@ -23,10 +23,11 @@ class DashboardsController < ApplicationController
     redirect_to root_path, status: :see_other
   end
 
-  # POST /getting_started/skip/:step ("I don't have a work schedule", "Skip email").
+  # POST /getting_started/skip/:step ("I don't have a work schedule", "Skip email", "I don't have a calendar").
   def skip_step
     case params[:step]
     when "work" then current_user.update_column(:work_schedule_skipped_at, Time.current)
+    when "calendar" then current_user.update_column(:calendar_sync_skipped_at, Time.current)
     when "email"
       return not_found unless current_user.admin?
 

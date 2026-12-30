@@ -35,16 +35,44 @@ class ProfileTest < ActionDispatch::IntegrationTest
     @member.avatar.attach(io: file_fixture("avatar.png").open, filename: "avatar.png")
     @member.household_memberships.find_by(household: @smiths).update!(home: @smiths.locations.create!(name: "Red Brick", kind: "house"))
     get account_root_path
-    assert_select ".checklist-step:not(.is-done)", 1
+    assert_select ".checklist-step:not(.is-done)", 2
     assert_select ".checklist-step:not(.is-done)", text: /work schedule/
+    assert_select ".checklist-step:not(.is-done)", text: /Sync your calendar/
 
-    # No work schedule: skip it and the list is done.
+    # No work schedule and no calendar to sync: skip both and the list is done.
     post skip_checklist_step_path("work"), headers: { "HTTP_REFERER" => account_root_url }
+    assert_redirected_to account_root_url
+    get account_root_path
+    assert_select ".checklist-step:not(.is-done)", 1
+    post skip_checklist_step_path("calendar"), headers: { "HTTP_REFERER" => account_root_url }
     assert_redirected_to account_root_url
     get account_root_path
     assert_select ".checklist", count: 0
     post skip_checklist_step_path("nope")
     assert_response :not_found
+  end
+
+  test "getting started offers to sync a calendar, done once one is synced, or skipped" do
+    get root_path
+    assert_select ".checklist-step:not(.is-done)", text: /Sync your calendar/
+    assert_select ".checklist-step:not(.is-done) a[href=?]", calendar_feeds_path, text: /Sync a calendar/
+
+    # A calendar whose address was lost (e.g. restored from a backup on a
+    # new server) doesn't count until its owner pastes the address again.
+    feed = CalendarFeed.create!(household: @smiths, user: @member, url: "https://calendar.example.com/secret.ics", availability: "text")
+    CalendarFeed.where(id: feed.id).update_all(url: nil)
+    get root_path
+    assert_select ".checklist-step:not(.is-done)", text: /Sync your calendar/
+
+    feed.reload.update!(url: "https://calendar.example.com/secret.ics")
+    get root_path
+    assert_select ".checklist-step.is-done:not(.is-skipped)", text: /Sync your calendar/
+
+    feed.destroy
+    post skip_checklist_step_path("calendar")
+    assert_redirected_to root_path
+    get root_path
+    assert_select ".checklist-step.is-skipped", text: /Sync your calendar/
   end
 
   test "getting started asks an admin to set up email before inviting, or skip it" do

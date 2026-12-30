@@ -40,6 +40,7 @@ class GettingStarted
       Step.new(key: :task, title: "Put something on your schedule",
                detail: "A to-do, or something at a time like a call or a trip to town. Your card shows it while it's on.",
                done: @household.tasks.exists?, link_label: "Your day", path: routes.tasks_path),
+      calendar_step,
       Step.new(key: :security, title: "Make signing in quicker and safer",
                detail: "Add a passkey (Face ID, fingerprint or device PIN) or turn on two-step verification.",
                done: @user.passkeys.exists? || @user.two_factor_enabled?, link_label: "Account", path: routes.account_root_path),
@@ -61,6 +62,16 @@ class GettingStarted
                      "Your work hours show on your card, with how reachable you are. No set schedule? Skip it.",
              done: works || skipped, skipped: skipped && !works, skip_label: "I don't have one",
              link_label: "Add hours", path: routes.edit_work_schedule_path)
+  end
+
+  def calendar_step
+    synced = CalendarFeed.for_person(@household, @user).where.not(url: nil).exists?
+    skipped = @user.calendar_sync_skipped_at.present?
+    Step.new(key: :calendar, title: "Sync your calendar",
+             detail: skipped && !synced ? "Skipped. You can sync a calendar any time from your day." :
+                     "Bring the calendar you already keep: Google, Proton, Apple or Outlook, and its events show on your day, so you only keep one. No calendar to sync? Skip it.",
+             done: synced || skipped, skipped: skipped && !synced, skip_label: "I don't have one",
+             link_label: "Sync a calendar", path: routes.calendar_feeds_path)
   end
 
   def email_step
